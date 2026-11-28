@@ -98,7 +98,6 @@ export function DashboardPortfolios({
               {details.topPositions.map((row) => {
                 const currency = row.position.currencyCode;
                 const fullValue = format.currency(row.value, { currency });
-                const dailyAmount = format.currency(row.dailyAmount, { currency, signDisplay: 'exceptZero' });
                 return (
                   <li key={row.position.id}>
                     <button
@@ -125,17 +124,6 @@ export function DashboardPortfolios({
                             </span>
                           )}
                         </strong>
-                        <small data-tone={getFinanceTone(row.dailyAmount)} title={dailyAmount}>
-                          {row.dailyPercentage == null
-                            ? dailyAmount
-                            : format.toLocalePercentage(row.dailyPercentage, 2, { signDisplay: 'exceptZero' })}
-                          {row.estimatedDaily && (
-                            <span className={styles.estimate} title={t`Flat daily impact estimate: no daily quote change`}>
-                              {' '}
-                              <Trans comment="Compact badge next to an estimated financial value">Est.</Trans>
-                            </span>
-                          )}
-                        </small>
                       </span>
                     </button>
                   </li>

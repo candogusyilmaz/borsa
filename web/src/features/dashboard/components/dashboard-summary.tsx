@@ -18,14 +18,10 @@ export function DashboardSummary({
   const { t } = useLingui();
   const format = useFormat();
   const [allTime, setAllTime] = useState(true);
-  const { currencyCode, totalBalance, dailyChange, realizedGains } = dashboard;
+  const { currencyCode, totalBalance, realizedGains } = dashboard;
   const balance = totalBalance.value;
   const balanceCurrency = totalBalance.currencyCode ?? currencyCode;
   const balanceReturn = balance != null && totalBalance.cost != null ? balance - totalBalance.cost : undefined;
-  const daily =
-    dailyChange.currentValue != null && dailyChange.previousValue != null
-      ? dailyChange.currentValue - dailyChange.previousValue
-      : undefined;
   const profit = allTime ? realized.allTime : realizedGains.currentPeriod;
   const count = realized.recordedSaleCount;
   const winning = realized.winningSaleCount;
@@ -42,9 +38,6 @@ export function DashboardSummary({
     return value == null ? '—' : format.toLocalePercentage(value, 2, { signDisplay: 'exceptZero' });
   }
 
-  const dailyText = money(daily, dailyChange.currencyCode ?? currencyCode, true);
-  const dailyPercent = percent(dailyChange.percentageChange);
-  const today = t({ comment: 'Time label for the daily change in open position value', message: 'today' });
   const periodLabel = allTime ? t`All time` : t`This month`;
   const periodAction = allTime ? t`Show this month` : t`Show all time`;
 
@@ -73,31 +66,17 @@ export function DashboardSummary({
               <Trans>all time</Trans>
             </span>
           </span>
-          {(daily != null || dailyChange.percentageChange != null) && (
-            <span className={styles.balanceDaily}>
-              <FinanceBadge as="strong" variant="text" tone={getFinanceTone(daily ?? dailyChange.percentageChange)}>
-                {daily == null ? dailyPercent : dailyText}
-                {daily != null && dailyChange.percentageChange != null && ` (${dailyPercent})`}
-              </FinanceBadge>
-              <span>{today}</span>
-            </span>
-          )}
+          <span className={styles.balanceDaily}>
+            <Trans>Daily P&L unavailable</Trans>
+          </span>
         </dd>
       </div>
       <div className={styles.daily}>
         <dt>
-          <Trans>Daily change</Trans>
+          <Trans comment="Personal daily investment profit or loss on the dashboard">Daily P&L</Trans>
         </dt>
-        <dd className={styles.metricValue} data-tone={getFinanceTone(daily)}>
-          {dailyText}
-        </dd>
-        <dd className={styles.metricDetail} title={t`vs. previous close`}>
-          {dailyChange.percentageChange != null && (
-            <FinanceBadge as="strong" variant="text" tone={getFinanceTone(dailyChange.percentageChange)}>
-              {dailyPercent}
-            </FinanceBadge>
-          )}
-          {today}
+        <dd className={styles.metricValue}>
+          <Trans>Unavailable</Trans>
         </dd>
       </div>
       <div className={styles.realized}>

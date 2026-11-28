@@ -3,6 +3,7 @@ import { Alert, Button, Checkbox, Group, Stack, Text } from '@mantine/core';
 import { useQueryClient } from '@tanstack/react-query';
 import { useParams } from '@tanstack/react-router';
 import { useState } from 'react';
+import { parseApiError } from '~/api/errors';
 import { $api } from '~/api/openapi';
 import { alerts } from '~/shared/feedback/alerts';
 import { useFormat } from '~/shared/format/use-format';
@@ -37,7 +38,7 @@ export function UndoTradeForm() {
       alerts.success(t`Trade undone for ${symbol}.`);
       client.invalidateQueries();
     },
-    onError: () => alerts.error(t`Could not undo the trade. Try again.`)
+    onError: (error) => alerts.error(parseApiError(error).detail ?? t`Could not undo the trade. Try again.`)
   });
 
   const handleFormSubmit = () => {
@@ -51,7 +52,8 @@ export function UndoTradeForm() {
         path: {
           portfolioId: Number(portfolioId),
           holdingId: Number(trade.holdingId)
-        }
+        },
+        query: { tradeId: trade.id }
       }
     });
   };
@@ -83,10 +85,7 @@ export function UndoTradeForm() {
         title={t({ comment: 'Heading before explaining the permanent removal of a recorded trade', message: 'Warning' })}
         color="loss"
         variant="light">
-        <Trans>
-          This will permanently remove this trade record. This action cannot be reversed. Daily portfolio snapshots will not be
-          retroactively modified.
-        </Trans>
+        <Trans>This will permanently remove this trade record. This action cannot be reversed.</Trans>
       </Alert>
 
       <Group>

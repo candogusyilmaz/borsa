@@ -1,14 +1,14 @@
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { ActionIcon, Button, Menu, Tabs } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { IconArchive, IconChevronDown, IconDots, IconListDetails, IconMinus, IconPlus } from '@tabler/icons-react';
+import { IconArchive, IconChevronDown, IconDots, IconMinus, IconPlus } from '@tabler/icons-react';
 import { useState } from 'react';
 import { PortfolioSelector } from '~/features/portfolios';
 import { usePositions } from '~/features/positions';
 import { PositionInspector } from '~/features/positions/components/positions-view/position-inspector';
 import { PositionsView } from '~/features/positions/components/positions-view/positions-view';
 import type { Position } from '~/features/positions/hooks/use-positions-view';
-import { useBulkTradeModalStore, useTransactionModalStore } from '~/features/trades';
+import { useTransactionModalStore } from '~/features/trades';
 import { TradesList } from '~/features/trades/components/trades-list/trades-list';
 import { ResponsiveOverlay } from '~/shared/components/responsive-overlay/responsive-overlay';
 import { useIsMobile } from '~/shared/hooks/use-is-mobile';
@@ -236,7 +236,6 @@ function PortfolioMenu({ portfolioId, isMobile }: { portfolioId: string; isMobil
 function PortfolioActions({ portfolioId }: { portfolioId: string }) {
   const { t } = useLingui();
   const openTrade = useTransactionModalStore((state) => state.open);
-  const openBulk = useBulkTradeModalStore((state) => state.open);
 
   return (
     <fieldset className={styles.actions} aria-label={t`Portfolio trade actions`}>
@@ -245,9 +244,6 @@ function PortfolioActions({ portfolioId }: { portfolioId: string }) {
       </Button>
       <Button leftSection={<IconMinus size={16} />} variant="default" onClick={() => openTrade('Sell', undefined, portfolioId)}>
         <Trans comment="Button or filter for a sale of an asset">Sell</Trans>
-      </Button>
-      <Button leftSection={<IconListDetails size={16} />} variant="default" onClick={() => openBulk(Number(portfolioId))}>
-        <Trans comment="Short action to open the form for entering many trades">Bulk</Trans>
       </Button>
     </fieldset>
   );

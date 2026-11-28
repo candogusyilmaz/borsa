@@ -58,7 +58,7 @@ export function useTradesList({ portfolioId, positionId }: TradesScope) {
       $api.queryOptions('get', '/api/portfolios/{portfolioId}/trades', { params: { path: { portfolioId: Number(id) } } })
     )
   });
-  const undo = new Map(histories.flatMap(({ data }) => (data?.trades ?? []).map((trade) => [trade.holdingId, trade] as const)));
+  const undo = new Map(histories.flatMap(({ data }) => (data?.trades ?? []).map((trade) => [trade.id, trade] as const)));
 
   function update(next: Partial<TradeFilters>) {
     setFilters((filters) => ({ ...filters, ...next }));

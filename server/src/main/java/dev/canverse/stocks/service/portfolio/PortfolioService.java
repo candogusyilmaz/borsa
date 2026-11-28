@@ -45,7 +45,7 @@ public class PortfolioService {
 
     @Transactional
     public void archivePortfolio(long portfolioId) {
-        var portfolio = portfolioAccessValidator.validateAccess(portfolioId);
+        var portfolio = portfolioAccessValidator.lockForMutation(portfolioId);
 
         portfolio.archive();
 

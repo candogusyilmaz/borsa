@@ -64,14 +64,14 @@ public class TradeRepositoryCustomImpl implements TradeRepositoryCustom {
             .notExists();
 
         var query = queryFactory
-            .select(Projections.constructor(TradeHistory.Item.class, transaction.actionDate, transaction.createdAt, transaction.type,
-                transaction.position.id.stringValue(), transaction.position.instrument.symbol, transaction.price, transaction.quantity,
-                transaction.performance.profit, transaction.performance.returnPercentage, transaction.performance.performanceCategory,
-                isLatestExpr))
+            .select(Projections.constructor(TradeHistory.Item.class, transaction.id.stringValue(), transaction.actionDate,
+                transaction.createdAt, transaction.type, transaction.position.id.stringValue(), transaction.position.instrument.symbol,
+                transaction.price, transaction.quantity, transaction.performance.profit, transaction.performance.returnPercentage,
+                transaction.performance.performanceCategory, isLatestExpr))
             .from(transaction)
             .leftJoin(transaction.performance)
             .where(transaction.position.portfolio.id.eq(portfolioId))
-            .orderBy(transaction.createdAt.desc())
+            .orderBy(transaction.id.desc())
             .fetch();
 
         return new TradeHistory(query);

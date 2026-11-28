@@ -10,11 +10,10 @@ export function getPositionMetrics({ instrument, quantity, avgCost }: components
   const profit = price == null ? undefined : (price - avgCost) * quantity;
   const returnPercentage = price != null && avgCost > 0 ? ((price - avgCost) / avgCost) * 100 : undefined;
   const dailyChange = instrument.dailyChange ?? undefined;
-  const dailyProfit = dailyChange == null ? undefined : dailyChange * quantity;
   const previousClose = price != null && dailyChange != null ? price - dailyChange : undefined;
-  const dailyChangePercentage =
+  const marketChangePercentage =
     previousClose != null && previousClose > 0 && dailyChange != null ? (dailyChange / previousClose) * 100 : undefined;
-  return { price, value, profit, returnPercentage, dailyProfit, dailyChangePercentage };
+  return { price, value, profit, returnPercentage, marketChangePercentage };
 }
 
 export interface PositionAllocation {

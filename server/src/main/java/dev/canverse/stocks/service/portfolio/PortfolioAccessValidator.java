@@ -19,12 +19,16 @@ public class PortfolioAccessValidator {
     }
 
     public Portfolio validateAccess(Long portfolioId, Long userId) {
-        var portfolio = portfolioRepository.findById(portfolioId).orElseThrow(() -> new NotFoundException("Portfolio not found"));
+        return requireActive(
+            portfolioRepository.findByIdAndUserId(portfolioId, userId).orElseThrow(() -> new NotFoundException("Portfolio not found")));
+    }
 
-        if (!portfolio.getUser().getId().equals(userId)) {
-            throw new NotFoundException("Portfolio not found");
-        }
+    Portfolio lockForMutation(long portfolioId) {
+        return requireActive(portfolioRepository.findOwnedForUpdate(portfolioId, AuthenticationProvider.getUser().getId())
+            .orElseThrow(() -> new NotFoundException("Portfolio not found")));
+    }
 
+    private static Portfolio requireActive(Portfolio portfolio) {
         if (portfolio.isArchived()) {
             throw new NotFoundException("Portfolio is archived");
         }

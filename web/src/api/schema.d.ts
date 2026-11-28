@@ -52,22 +52,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/portfolios/{portfolioId}/trades/import": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["importTransactions"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/portfolios/{portfolioId}/trades/buy": {
         parameters: {
             query?: never;
@@ -78,22 +62,6 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["buy"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/portfolios/{portfolioId}/trades/bulk": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["bulk"];
         delete?: never;
         options?: never;
         head?: never;
@@ -222,22 +190,6 @@ export interface paths {
         get?: never;
         put?: never;
         post: operations["googleLogin"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/account/clear-my-data": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["clearMyData"];
         delete?: never;
         options?: never;
         head?: never;
@@ -455,17 +407,6 @@ export interface components {
             notes?: string;
             tags?: string[];
         };
-        BulkTransactionRequest: {
-            /** @enum {string} */
-            type?: "BUY" | "SELL";
-            /** Format: int64 */
-            stockId: number;
-            quantity: number;
-            price: number;
-            commission?: number;
-            /** Format: date-time */
-            actionDate: string;
-        };
         OnboardingRequest: {
             dashboardName: string;
             currencyCode: string;
@@ -558,6 +499,7 @@ export interface components {
             name: string;
         };
         Item: {
+            id: string;
             /** Format: date-time */
             date: string;
             /** Format: date-time */
@@ -708,7 +650,9 @@ export interface operations {
     };
     undo: {
         parameters: {
-            query?: never;
+            query: {
+                tradeId: string;
+            };
             header?: never;
             path: {
                 holdingId: number;
@@ -751,33 +695,6 @@ export interface operations {
             };
         };
     };
-    importTransactions: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": {
-                    /** Format: binary */
-                    file: string;
-                };
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["BulkTransactionRequest"][];
-                };
-            };
-        };
-    };
     buy: {
         parameters: {
             query?: never;
@@ -790,30 +707,6 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["TradeRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    bulk: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                portfolioId: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["BulkTransactionRequest"][];
             };
         };
         responses: {
@@ -1019,24 +912,6 @@ export interface operations {
                 content: {
                     "*/*": components["schemas"]["TokenCreateResponse"];
                 };
-            };
-        };
-    };
-    clearMyData: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
         };
     };

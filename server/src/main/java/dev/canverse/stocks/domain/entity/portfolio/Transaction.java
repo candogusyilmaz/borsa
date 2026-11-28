@@ -1,7 +1,6 @@
 package dev.canverse.stocks.domain.entity.portfolio;
 
 import com.fasterxml.jackson.annotation.JsonManagedReference;
-import dev.canverse.stocks.domain.Calculator;
 import dev.canverse.stocks.domain.valueobject.TransactionMetadata;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
@@ -77,45 +76,25 @@ public class Transaction implements Serializable {
 
     protected Transaction() {}
 
-    protected static Transaction buy(Position position, BigDecimal quantity, BigDecimal price, BigDecimal newQuantity, BigDecimal newTotal,
-        Instant actionDate) {
-        var transaction = new Transaction();
-
-        transaction.position = position;
-        transaction.type = Type.BUY;
-        transaction.quantity = quantity;
-        transaction.price = price;
-        transaction.commission = BigDecimal.ZERO;
-        transaction.actionDate = actionDate;
-        transaction.newQuantity = newQuantity;
-        transaction.newTotal = newTotal;
-
-        return transaction;
+    public Transaction(Position position, Type type, BigDecimal quantity, BigDecimal price, Instant actionDate) {
+        this.position = position;
+        this.type = type;
+        this.quantity = quantity;
+        this.price = price;
+        this.commission = BigDecimal.ZERO;
+        this.actionDate = actionDate;
     }
 
-    protected static Transaction sell(Position position, BigDecimal quantity, BigDecimal price, BigDecimal newQuantity, BigDecimal newTotal,
-        Instant actionDate) {
-        var transaction = new Transaction();
-        transaction.position = position;
-        transaction.type = Type.SELL;
-        transaction.quantity = quantity;
-        transaction.price = price;
-        transaction.commission = BigDecimal.ZERO;
-        transaction.actionDate = actionDate;
-        transaction.newQuantity = newQuantity;
-        transaction.newTotal = newTotal;
-        transaction.performance = new TransactionPerformance(transaction, calculateProfit(position, quantity, price),
-            calculateReturnPercentage(position, price));
-
-        return transaction;
-    }
-
-    private static BigDecimal calculateReturnPercentage(Position position, BigDecimal price) {
-        return Calculator.divide(price.subtract(position.getAveragePrice()).multiply(BigDecimal.valueOf(100)), position.getAveragePrice());
-    }
-
-    private static BigDecimal calculateProfit(Position position, BigDecimal quantity, BigDecimal price) {
-        return price.subtract(position.getAveragePrice()).multiply(quantity);
+    public void updateProjection(PositionCalculator.Result result) {
+        this.newQuantity = result.balance().quantity();
+        this.newTotal = result.balance().costBasis();
+        if (type == Type.SELL) {
+            if (performance == null) {
+                performance = new TransactionPerformance(this, result.realizedProfit(), result.returnPercentage());
+            } else {
+                performance.update(result.realizedProfit(), result.returnPercentage());
+            }
+        }
     }
 
     public enum Type {

@@ -4,9 +4,7 @@ import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import java.math.BigDecimal;
 import java.time.Instant;
-import lombok.AccessLevel;
 import lombok.Getter;
-import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
 
 @Getter
@@ -18,7 +16,6 @@ public class TransactionPerformance {
     private Long id;
 
     @MapsId
-    @Setter(AccessLevel.NONE)
     @JsonBackReference
     @OneToOne(optional = false, fetch = FetchType.LAZY)
     private Transaction transaction;
@@ -26,11 +23,10 @@ public class TransactionPerformance {
     @Column(nullable = false, precision = 38, scale = 18)
     private BigDecimal profit;
 
-    @Column(nullable = false, precision = 38, scale = 18)
+    @Column(columnDefinition = "numeric")
     private BigDecimal returnPercentage;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
     private PerformanceCategory performanceCategory;
 
     @CreationTimestamp
@@ -41,9 +37,13 @@ public class TransactionPerformance {
 
     protected TransactionPerformance(Transaction transaction, BigDecimal profit, BigDecimal returnPercentage) {
         this.transaction = transaction;
+        update(profit, returnPercentage);
+    }
+
+    void update(BigDecimal profit, BigDecimal returnPercentage) {
         this.profit = profit;
         this.returnPercentage = returnPercentage;
-        this.performanceCategory = calculatePerformanceCategory(returnPercentage);
+        this.performanceCategory = returnPercentage == null ? null : calculatePerformanceCategory(returnPercentage);
     }
 
     public enum PerformanceCategory {

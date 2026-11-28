@@ -114,25 +114,23 @@ function InspectorBody({ position, onClose, weight, market }: InspectorProps) {
 function PositionMetrics({ position, weight, market }: { position: Position; weight?: number; market?: boolean }) {
   const { t } = useLingui();
   const format = useFormat();
-  const { price, value, profit, returnPercentage, dailyProfit, dailyChangePercentage } = getPositionMetrics(position);
+  const { price, value, profit, returnPercentage, marketChangePercentage } = getPositionMetrics(position);
   const currency = getPositionCurrencyOptions(position.currencyCode, market);
   const money = (amount: number) => format.currency(amount, { ...currency, minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const signedMoney = (amount: number) => format.currency(amount, { ...currency, signDisplay: 'exceptZero' });
   const percent = (amount: number) => format.toLocalePercentage(amount, 2, { signDisplay: 'exceptZero' });
   const tone = getFinanceTone(profit);
-  const dailyChange =
-    dailyChangePercentage == null ? (dailyProfit == null ? undefined : signedMoney(dailyProfit)) : percent(dailyChangePercentage);
   const quantity = format.number(position.quantity, { maximumFractionDigits: 20 });
   const metrics = [
     { label: t`Quantity`, value: t({ comment: 'Number of units held in the position', message: `${quantity} units` }) },
     { label: t`Average cost`, value: money(position.avgCost) },
     { label: t`Current price`, value: price == null ? (market ? t`No price` : undefined) : money(price) },
     {
-      label: t`Daily change`,
+      label: t({ comment: 'Change in the quoted asset price versus the previous close', message: 'Market move' }),
       value:
-        !market && dailyChange != null ? (
-          <FinanceBadge variant="text" tone={getFinanceTone(dailyChangePercentage ?? dailyProfit)}>
-            {dailyChange}
+        !market && marketChangePercentage != null ? (
+          <FinanceBadge variant="text" tone={getFinanceTone(marketChangePercentage)}>
+            {percent(marketChangePercentage)}
           </FinanceBadge>
         ) : undefined
     },

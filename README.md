@@ -22,7 +22,7 @@ Set the datasource variables in the terminal or IDE that starts Spring.
 | `DB_USERNAME` | Local database owner, for example `stocks_app` |
 | `DB_PASSWORD` | Local database password |
 
-Starting Spring applies `B14__baseline.sql` to an empty database and records it in `public.flyway_schema_history`. Hibernate then validates the schema. The baseline loads countries, currencies, and markets, including the BIST/TRY relationship. The forex job updates the initial V4 rates, and market discovery populates instruments. Keep V2–V14 intact and use V15 and later versioned migrations for schema changes.
+Starting Spring applies `B14__baseline.sql` and later versioned migrations to an empty database. Flyway records them in `public.flyway_schema_history`, then Hibernate validates the schema. The baseline loads countries, currencies, and markets, including the BIST/TRY relationship. The forex job updates the initial V4 rates, and market discovery populates instruments. Keep B14 and V2–V14 intact. For existing V14 data, follow the [investment migration preflight](docs/engineering/investment-core.md) before deploying V15.
 
 ### Start the application
 
@@ -57,7 +57,6 @@ Spring listens on `http://localhost:8080` and Vite on `http://localhost:5173`. U
 Email and password sign-in needs only the app and database. The hosted integrations are optional for ordinary local development.
 
 - Google sign-in uses `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` on the backend. The ID must match the frontend's Google OAuth provider.
-- Trade document import uses `GEMINI_API_KEY`.
 - The scheduled exchange-rate job uses `FOREX_RATE_API_KEY`. BIST market jobs contact public quote providers on their configured schedules. Set the Spring property `market-updater.markets.bist.enabled=false` to disable the BIST jobs locally.
 
 Keep secrets in the server environment.

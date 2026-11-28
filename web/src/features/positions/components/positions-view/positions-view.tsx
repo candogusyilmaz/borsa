@@ -131,7 +131,7 @@ export function PositionTable({ positions, select, showPortfolio, allocations, h
       </thead>
       <tbody>
         {positions.map((position) => {
-          const { price, value, dailyChangePercentage } = getPositionMetrics(position);
+          const { price, value, marketChangePercentage } = getPositionMetrics(position);
           const allocation = allocations?.get(position.id);
           const weight = market ? market.weights.get(position.id) : allocation?.weight;
           const isSelected = market?.selectedId === position.id;
@@ -163,7 +163,7 @@ export function PositionTable({ positions, select, showPortfolio, allocations, h
               </td>
               <td>
                 <QuoteValue value={price} position={position} market={!!market} />
-                {!market && dailyChangePercentage != null && <PriceChange percentage={dailyChangePercentage} position={position} />}
+                {!market && marketChangePercentage != null && <PriceChange percentage={marketChangePercentage} position={position} />}
               </td>
               <td>
                 <strong>
@@ -357,12 +357,11 @@ function PriceChange({ percentage, position }: { percentage: number; position: P
   const format = useFormat();
   const { updatedAt } = position.instrument;
   const stale = isDataStale(updatedAt);
-  const isToday = updatedAt != null && new Date(updatedAt).toDateString() === new Date().toDateString();
   const change = format.toLocalePercentage(percentage, 2, { signDisplay: 'exceptZero' });
   const tone = stale ? undefined : getFinanceTone(percentage);
   return (
     <FinanceBadge as="small" variant="text" tone={tone} data-stale={stale || undefined}>
-      {isToday ? <Trans>{change} today</Trans> : <Trans>{change} daily</Trans>}
+      <Trans comment="Asset quote change versus the previous close, beneath the market price">Market move {change}</Trans>
     </FinanceBadge>
   );
 }

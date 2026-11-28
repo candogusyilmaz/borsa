@@ -13,10 +13,10 @@ import com.querydsl.jpa.impl.JPAQueryFactory;
 import dev.canverse.stocks.domain.entity.account.User;
 import dev.canverse.stocks.domain.entity.instrument.Instrument;
 import dev.canverse.stocks.domain.entity.instrument.Market;
-import dev.canverse.stocks.domain.entity.instrument.MarketCurrency;
 import dev.canverse.stocks.domain.entity.portfolio.Dashboard;
 import dev.canverse.stocks.domain.entity.portfolio.Portfolio;
 import dev.canverse.stocks.domain.entity.portfolio.Position;
+import dev.canverse.stocks.domain.entity.portfolio.Transaction;
 import dev.canverse.stocks.integration.forex.ForexRate;
 import dev.canverse.stocks.integration.forex.ForexWebClient;
 import dev.canverse.stocks.repository.CurrencyRepository;
@@ -140,9 +140,11 @@ class StructuredEventLoggingTests {
     @Test
     void tradeCreatedLogsSafeFieldsOnlyAndExcludesPriceQuantityAndNotes() {
         var instrumentRepo = mock(InstrumentRepository.class);
+        var currencyRepo = mock(CurrencyRepository.class);
         var positionRepo = mock(PositionRepository.class);
         var tradeRepo = mock(TradeRepository.class);
-        var validator = mock(PortfolioAccessValidator.class);
+        var portfolioRepo = mock(PortfolioRepository.class);
+        var validator = new PortfolioAccessValidator(portfolioRepo);
         var marketCurrencyRepo = mock(MarketCurrencyRepository.class);
         var tradeMapper = mock(TradeMapper.class);
 
@@ -152,23 +154,25 @@ class StructuredEventLoggingTests {
         when(instrument.getMarket()).thenReturn(market);
 
         var portfolio = mock(Portfolio.class);
-        when(portfolio.getId()).thenReturn(15L);
+        when(portfolio.getUser()).thenReturn((User) SecurityContextHolder.getContext().getAuthentication().getPrincipal());
 
         var position = new Position(portfolio, instrument, "TRY");
 
-        when(validator.validateAccess(15L)).thenReturn(portfolio);
+        ReflectionTestUtils.setField(position, "id", 1L);
+        when(portfolioRepo.findOwnedForUpdate(15L, 42L)).thenReturn(Optional.of(portfolio));
         when(instrumentRepo.findById(99L)).thenReturn(Optional.of(instrument));
-        when(marketCurrencyRepo.findById(any())).thenReturn(Optional.of(mock(MarketCurrency.class)));
+        when(currencyRepo.existsByCode("TRY")).thenReturn(true);
+        when(marketCurrencyRepo.existsById(any())).thenReturn(true);
         when(positionRepo.findBy(42L, 15L, 99L, "TRY")).thenReturn(Optional.of(position));
 
-        var service = new TradeService(instrumentRepo, positionRepo, tradeRepo, validator, marketCurrencyRepo, tradeMapper);
+        var service = new TradeService(instrumentRepo, currencyRepo, positionRepo, tradeRepo, validator, marketCurrencyRepo, tradeMapper);
 
-        var req = new TradeRequest(99L, "TRY", new BigDecimal("1234.56"), new BigDecimal("987.65"), new BigDecimal("12.34"), Instant.now(),
+        var req = new TradeRequest(99L, "TRY", new BigDecimal("1234.56"), new BigDecimal("987.65"), BigDecimal.ZERO, Instant.now(),
             "Private trade note about bonus", List.of("secret-tag"));
 
         TransactionSynchronizationManager.initSynchronization();
         TransactionSynchronizationManager.setActualTransactionActive(true);
-        service.buy(15L, req);
+        service.recordTrade(15L, Transaction.Type.BUY, req);
         assertThat(tradeAppender.list).isEmpty();
         for (var sync : TransactionSynchronizationManager.getSynchronizations()) {
             sync.afterCompletion(TransactionSynchronization.STATUS_COMMITTED);

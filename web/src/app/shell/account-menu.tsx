@@ -1,8 +1,7 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { ActionIcon, Avatar, Button, Menu, Stack } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { IconLogout, IconMoon, IconSun, IconTrash } from '@tabler/icons-react';
-import { useClearMyDataModal } from '~/features/account/workflows/clear-my-data';
+import { IconLogout, IconMoon, IconSun } from '@tabler/icons-react';
 import { useAuthentication } from '~/features/auth/authentication-context';
 import { ResponsiveOverlay } from '~/shared/components/responsive-overlay/responsive-overlay';
 import { LanguageSelect } from '~/shared/i18n/language-select';
@@ -13,7 +12,6 @@ export function AccountMenu({ isMobile }: { isMobile: boolean }) {
   const { t } = useLingui();
   const { user, logout } = useAuthentication();
   const { colorScheme, toggleTheme } = useThemeToggle();
-  const clearData = useClearMyDataModal((state) => state.open);
   const isDark = colorScheme === 'dark';
 
   const [opened, drawer] = useDisclosure();
@@ -34,16 +32,6 @@ export function AccountMenu({ isMobile }: { isMobile: boolean }) {
             <LanguageSelect showLabel />
             <Button justify="start" variant="subtle" onClick={toggleTheme} leftSection={themeIcon}>
               {themeLabel}
-            </Button>
-            <Button
-              justify="start"
-              variant="subtle"
-              leftSection={<IconTrash size={16} />}
-              onClick={() => {
-                drawer.close();
-                clearData();
-              }}>
-              <Trans>Clear my data</Trans>
             </Button>
             <Button justify="start" variant="subtle" color="loss" leftSection={<IconLogout size={16} />} onClick={signOut}>
               <Trans>Sign out</Trans>
@@ -68,9 +56,6 @@ export function AccountMenu({ isMobile }: { isMobile: boolean }) {
         </div>
         <Menu.Item onClick={toggleTheme} leftSection={themeIcon}>
           {themeLabel}
-        </Menu.Item>
-        <Menu.Item onClick={clearData} leftSection={<IconTrash size={16} />}>
-          <Trans>Clear my data</Trans>
         </Menu.Item>
         <Menu.Divider />
         <Menu.Item color="loss" leftSection={<IconLogout size={16} />} onClick={signOut}>

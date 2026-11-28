@@ -1,7 +1,6 @@
 package dev.canverse.stocks.repository.custom;
 
 import dev.canverse.stocks.domain.Calculator;
-import dev.canverse.stocks.service.portfolio.model.statistics.DailyChange;
 import dev.canverse.stocks.service.portfolio.model.statistics.RealizedGains;
 import dev.canverse.stocks.service.portfolio.model.statistics.TotalBalance;
 import java.math.BigDecimal;
@@ -41,7 +40,7 @@ public class StatisticsRepository {
                     JOIN instrument.instruments i ON i.id = pos.instrument_id
                     JOIN portfolio.transactions t ON pos.id = t.position_id
                     JOIN portfolio.transaction_performance tp ON t.id = tp.transaction_id
-                WHERE p.user_id = :userId AND p.id IN (:portfolioIds)
+                WHERE p.user_id = :userId AND p.archived = false AND p.id IN (:portfolioIds)
             )
             SELECT
                 COALESCE(current_period_gain, 0) as cpg,
@@ -72,51 +71,6 @@ public class StatisticsRepository {
         };
     }
 
-    public DailyChange getDailyChange(long userId, List<Long> portfolioIds, String targetCurrency) {
-        if (portfolioIds.isEmpty()) {
-            return new DailyChange(BigDecimal.ZERO, BigDecimal.ZERO, null, targetCurrency);
-        }
-
-        var sql = """
-            SELECT
-                -- Today's total value (current market prices * current quantities)
-                SUM(convert_currency(snp.last, pos.currency_code, :targetCurrency) * pos.quantity) AS current_value,
-
-                -- Yesterday's total value (previous close prices * yesterday's quantities)
-                SUM(convert_currency(snp.previous_close, pos.currency_code, :targetCurrency) *
-                    COALESCE((SELECT ph.quantity
-                                FROM portfolio.position_history ph
-                                WHERE ph.position_id = pos.id AND DATE(ph.created_at) < CURRENT_DATE
-                                ORDER BY ph.created_at DESC
-                                LIMIT 1
-                             ), 0)
-                ) AS previous_close_value
-            FROM
-                portfolio.portfolios p
-                    JOIN portfolio.positions pos ON p.id = pos.portfolio_id
-                    JOIN instrument.instruments i ON i.id = pos.instrument_id
-                    JOIN instrument.instrument_snapshots snp ON i.id = snp.instrument_id and snp.currency_code = pos.currency_code
-            WHERE p.user_id = :userId AND pos.quantity > 0 AND p.id IN (:portfolioIds)
-            """;
-
-        var params = new MapSqlParameterSource().addValue("userId", userId)
-            .addValue("portfolioIds", portfolioIds)
-            .addValue("targetCurrency", targetCurrency);
-
-        return jdbcTemplate.query(sql, params, rs -> {
-            if (!rs.next()) {
-                return null;
-            }
-
-            var currentValue = rs.getBigDecimal("current_value");
-            var previousCloseValue = rs.getBigDecimal("previous_close_value");
-            var percentageChange = Calculator.calculatePercentageChange(currentValue, previousCloseValue);
-
-            return new DailyChange(currentValue != null ? currentValue : BigDecimal.ZERO,
-                previousCloseValue != null ? previousCloseValue : BigDecimal.ZERO, percentageChange, targetCurrency);
-        });
-    }
-
     public TotalBalance getTotalBalance(long userId, List<Long> portfolioIds, String targetCurrency) {
         if (portfolioIds.isEmpty()) {
             return new TotalBalance(BigDecimal.ZERO, BigDecimal.ZERO, null, targetCurrency);
@@ -130,7 +84,7 @@ public class StatisticsRepository {
                      JOIN portfolio.positions pos ON p.id = pos.portfolio_id
                      JOIN instrument.instruments i ON i.id = pos.instrument_id
                      JOIN instrument.instrument_snapshots snp ON i.id = snp.instrument_id and snp.currency_code = pos.currency_code
-            WHERE p.user_id = :userId AND p.id IN (:portfolioIds)
+            WHERE p.user_id = :userId AND p.archived = false AND p.id IN (:portfolioIds)
             """;
 
         var params = new MapSqlParameterSource().addValue("userId", userId)

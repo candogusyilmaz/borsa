@@ -54,12 +54,15 @@
                 </if>
             </if>
         </where>
+        order by t.action_date desc, t.id desc
     </select>
     <select id="fetchActiveTrades" resultMap="TradeInfo">
-        with last_closed as (select coalesce(max(id), 0) as id
+        with last_closed as (select action_date, id
                              from portfolio.transactions
                              where position_id = #{positionId}
-                               and new_quantity = 0)
+                               and new_quantity = 0
+                             order by action_date desc, id desc
+                             limit 1)
         select t.id,
                t.position_id,
                t.type,
@@ -80,9 +83,10 @@
                  join portfolio.portfolios pf on pf.id = pos.portfolio_id and pf.archived = false
                  join instrument.instruments ins on pos.instrument_id = ins.id
                  left join portfolio.transaction_performance tp on tp.transaction_id = t.id
-                 cross join last_closed lc
-        where t.id > lc.id
-          and pos.id = #{positionId}
+                 left join last_closed lc on true
+        where pos.id = #{positionId}
           and pf.user_id = #{userId}
+          and (lc.id is null or (t.action_date, t.id) > (lc.action_date, lc.id))
+        order by t.action_date desc, t.id desc
     </select>
 </mapper>

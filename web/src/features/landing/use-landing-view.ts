@@ -22,7 +22,7 @@ const capabilities: readonly LandingCapability[] = [
     id: 'dashboards',
     icon: IconLayoutDashboard,
     title: msg`Dashboards`,
-    description: msg`Group portfolios into custom dashboards to see total balance, daily change, realized P&L, and win rate.`
+    description: msg`Group portfolios into custom dashboards to see total balance, realized P&L, and win rate.`
   },
   {
     id: 'portfolios',
@@ -40,7 +40,7 @@ const capabilities: readonly LandingCapability[] = [
     id: 'trades',
     icon: IconArrowsLeftRight,
     title: msg`Trades`,
-    description: msg`Log single or bulk buy and sell trades, filter your history by portfolio or type, and undo eligible entries.`
+    description: msg`Log buy and sell trades, filter your history by portfolio or type, and undo eligible entries.`
   }
 ];
 

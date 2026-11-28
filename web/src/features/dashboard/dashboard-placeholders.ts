@@ -112,13 +112,7 @@ function describePosition(position: Position) {
   // TODO(backend): Replace full-name fallback with instrument.shortName when provided.
   const company = instrument.name || instrument.symbol;
   // TODO(backend): Use dailyImpact and dailyImpactPercentage with quote coverage instead of a flat placeholder for missing changes.
-  const change = instrument.dailyChange;
-  const estimatedDaily = change == null;
-  const dailyAmount = (change ?? 0) * quantity;
-  const previous = instrument.last != null && change != null ? instrument.last - change : undefined;
-  const dailyPercentage = change == null ? 0 : previous != null && previous > 0 ? (change / previous) * 100 : undefined;
-
-  return { position, company, value, estimatedValue, dailyAmount, dailyPercentage, estimatedDaily };
+  return { position, company, value, estimatedValue };
 }
 
 type PositionSummary = ReturnType<typeof describePosition>;

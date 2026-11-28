@@ -73,7 +73,7 @@ export const legalDocuments: Record<LegalDocumentId, LegalDocument> = {
       {
         id: 'control',
         heading: msg`Data control`,
-        body: msg`You can clear your portfolio and trade records at any time from the account menu. For account removal or privacy questions, you can reach out by email.`
+        body: msg`For account removal or privacy questions, you can reach out by email.`
       }
     ]
   }

@@ -15,6 +15,7 @@ import dev.canverse.stocks.service.portfolio.model.dashboard.BasicDashboardView;
 import dev.canverse.stocks.service.portfolio.model.dashboard.CreateDashboardRequest;
 import dev.canverse.stocks.service.portfolio.model.dashboard.DashboardView;
 import dev.canverse.stocks.service.portfolio.model.dashboard.TransactionInfo;
+import dev.canverse.stocks.service.portfolio.model.statistics.DailyChange;
 import jakarta.validation.Valid;
 import java.math.BigDecimal;
 import java.util.List;
@@ -97,11 +98,12 @@ public class DashboardService {
         var dpf = QDashboardPortfolio.dashboardPortfolio;
         var portfolioIds = qf.select(dpf.portfolio.id)
             .from(dpf)
-            .where(dpf.dashboard.id.eq(dashboardId).and(dpf.portfolio.archived.isFalse()))
+            .where(dpf.dashboard.id.eq(dashboardId), dpf.portfolio.user.id.eq(userId), dpf.portfolio.archived.isFalse())
             .fetch();
 
         var realizedGains = statisticsRepository.getRealizedGains(userId, "month", portfolioIds, dashboard.get(d.currency.code));
-        var dailyChange = statisticsRepository.getDailyChange(userId, portfolioIds, dashboard.get(d.currency.code));
+        // Personal daily performance requires historical marks and trade cash flows.
+        var dailyChange = new DailyChange(null, null, null, dashboard.get(d.currency.code));
         var totalBalance = statisticsRepository.getTotalBalance(userId, portfolioIds, dashboard.get(d.currency.code));
 
         return new DashboardView(dashboard.get(d.id.stringValue()), dashboard.get(d.name), dashboard.get(d.currency.code),
@@ -109,7 +111,8 @@ public class DashboardService {
     }
 
     public List<TransactionInfo> getDashboardTransactions(Long dashboardId) {
-        var dashboard = dashboardRepository.findByIdAndUserId(dashboardId, AuthenticationProvider.getUser().getId())
+        var userId = AuthenticationProvider.getUser().getId();
+        var dashboard = dashboardRepository.findByIdAndUserId(dashboardId, userId)
             .orElseThrow(() -> new NotFoundException("Dashboard not found."));
 
         var t = QTransaction.transaction;
@@ -119,21 +122,22 @@ public class DashboardService {
         var sq = qf.select(p.id)
             .from(dp)
             .join(dp.portfolio.positions, p)
-            .where(dp.dashboard.id.eq(dashboardId).and(dp.portfolio.archived.isFalse()))
+            .where(dp.dashboard.id.eq(dashboardId), dp.portfolio.user.id.eq(userId), dp.portfolio.archived.isFalse())
             .fetch();
 
         var currencyConvertedProfit = Expressions
-            .stringTemplate("public.convert_currency({0}, {1}, {2})", t.performance.profit, t.position.currencyCode,
+            .stringTemplate("public.convert_currency({0}, {1}, {2})", t.performance.profit, p.currencyCode,
                 dashboard.getCurrency().getCode())
             .castToNum(BigDecimal.class);
 
         return qf
-            .select(Projections.constructor(TransactionInfo.class, t.id.stringValue(), t.type, t.position.portfolio.id.stringValue(),
-                t.position.id.stringValue(), t.position.instrument.symbol, t.price, t.quantity, currencyConvertedProfit, t.actionDate))
+            .select(Projections.constructor(TransactionInfo.class, t.id.stringValue(), t.type, p.portfolio.id.stringValue(),
+                p.id.stringValue(), p.instrument.symbol, t.price, t.quantity, currencyConvertedProfit, t.actionDate))
             .from(t)
+            .join(t.position, p)
             .leftJoin(t.performance)
-            .where(t.position.id.in(sq))
-            .orderBy(t.actionDate.desc())
+            .where(p.id.in(sq), p.portfolio.user.id.eq(userId))
+            .orderBy(t.actionDate.desc(), t.id.desc())
             .fetch();
     }
 }

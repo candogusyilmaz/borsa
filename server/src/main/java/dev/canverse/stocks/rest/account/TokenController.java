@@ -114,6 +114,7 @@ public class TokenController {
     }
 
     @PostMapping("/logout")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public ResponseEntity<Void> logout() {
         return ResponseEntity.noContent().header(HttpHeaders.SET_COOKIE, tokenService.clearRefreshTokenCookie()).build();
     }
