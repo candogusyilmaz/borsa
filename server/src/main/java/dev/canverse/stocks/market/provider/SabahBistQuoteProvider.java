@@ -2,7 +2,6 @@ package dev.canverse.stocks.market.provider;
 
 import dev.canverse.stocks.market.quote.MarketQuote;
 import dev.canverse.stocks.market.quote.MarketQuoteProvider;
-import java.math.BigDecimal;
 import java.util.List;
 import java.util.Objects;
 import lombok.RequiredArgsConstructor;
@@ -43,10 +42,9 @@ public class SabahBistQuoteProvider implements MarketQuoteProvider {
                 return null;
             }
 
-            var change = item.change() != null ? item.change() : BigDecimal.ZERO;
-            var previousClose = item.price().subtract(change);
-            if (previousClose.signum() <= 0) {
-                return null;
+            var previousClose = item.change() == null ? null : item.price().subtract(item.change());
+            if (previousClose != null && previousClose.signum() <= 0) {
+                previousClose = null;
             }
 
             var symbol = item.symbol().trim();

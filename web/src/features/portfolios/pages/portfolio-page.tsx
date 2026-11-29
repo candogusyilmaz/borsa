@@ -3,6 +3,7 @@ import { ActionIcon, Button, Menu, Tabs } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { IconArchive, IconChevronDown, IconDots, IconMinus, IconPlus } from '@tabler/icons-react';
 import { useState } from 'react';
+import { $api } from '~/api/openapi';
 import { PortfolioSelector } from '~/features/portfolios';
 import { usePositions } from '~/features/positions';
 import { PositionInspector } from '~/features/positions/components/positions-view/position-inspector';
@@ -14,9 +15,7 @@ import { ResponsiveOverlay } from '~/shared/components/responsive-overlay/respon
 import { useIsMobile } from '~/shared/hooks/use-is-mobile';
 import { ArchivePortfolioModal } from '../components/archive-portfolio/archive-portfolio';
 import { EarningsOverview } from '../components/earnings-overview/earnings-overview';
-import { getPortfolioBalances } from '../components/portfolio-overview/portfolio-balances';
 import { PortfolioAllocation, PortfolioOverview } from '../components/portfolio-overview/portfolio-overview';
-import { usePortfolioName } from '../hooks/use-portfolio-name';
 import styles from './portfolio-page.module.css';
 
 export function PortfolioPage({ portfolioId }: { portfolioId: string }) {
@@ -45,7 +44,7 @@ function PortfolioContent({ portfolioId }: { portfolioId: string }) {
     return (
       <div className={styles.page}>
         {heading}
-        <PortfolioOverview query={model.positions} balances={model.balances} />
+        <PortfolioOverview query={model.report} positions={model.positions} />
         {actions}
         <PortfolioSections model={model} isMobile portfolioId={portfolioId} />
         {inspector}
@@ -59,12 +58,7 @@ function PortfolioContent({ portfolioId }: { portfolioId: string }) {
         {heading}
         {actions}
       </div>
-      <PortfolioOverview
-        query={model.positions}
-        balances={model.balances}
-        onOpenPosition={model.openPosition}
-        highlight={model.highlight}
-      />
+      <PortfolioOverview query={model.report} positions={model.positions} onOpenPosition={model.openPosition} highlight={model.highlight} />
       <PortfolioSections model={model} isMobile={false} portfolioId={portfolioId} />
       {inspector}
     </div>
@@ -72,24 +66,28 @@ function PortfolioContent({ portfolioId }: { portfolioId: string }) {
 }
 
 function usePortfolioView(portfolioId: string) {
-  const name = usePortfolioName(portfolioId);
-  const positions = usePositions(Number(portfolioId));
+  const report = $api.useQuery('get', '/api/portfolios/{portfolioId}', { params: { path: { portfolioId } } });
+  const positions = usePositions(portfolioId).data?.positions ?? [];
   const [selectedId, setSelectedId] = useState<string>();
   const [hoveredId, setHoveredId] = useState<string>();
   const [focusedId, setFocusedId] = useState<string>();
   const [tab, setTab] = useState<string | null>('positions');
-  const openPositions = positions.data?.filter(({ quantity }) => quantity > 0);
-  const balances = getPortfolioBalances(openPositions ?? []);
-  const selectedPosition = openPositions?.find(({ id }) => id === selectedId);
+  const valuations = report.data?.valuations ?? [];
+  const selectedPosition = positions.find(({ id }) => id === selectedId);
   const allocations = new Map(
-    balances.flatMap(({ segments }) => segments.map(({ position, weight, colorIndex }) => [position.id, { weight, colorIndex }] as const))
+    valuations.flatMap(({ allocation }) =>
+      allocation.map(
+        ({ positionId, weightPercentage }, index) => [positionId, { weight: weightPercentage, colorIndex: index % 6 }] as const
+      )
+    )
   );
 
   return {
-    name,
+    name: report.data?.name,
+    report,
     positions,
-    openPositionCount: openPositions?.length,
-    balances,
+    openPositionCount: report.isSuccess ? positions.length : undefined,
+    valuations,
     allocations,
     highlight: { id: hoveredId ?? focusedId, onHover: setHoveredId, onFocus: setFocusedId },
     tab,
@@ -113,13 +111,13 @@ function PortfolioSections({
   const { t } = useLingui();
   const positions = (
     <PositionsView
-      portfolioId={Number(portfolioId)}
+      portfolioId={portfolioId}
       onOpenPosition={model.openPosition}
       allocations={model.allocations}
       highlight={model.highlight}
     />
   );
-  const earnings = <EarningsOverview portfolioId={Number(portfolioId)} />;
+  const earnings = <EarningsOverview portfolioId={portfolioId} profit={model.report.data?.profitByCurrency ?? []} />;
   const trades = <TradesList portfolioId={portfolioId} headingId={isMobile ? undefined : 'portfolio-trades-title'} />;
 
   if (isMobile) {
@@ -142,7 +140,12 @@ function PortfolioSections({
         </Tabs.List>
         <Tabs.Panel value="positions">
           <div className={styles.mobilePositions}>
-            <PortfolioAllocation balances={model.balances} onOpenPosition={model.openPosition} highlight={model.highlight} />
+            <PortfolioAllocation
+              valuations={model.valuations}
+              positions={model.positions}
+              onOpenPosition={model.openPosition}
+              highlight={model.highlight}
+            />
             {positions}
           </div>
         </Tabs.Panel>
@@ -161,7 +164,7 @@ function PortfolioSections({
           </h2>
           {model.openPositionCount != null && (
             <span>
-              <Plural value={model.openPositionCount} one="# asset" other="# assets" />
+              <Plural value={model.openPositionCount} one="# open position" other="# open positions" />
             </span>
           )}
           {!!model.openPositionCount && (

@@ -64,13 +64,13 @@
 .market,
 .summary dt,
 .metricDetail,
+.periodSwitch,
 .chartTitle > span,
 .chartSummary,
 .sectionHeading small,
 .sectionLink,
 .detailList small,
 .listNote,
-.estimate,
 .tooltip time,
 .tooltipCount {
   color: var(--mantine-color-dimmed);
@@ -100,23 +100,25 @@
   content: '';
 }
 
-.market[data-fresh]::before {
-  background: var(--app-finance-profit);
-}
-
 .summary {
   display: grid;
   grid-template-columns: minmax(0, 5fr) repeat(3, minmax(0, 2.33fr));
-  align-items: end;
   gap: clamp(0.75rem, 2.4vw, 2rem);
   margin: 0;
   padding-block-end: 2rem;
   border-block-end: 1px solid var(--app-border-subtle);
+  font-variant-numeric: tabular-nums;
 }
 
 .summary > div {
   min-inline-size: 0;
   overflow-wrap: anywhere;
+}
+
+.daily,
+.realized,
+.wins {
+  margin-block-start: 1.375rem;
 }
 
 .summary dd {
@@ -129,8 +131,6 @@
 
 .balance dt,
 .balanceChange,
-.balanceReturn,
-.balanceDaily,
 .metricDetail {
   display: flex;
   flex-wrap: wrap;
@@ -149,7 +149,7 @@
   margin-block: 0.35rem 0;
   font-size: clamp(1.875rem, 4vw, 2.25rem);
   font-weight: 600;
-  line-height: 1.15;
+  line-height: 1.08;
   letter-spacing: -0.035em;
 }
 
@@ -159,19 +159,13 @@
   font-size: 0.75rem;
 }
 
-.balanceBadge {
-  --finance-badge-padding: 2px 0.6rem;
-  --finance-badge-radius: 999px;
-}
-
-.balanceReturn strong,
-.balanceDaily strong,
-.metricDetail strong {
+.balanceChange strong {
   font-weight: 500;
 }
 
-.balanceDaily {
-  display: none;
+.balanceBadge {
+  --finance-badge-padding: 2px 0.625rem;
+  --finance-badge-radius: 999px;
 }
 
 .daily {
@@ -188,10 +182,32 @@
 }
 
 .metricDetail {
+  display: flex;
   margin-block: 0.25rem 0;
 }
 
-.periodButton,
+.amountCurrency {
+  margin-inline-end: 0.35rem;
+  color: var(--mantine-color-dimmed);
+  font-size: 0.625rem;
+}
+
+.periodSwitch {
+  display: inline-block;
+  margin-block-start: 0.35rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+}
+
+.periodSwitch:hover {
+  color: var(--mantine-color-text);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 .sectionLink {
   display: inline-flex;
   align-items: center;
@@ -205,12 +221,7 @@
   cursor: pointer;
 }
 
-.periodButton {
-  min-block-size: 1.25rem;
-  margin-block: -0.125rem;
-}
 
-.periodButton:hover,
 .sectionLink:hover {
   color: var(--mantine-color-text);
   text-decoration: underline;
@@ -402,6 +413,7 @@
   background: transparent;
   color: inherit;
   font: 500 0.875rem/1.4 var(--mantine-font-family);
+  font-variant-numeric: tabular-nums;
   text-align: start;
   text-decoration: none;
   overflow-wrap: anywhere;
@@ -465,15 +477,11 @@
 
 .weightTrack > span {
   display: block;
-  min-inline-size: 4px;
   block-size: 100%;
   border-radius: inherit;
-  background: var(--app-weight-fill);
+  background: var(--app-accent);
 }
 
-.estimate {
-  white-space: nowrap;
-}
 
 .listNote,
 .state {
@@ -537,6 +545,7 @@
 
   .pageHeader {
     flex-wrap: nowrap;
+    padding-block: 0.375rem 0.25rem;
   }
 
   .pageContext {
@@ -562,7 +571,14 @@
   }
 
   .titleMark {
+    display: grid;
     flex: none;
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+    place-items: center;
+    border-radius: 6px;
+    background: var(--app-accent);
+    color: var(--app-canvas);
   }
 
   .summary {
@@ -574,17 +590,8 @@
 
   .summary .balance {
     grid-column: 1 / -1;
-    padding-block-end: 1.125rem;
+    padding-block-end: 1.25rem;
     border-block-end: 1px solid var(--app-border-subtle);
-  }
-
-  .daily,
-  .balanceReturn {
-    display: none;
-  }
-
-  .balanceDaily {
-    display: flex;
   }
 
   .balanceValue {
@@ -594,6 +601,22 @@
 
   .balanceChange {
     margin-block-start: 0.45rem;
+  }
+
+  .inlineDaily,
+  .inlineWin {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.125rem 0.375rem;
+  }
+
+  .inlineWin {
+    display: flex;
+  }
+
+  .inlineWin .metricDetail {
+    margin: 0;
   }
 
   .balanceCurrency {
@@ -607,9 +630,9 @@
     content: '·';
   }
 
-  .realized,
-  .win {
-    margin-block: 0.75rem;
+  .summary > .realized,
+  .summary > .wins {
+    margin-block: 0.875rem;
   }
 
   .realized {
@@ -617,7 +640,23 @@
     padding-inline-end: 0.75rem;
   }
 
-  .win {
+  .realizedToggle {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .realizedToggle::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+  }
+
+  .wins {
     padding-inline-start: 0.875rem;
     border-inline-start: 1px solid var(--app-border-subtle);
   }
@@ -635,22 +674,38 @@
     font-size: 0.875rem;
   }
 
-  .metricDetail {
-    min-block-size: 1.125rem;
-  }
-
-  .realized .periodButton::after {
-    position: absolute;
-    inset: 0;
-    content: '';
-  }
-
   .performance {
     padding-block-start: 1.25rem;
   }
 
   .chartHeader {
+    flex-direction: column;
+    gap: 0.875rem;
     margin-block-end: 0.75rem;
+  }
+
+  .chartControls {
+    align-items: stretch;
+    max-inline-size: 100%;
+  }
+
+  .barsToggle {
+    padding-inline: 0.625rem;
+    border: 1px solid var(--app-border-subtle);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--mantine-color-dimmed);
+    font: 500 0.6875rem var(--mantine-font-family);
+    cursor: pointer;
+  }
+
+  .barsToggle[aria-pressed='true'] {
+    background: var(--app-surface-selected);
+    color: var(--mantine-color-text);
+  }
+
+  .chartCurrency {
+    inline-size: 5.75rem;
   }
 
   .chartSurface {
@@ -658,7 +713,8 @@
   }
 
   .chart {
-    block-size: 12rem;
+    block-size: 13rem;
+    touch-action: pan-y pinch-zoom;
   }
 
   .chartTitle h2,
@@ -670,10 +726,20 @@
     font-size: 1.125rem;
   }
 
+  .page .chartTotal[data-tone='profit'] {
+    color: var(--mantine-color-text);
+  }
+
+  .tooltipRow strong {
+    white-space: normal;
+    text-align: end;
+    overflow-wrap: anywhere;
+  }
+
   .detailGrid {
     grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
-    padding-block-start: 1.25rem;
+    padding-block-start: 1.5rem;
   }
 
   .sectionHeading {
@@ -701,6 +767,7 @@
 @media (pointer: coarse) {
   .titleButton,
   .chartControls label,
+  .barsToggle,
   .sectionLink {
     display: flex;
     min-block-size: 44px;

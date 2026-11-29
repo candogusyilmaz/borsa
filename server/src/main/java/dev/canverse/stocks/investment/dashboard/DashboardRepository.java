@@ -1,5 +1,6 @@
 package dev.canverse.stocks.investment.dashboard;
 
+import dev.canverse.stocks.investment.portfolio.PortfolioSummary;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -18,4 +19,12 @@ public interface DashboardRepository extends JpaRepository<Dashboard, Long> {
         from Dashboard d where d.user.id = :userId order by d.id
         """)
     List<DashboardSummary> listOwnedDashboards(long userId);
+
+    @Query("""
+        select new dev.canverse.stocks.investment.portfolio.PortfolioSummary(cast(p.id as string), p.name)
+        from DashboardPortfolio dp join dp.dashboard d join dp.portfolio p
+        where d.id = :dashboardId and d.user.id = :userId and p.user.id = :userId and p.archived = false
+        order by p.id
+        """)
+    List<PortfolioSummary> listActiveMembership(long dashboardId, long userId);
 }

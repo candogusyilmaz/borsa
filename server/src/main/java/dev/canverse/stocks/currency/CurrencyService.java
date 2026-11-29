@@ -46,14 +46,24 @@ public class CurrencyService {
                 return;
             }
 
+            var timestamp = result.timestamp() == null ? null : Instant.ofEpochSecond(result.timestamp());
+            if (!"USD".equals(result.base()) || timestamp == null || !timestamp.isAfter(Instant.EPOCH) || timestamp.isAfter(Instant.now())
+                || result.rates() == null || result.rates().isEmpty()) {
+                log.atWarn()
+                    .addKeyValue("job", JOB_NAME)
+                    .addKeyValue("provider", PROVIDER_NAME)
+                    .log("Ignored exchange rates without a valid USD observation");
+                return;
+            }
+
             var currencies = currencyRepository.findAll();
             int updatedCount = 0;
             int missingCount = 0;
 
             for (var currency : currencies) {
-                var rate = result.rates() != null ? result.rates().get(currency.getCode()) : null;
+                var rate = "USD".equals(currency.getCode()) ? java.math.BigDecimal.ONE : result.rates().get(currency.getCode());
 
-                if (rate == null) {
+                if (rate == null || rate.signum() <= 0) {
                     missingCount++;
                     log.atDebug()
                         .addKeyValue("job", JOB_NAME)
@@ -63,7 +73,10 @@ public class CurrencyService {
                     continue;
                 }
 
-                currency.updateExchangeRate(rate, Instant.ofEpochSecond(result.timestamp()));
+                if (timestamp.isBefore(currency.getExchangeRateUpdatedAt())) {
+                    continue;
+                }
+                currency.updateExchangeRate(rate, timestamp);
                 updatedCount++;
             }
 

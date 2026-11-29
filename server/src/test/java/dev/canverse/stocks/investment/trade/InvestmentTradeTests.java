@@ -7,12 +7,18 @@ import static org.assertj.core.api.Assertions.*;
 import dev.canverse.stocks.account.user.User;
 import dev.canverse.stocks.common.BadRequestException;
 import dev.canverse.stocks.common.NotFoundException;
+import dev.canverse.stocks.investment.dashboard.CreateDashboardRequest;
 import dev.canverse.stocks.investment.dashboard.DashboardService;
+import dev.canverse.stocks.investment.portfolio.PortfolioReportingService;
 import dev.canverse.stocks.investment.portfolio.PortfolioService;
+import dev.canverse.stocks.investment.position.SessionProfit;
+import dev.canverse.stocks.investment.position.SessionProfitRepository;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
@@ -45,6 +51,10 @@ class InvestmentTradeTests {
     private PortfolioService portfolios;
     @Autowired
     private DashboardService dashboards;
+    @Autowired
+    private PortfolioReportingService reports;
+    @Autowired
+    private SessionProfitRepository sessionProfit;
     @Autowired
     private TransactionTemplate transaction;
 
@@ -93,6 +103,7 @@ class InvestmentTradeTests {
             jdbc.update("delete from account.users where id = ?", id);
         }
         if (assetId != null) {
+            jdbc.update("delete from market.asset_quotes where asset_id = ?", assetId);
             jdbc.update("delete from market.assets where id = ?", assetId);
         }
         if (marketId != null) {
@@ -111,6 +122,7 @@ class InvestmentTradeTests {
         trade(BUY, "10", "50", JAN_05);
         assertBalance("15", "1125");
         assertThat(profitAt(JAN_20)).isEqualByComparingTo("175");
+        assertReport("15", "1125", "175");
         var history = tradeViews.listTrades(owner, portfolioId);
         assertThat(history).filteredOn(item -> item.latestRecorded())
             .singleElement()
@@ -119,11 +131,112 @@ class InvestmentTradeTests {
         trades.undoLatestTrade(portfolioId, Long.parseLong(latest.id()));
         assertBalance("5", "500");
         assertThat(profitAt(JAN_20)).isEqualByComparingTo("50");
+        assertReport("5", "500", "50");
 
         var sale = tradeViews.listTrades(owner, portfolioId).getFirst();
         trades.undoLatestTrade(portfolioId, Long.parseLong(sale.id()));
         assertBalance("10", "1000");
         assertThat(tradeViews.listTrades(owner, portfolioId)).singleElement().satisfies(item -> assertThat(item.type()).isEqualTo(BUY));
+    }
+
+    private void assertReport(String quantity, String basis, String profit) {
+        var report = reports.getPortfolio(owner, portfolioId);
+        assertThat(report.valuations().getFirst().remainingCostBasis()).isEqualByComparingTo(basis);
+        assertThat(report.profitByCurrency().getFirst().lifetimeRealized().profit()).isEqualByComparingTo(profit);
+        assertThat(reports.listOpenPositions(owner, portfolioId).positions().getFirst().quantity()).isEqualByComparingTo(quantity);
+    }
+
+    @Test
+    void reportsClosedCurrencyMissingSaleAndFxWithoutInventingTotals() {
+        long empty = createPortfolio(owner);
+        assertThat(reports.getPortfolio(owner, empty).valuations()).isEmpty();
+        transaction.executeWithoutResult(status -> {
+            jdbc.update("insert into market.market_currencies (market_id, currency_code) values (?, 'USD')", marketId);
+            jdbc.update("""
+                insert into market.asset_quotes(asset_id, currency_code, last, updated_at)
+                values (?, 'TRY', 120, now()), (?, 'USD', 25, now())
+                """, assetId, assetId);
+        });
+        trade(BUY, "2", "100", JAN_05);
+        trade(SELL, "1", "110", JAN_10);
+        trades.recordTrade(portfolioId, request(BUY, "3", "15", JAN_10, "USD", BigDecimal.ZERO));
+        var summary = reports.getPortfolio(owner, portfolioId);
+        assertThat(summary.valuations()).extracting(v -> v.currencyCode()).containsExactly("TRY", "USD");
+        assertThat(summary.valuations().getFirst().pricedMarketValue()).isEqualByComparingTo("120");
+        assertThat(summary.profitByCurrency().getFirst().lifetimeInvestmentProfit()).isEqualByComparingTo("30");
+        var tryCurrency = jdbc.queryForObject("select id from public.currencies where code='TRY'", String.class);
+        dashboards.create(new CreateDashboardRequest("Coverage", tryCurrency, List.of(Long.toString(portfolioId), Long.toString(empty))));
+        long dashboardId = Long.parseLong(dashboards.listDashboards().getFirst().id());
+        var dashboard = dashboards.getDashboard(dashboardId);
+        assertThat(dashboard.linkedPortfolios()).hasSize(2);
+        assertThat(dashboard.linkedPortfolios().getLast().valuation().pricedMarketValue()).isEqualByComparingTo("0");
+        assertThat(dashboard.valuation().pricedMarketValue()).isEqualByComparingTo("120");
+        assertThat(dashboard.valuation().valuedPositionCount()).isEqualTo(1);
+        assertThat(dashboard.valuation().openPositionCount()).isEqualTo(2);
+        assertThat(dashboard.sales().saleCount()).isEqualTo(1);
+        assertThat(dashboard.sales().winRatePercentage()).isEqualByComparingTo("100");
+        assertThat(dashboard.valuation().remainingCostBasis()).isNull();
+        assertThat(dashboard.valuation().unrealizedProfit()).isNull();
+        assertThat(dashboard.topPositions()).isEmpty();
+        transaction.executeWithoutResult(status -> {
+            jdbc.update("""
+                update public.currencies set exchange_rate=case code when 'USD' then 1 else 40 end,
+                    exchange_rate_updated_at=now() where code in ('USD','TRY')
+                """);
+            var converted = dashboards.getDashboard(dashboardId);
+            assertThat(converted.valuation().pricedMarketValue()).isEqualByComparingTo("3120");
+            assertThat(converted.valuation().remainingCostBasis()).isEqualByComparingTo("1900");
+            assertThat(converted.valuation().unrealizedProfit()).isEqualByComparingTo("1220");
+            assertThat(converted.topPositions()).hasSize(2);
+            status.setRollbackOnly();
+        });
+        trades.recordTrade(portfolioId, request(SELL, "3", "20", JAN_20, "USD", BigDecimal.ZERO));
+        var closedCurrency = reports.getPortfolio(owner, portfolioId);
+        assertThat(closedCurrency.valuations().getLast().openPositionCount()).isZero();
+        assertThat(closedCurrency.profitByCurrency().getLast().lifetimeInvestmentProfit()).isEqualByComparingTo("15");
+
+        trade(SELL, "1", "90", JAN_20);
+        var saleResults = dashboards.getDashboard(dashboardId).sales();
+        assertThat(saleResults.saleCount()).isEqualTo(3);
+        assertThat(saleResults.profitableSaleCount()).isEqualTo(2);
+        assertThat(saleResults.winRatePercentage()).isEqualByComparingTo("66.666666666666666667");
+        transaction.executeWithoutResult(status -> jdbc.update(
+            """
+                update investment.trades t set realized_profit=null, realized_return_percentage=null, performance_category=null, performance_created_at=null
+                from investment.positions pos where t.position_id=pos.id and pos.asset_id=? and pos.currency_code='TRY'
+                and t.type='SELL' and t.price=110
+                """,
+            assetId));
+        var series = reports.portfolioSeries(owner, portfolioId, "TRY", RealizedProfitSeries.Range.YEAR, LocalDate.parse("2024-01-01"));
+        assertThat(series.total().saleCount()).isEqualTo(2);
+        assertThat(series.total().coveredSaleCount()).isEqualTo(1);
+        assertThat(series.points().getFirst().profit()).isNull();
+        assertThat(series.points().get(1).profit()).isEqualByComparingTo("0");
+        assertThat(series.points().get(1).cumulativeProfit()).isNull();
+        assertThat(reports.getPortfolio(owner, portfolioId).profitByCurrency().getFirst().lifetimeInvestmentProfit()).isNull();
+        assertThat(dashboards.getDashboard(dashboardId).sales().winRatePercentage()).isNull();
+    }
+
+    @Test
+    void verifiesSessionBoundaryClosedExposureAndPostQuoteTradeAgainstQualifiedFixtureMarks() {
+        var market = jdbc.queryForObject("select code from market.markets where id = ?", String.class, marketId);
+        var window = new SessionProfit.Window(market, LocalDate.parse("2024-01-20"), JAN_05, JAN_20);
+        trade(BUY, "10", "96.41", JAN_05);
+        trade(SELL, "10", "101", JAN_20);
+        var openingOnly = Map.of(assetId.toString(), new SessionProfitRepository.Marks(new BigDecimal("100"), null, null));
+        var closed = sessionProfit.read(owner, List.of(portfolioId), "TRY", window, openingOnly);
+        assertThat(closed.values()).singleElement().satisfies(profit -> {
+            assertThat(profit.sessionProfit()).isEqualByComparingTo("10");
+            assertThat(profit.committedCapital()).isEqualByComparingTo("1000");
+        });
+        trade(BUY, "5", "101", JAN_20);
+        var olderMark = Map.of(assetId.toString(),
+            new SessionProfitRepository.Marks(new BigDecimal("100"), new BigDecimal("102"), JAN_20.minusSeconds(1)));
+        assertThat(sessionProfit.read(owner, List.of(portfolioId), "TRY", window, olderMark).get(Long.toString(positionId()))).isNull();
+        var endMark = Map.of(assetId.toString(), new SessionProfitRepository.Marks(new BigDecimal("100"), new BigDecimal("102"), JAN_20));
+        var reopened = sessionProfit.read(owner, List.of(portfolioId), "TRY", window, endMark);
+        assertThat(reopened.values()).singleElement().satisfies(profit -> assertThat(profit.sessionProfit()).isEqualByComparingTo("15"));
+        assertThat(sessionProfit.read(createUser(), List.of(portfolioId), "TRY", window, endMark)).isEmpty();
     }
 
     @Test
@@ -236,8 +349,8 @@ class InvestmentTradeTests {
             return dashboardId;
         });
         authenticate(otherOwner);
-        assertThat(dashboards.listTrades(dashboard)).isEmpty();
-        assertThat(dashboards.getDashboard(dashboard).valuation().marketValue()).isEqualByComparingTo("0");
+        assertThat(dashboards.getDashboard(dashboard).linkedPortfolios()).isEmpty();
+        assertThat(dashboards.getDashboard(dashboard).valuation().pricedMarketValue()).isEqualByComparingTo("0");
         assertThat(tradeViews.listActiveTrades(otherOwner, holding)).isEmpty();
         assertThatThrownBy(() -> trade(BUY, "1", "100", JAN_10)).isInstanceOf(NotFoundException.class);
         assertThatThrownBy(() -> trades.undoLatestTrade(portfolioId, Long.parseLong(id))).isInstanceOf(NotFoundException.class);
@@ -305,7 +418,7 @@ class InvestmentTradeTests {
     }
 
     private CreateTradeRequest request(Trade.Type type, String quantity, String price, Instant at, String currency, BigDecimal commission) {
-        return new CreateTradeRequest(type, assetId, currency, new BigDecimal(quantity), new BigDecimal(price), commission, at, "Test note",
+        return new CreateTradeRequest(type, Long.toString(assetId), currency, quantity, price, commission, at, "Test note",
             List.of("test-tag"));
     }
 

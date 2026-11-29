@@ -1,5 +1,6 @@
 package dev.canverse.stocks.investment.dashboard;
 
+import dev.canverse.stocks.investment.trade.RealizedProfitSeries;
 import jakarta.validation.Valid;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
@@ -18,8 +19,8 @@ public class DashboardController {
     }
 
     @GetMapping("/{dashboardId}")
-    public DashboardView getDashboard(@PathVariable long dashboardId) {
-        return dashboardService.getDashboard(dashboardId);
+    public DashboardView getDashboard(@PathVariable String dashboardId) {
+        return dashboardService.getDashboard(Long.parseLong(dashboardId));
     }
 
     @PostMapping
@@ -28,14 +29,16 @@ public class DashboardController {
         dashboardService.create(request);
     }
 
-    @GetMapping("/{dashboardId}/trades")
-    public List<DashboardTrade> listDashboardTrades(@PathVariable long dashboardId) {
-        return dashboardService.listTrades(dashboardId);
+    @GetMapping("/{dashboardId}/realized-profit")
+    public RealizedProfitSeries realizedDashboardProfit(@PathVariable String dashboardId, @RequestParam String currency,
+        @RequestParam(defaultValue = "SIX_MONTHS") RealizedProfitSeries.Range range,
+        @RequestParam(defaultValue = "MONTH") RealizedProfitSeries.Grouping grouping) {
+        return dashboardService.realizedSeries(Long.parseLong(dashboardId), currency, range, grouping);
     }
 
     @DeleteMapping("/{dashboardId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void deleteDashboard(@PathVariable long dashboardId) {
-        dashboardService.delete(dashboardId);
+    public void deleteDashboard(@PathVariable String dashboardId) {
+        dashboardService.delete(Long.parseLong(dashboardId));
     }
 }

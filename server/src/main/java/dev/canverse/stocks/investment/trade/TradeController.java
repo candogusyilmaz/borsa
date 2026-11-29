@@ -14,19 +14,19 @@ public class TradeController {
     private final TradeViewRepository trades;
 
     @GetMapping("/api/trades")
-    public List<TradeResponse> listTrades(@RequestParam(required = false) Long portfolioId) {
-        return trades.listTrades(AuthenticationProvider.getUser().getId(), portfolioId);
+    public List<TradeResponse> listTrades(@RequestParam(required = false) String portfolioId) {
+        return trades.listTrades(AuthenticationProvider.getUser().getId(), portfolioId == null ? null : Long.valueOf(portfolioId));
     }
 
     @PostMapping("/api/portfolios/{portfolioId}/trades")
     @ResponseStatus(HttpStatus.CREATED)
-    public void createTrade(@PathVariable long portfolioId, @Valid @RequestBody CreateTradeRequest request) {
-        tradeService.recordTrade(portfolioId, request);
+    public void createTrade(@PathVariable String portfolioId, @Valid @RequestBody CreateTradeRequest request) {
+        tradeService.recordTrade(Long.parseLong(portfolioId), request);
     }
 
     @PostMapping("/api/portfolios/{portfolioId}/trades/{tradeId}/undo")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void undoTrade(@PathVariable long portfolioId, @PathVariable String tradeId) {
-        tradeService.undoLatestTrade(portfolioId, Long.parseLong(tradeId));
+    public void undoTrade(@PathVariable String portfolioId, @PathVariable String tradeId) {
+        tradeService.undoLatestTrade(Long.parseLong(portfolioId), Long.parseLong(tradeId));
     }
 }

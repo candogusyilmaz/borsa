@@ -20,7 +20,7 @@ export function useTradesList({ portfolioId, positionId }: TradesScope) {
   const trades = $api.useQuery(
     'get',
     '/api/trades',
-    { params: { query: { portfolioId: portfolioId ? Number(portfolioId) : undefined } } },
+    { params: { query: { portfolioId } } },
     {
       enabled: !positionId
     }
@@ -29,7 +29,7 @@ export function useTradesList({ portfolioId, positionId }: TradesScope) {
     'get',
     '/api/positions/{positionId}/active-trades',
     {
-      params: { path: { positionId: Number(positionId) } }
+      params: { path: { positionId: positionId ?? '' } }
     },
     { enabled: !!positionId }
   );

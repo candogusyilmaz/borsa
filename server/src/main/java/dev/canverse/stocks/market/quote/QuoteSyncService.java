@@ -5,7 +5,6 @@ import static dev.canverse.stocks.common.TimingUtils.elapsedMs;
 import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import dev.canverse.stocks.common.DecimalMath;
-import java.math.BigDecimal;
 import java.sql.Timestamp;
 import java.time.Duration;
 import java.util.HashMap;
@@ -152,8 +151,8 @@ public class QuoteSyncService {
 
     private void upsertQuotes(List<AssetQuote> quotesToStore) {
         var args = quotesToStore.stream().map(quote -> {
-            var change = quote.last().subtract(quote.previousClose());
-            var percent = DecimalMath.divide(change.multiply(BigDecimal.valueOf(100)), quote.previousClose());
+            var change = quote.previousClose() == null ? null : quote.last().subtract(quote.previousClose());
+            var percent = DecimalMath.percent(change, quote.previousClose());
 
             return new Object[]{quote.assetId(), quote.currencyCode(), quote.last(), quote.previousClose(), change, percent,
                 quote.updatedAt()};

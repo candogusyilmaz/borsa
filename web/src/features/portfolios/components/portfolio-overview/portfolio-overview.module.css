@@ -75,6 +75,12 @@
   font-weight: 500;
 }
 
+.cost + .cost {
+  margin-top: 0.5rem;
+  padding-top: 0;
+  border-top: 0;
+}
+
 .state {
   margin: 0.4rem 0 0;
 }

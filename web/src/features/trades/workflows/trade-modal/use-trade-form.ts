@@ -26,10 +26,18 @@ function toPrefillPrice(price: number): string {
   return toNumericString(price, { minDecimals: 2, maxDecimals: price < 1 ? 8 : 6 });
 }
 
-function toNumber(value: string | number): number {
-  if (typeof value === 'number') return Number.isFinite(value) && value > 0 ? value : 0;
-  const parsed = Number.parseFloat(value);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;
+function executionDecimal(value: string) {
+  const normalized = value
+    .replace(/^0+(?=\d)/, '')
+    .replace(/^\./, '0.')
+    .replace(/\.$/, '');
+  if (!/^\d{1,20}(?:\.\d{1,18})?$/.test(normalized) || !/[1-9]/.test(normalized)) return null;
+  return normalized;
+}
+
+function decimalUnits(value: string) {
+  const [whole, fraction = ''] = value.split('.');
+  return BigInt(whole + fraction.padEnd(18, '0'));
 }
 
 export function getHeroLayout(val: string, isMobile: boolean) {
@@ -71,14 +79,14 @@ export function useTradeForm({
 
   const portfolios = $api.useQuery('get', '/api/portfolios', {}, { enabled: opened }).data ?? [];
   const assets = $api.useQuery('get', '/api/assets', {}, { enabled: opened }).data ?? [];
-  const allPositions = usePositions().data ?? [];
+  const allPositions = usePositions(undefined, opened).data?.positions ?? [];
 
   const [side, setSide] = useState<TradeSide>(initialSide);
   const [chosenPortfolioId, setChosenPortfolioId] = useState<string | undefined>(initialPortfolioId ?? routePortfolioId);
   const [selectedAssetId, setSelectedAssetId] = useState<string | undefined>(initialAssetId);
   const [currencyOverride, setCurrencyOverride] = useState(initialCurrency);
-  const [qtyValue, setQtyValue] = useState<string | number>('');
-  const [priceValue, setPriceValue] = useState<string | number>('');
+  const [qtyValue, setQtyValue] = useState('');
+  const [priceValue, setPriceValue] = useState('');
   const [priceTouched, setPriceTouched] = useState(false);
   const [executedAt, setExecutedAt] = useState<Date>(() => new Date());
   const [note, setNote] = useState('');
@@ -94,7 +102,7 @@ export function useTradeForm({
   const selectableAssets = useMemo<SelectableAsset[]>(() => {
     if (side === 'Sell') {
       const heldAssets = new Map<string, SelectableAsset>();
-      for (const { asset, currencyCode, quantity } of portfolioPositions) {
+      for (const { asset, currencyCode, quantity, quote } of portfolioPositions) {
         const current = heldAssets.get(asset.id);
         const supportedCurrencies = current?.supportedCurrencies ?? [];
         supportedCurrencies.push(currencyCode);
@@ -104,7 +112,7 @@ export function useTradeForm({
             symbol: asset.symbol,
             name: asset.name,
             supportedCurrencies,
-            lastPrice: asset.price,
+            lastPrice: quote?.price,
             heldQuantity: quantity,
             currencyCode
           });
@@ -126,7 +134,7 @@ export function useTradeForm({
         symbol: asset.symbol,
         name: asset.name,
         supportedCurrencies: asset.supportedCurrencies,
-        lastPrice: (held ?? quoted)?.asset.price,
+        lastPrice: (held ?? quoted)?.quote?.price,
         heldQuantity: held?.quantity,
         currencyCode
       };
@@ -144,14 +152,20 @@ export function useTradeForm({
     setPriceValue(toPrefillPrice(selectedAsset.lastPrice));
   }, [priceTouched, priceValue, selectedAsset?.lastPrice]);
 
-  const qty = toNumber(qtyValue);
-  const price = toNumber(priceValue);
+  const quantityInput = executionDecimal(qtyValue);
+  const priceInput = executionDecimal(priceValue);
+  const qty = quantityInput == null ? 0 : Number(quantityInput);
+  const price = priceInput == null ? 0 : Number(priceInput);
   const total = qty * price;
-  const exceedsHeld = side === 'Sell' && heldPosition != null && qty > heldPosition.quantity;
+  const exceedsHeld =
+    side === 'Sell' &&
+    heldPosition != null &&
+    quantityInput != null &&
+    decimalUnits(quantityInput) > decimalUnits(heldPosition.availableQuantity);
 
   const onSuccess = (tradeSide: TradeSide) => {
     onClose();
-    const quantity = format.number(qty, { maximumFractionDigits: 8 });
+    const quantity = (quantityInput ?? '').replace('.', numberSeparators.decimalSeparator);
     const formattedPrice = format.currency(price, {
       currency: currencyCode,
       minimumFractionDigits: 2,
@@ -178,7 +192,7 @@ export function useTradeForm({
   });
 
   const isPending = mutation.isPending;
-  const canSubmit = Boolean(activePortfolioId && selectedAsset && qty > 0 && price > 0 && !exceedsHeld && !isPending);
+  const canSubmit = Boolean(activePortfolioId && selectedAsset && quantityInput && priceInput && !exceedsHeld && !isPending);
 
   function selectAsset(asset: SelectableAsset) {
     setSelectedAssetId(asset.id);
@@ -226,15 +240,15 @@ export function useTradeForm({
   }
 
   function submit() {
-    if (!canSubmit || !activePortfolioId || !selectedAsset) return;
+    if (!canSubmit || !activePortfolioId || !selectedAsset || !quantityInput || !priceInput) return;
     mutation.mutate({
-      params: { path: { portfolioId: Number(activePortfolioId) } },
+      params: { path: { portfolioId: activePortfolioId } },
       body: {
         type: side === 'Buy' ? 'BUY' : 'SELL',
-        assetId: Number(selectedAsset.id),
+        assetId: selectedAsset.id,
         currencyCode,
-        price,
-        quantity: qty,
+        price: priceInput,
+        quantity: quantityInput,
         executedAt: executedAt.toISOString(),
         notes: note.trim()
       }
@@ -258,15 +272,17 @@ export function useTradeForm({
     numberSeparators,
     total,
     exceedsHeld,
+    invalidQuantity: qtyValue !== '' && quantityInput == null,
+    invalidPrice: priceValue !== '' && priceInput == null,
     isPending,
     canSubmit,
     setQtyValue,
-    setPriceValue: (value: string | number) => {
+    setPriceValue: (value: string) => {
       setPriceValue(value);
       setPriceTouched(true);
     },
     fillMaxHeld: () => {
-      if (heldPosition) setQtyValue(toNumericString(heldPosition.quantity));
+      if (heldPosition) setQtyValue(heldPosition.availableQuantity);
     },
     setExecutedAt,
     setNote,

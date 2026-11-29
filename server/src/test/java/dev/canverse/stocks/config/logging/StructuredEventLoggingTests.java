@@ -163,8 +163,8 @@ class StructuredEventLoggingTests {
 
         var service = new TradeService(instrumentRepo, currencyRepo, positionRepo, tradeRepo, validator, marketCurrencyRepo);
 
-        var req = new CreateTradeRequest(Trade.Type.BUY, 99L, "TRY", new BigDecimal("1234.56"), new BigDecimal("987.65"), BigDecimal.ZERO,
-            Instant.now(), "Private trade note about bonus", List.of("secret-tag"));
+        var req = new CreateTradeRequest(Trade.Type.BUY, "99", "TRY", "1234.56", "987.65", BigDecimal.ZERO, Instant.now(),
+            "Private trade note about bonus", List.of("secret-tag"));
 
         TransactionSynchronizationManager.initSynchronization();
         TransactionSynchronizationManager.setActualTransactionActive(true);

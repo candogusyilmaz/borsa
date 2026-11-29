@@ -1,5 +1,6 @@
 package dev.canverse.stocks.investment.trade;
 
+import dev.canverse.stocks.common.DecimalMath;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
@@ -19,7 +20,7 @@ public final class PositionCalculator {
     public static Result apply(Balance previous, Trade.Type type, BigDecimal quantity, BigDecimal price) {
         validateInput(quantity);
         validateInput(price);
-        var proceeds = quantity.multiply(price).setScale(SCALE, ROUNDING);
+        var proceeds = DecimalMath.round(quantity.multiply(price));
 
         return switch (type) {
             case BUY -> new Result(new Balance(requireStorageRange(previous.quantity().add(quantity)),

@@ -1,17 +1,19 @@
 package dev.canverse.stocks.investment.position;
 
-import com.fasterxml.jackson.annotation.JsonInclude;
 import dev.canverse.stocks.investment.portfolio.PortfolioSummary;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.time.Instant;
 
-@JsonInclude(JsonInclude.Include.NON_NULL)
-public record PositionResponse(@NotNull String id, @NotNull QuotedAsset asset, @NotNull PortfolioSummary portfolio,
-    @NotNull BigDecimal quantity, @NotNull BigDecimal costBasis, @NotNull BigDecimal averageCost, @NotNull String currencyCode) {
+public record PositionResponse(@NotNull String id, @NotNull AssetIdentity asset, @NotNull PortfolioSummary portfolio,
+    @NotNull String currencyCode, @NotNull BigDecimal quantity, @NotNull String availableQuantity, @NotNull BigDecimal remainingCostBasis,
+    @NotNull BigDecimal averageAcquisitionPrice, @Schema(nullable = true) Quote quote, @Schema(nullable = true) BigDecimal marketValue,
+    @Schema(nullable = true) BigDecimal unrealizedProfit, @Schema(nullable = true) BigDecimal unrealizedReturnPercentage,
+    @Schema(nullable = true) SessionProfit.Summary sessionPnl) {
 
-    @JsonInclude(JsonInclude.Include.NON_NULL)
-    public record QuotedAsset(@NotNull String id, @NotNull String name, @NotNull String symbol, BigDecimal price, BigDecimal marketChange,
-        Instant quotedAt) {}
+    public record AssetIdentity(@NotNull String id, @NotNull String name, @NotNull String symbol) {}
 
+    public record Quote(@NotNull BigDecimal price, @NotNull Instant observedAt,
+        @Schema(nullable = true) BigDecimal marketChangePercentage) {}
 }

@@ -39,7 +39,7 @@ export function UndoTradeForm({ trade, onClose }: { trade: components['schemas']
   });
 
   const handleFormSubmit = () => {
-    mutation.mutate({ params: { path: { portfolioId: Number(portfolio.id), tradeId: trade.id } } });
+    mutation.mutate({ params: { path: { portfolioId: portfolio.id, tradeId: trade.id } } });
   };
 
   return (

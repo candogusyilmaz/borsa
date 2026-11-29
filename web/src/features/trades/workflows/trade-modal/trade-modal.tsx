@@ -107,10 +107,8 @@ function TradeModalForm({
 
   const form = useTradeForm({ initialSide, initialAssetId, initialPortfolioId, initialCurrency, opened, onClose });
 
-  const toDisplayText = (value: string | number) =>
-    typeof value === 'number' ? format.number(value, { maximumFractionDigits: 8 }) : value;
-  const hero = getHeroLayout(toDisplayText(form.qtyValue), isMobile);
-  const priceWidth = getPriceInputWidth(toDisplayText(form.priceValue));
+  const hero = getHeroLayout(form.qtyValue, isMobile);
+  const priceWidth = getPriceInputWidth(form.priceValue);
   const totalMaxDecimals = form.total > 0 && form.total < 0.01 ? 6 : 2;
   const formattedTotal = format.currency(form.total, {
     currency: form.currencyCode,
@@ -128,7 +126,9 @@ function TradeModalForm({
       ? t({ comment: 'Primary CTA button to save a buy trade before selecting an asset', message: 'Save buy' })
       : t({ comment: 'Primary CTA button to save a sell trade before selecting an asset', message: 'Save sell' });
 
-  const availableFormatted = form.heldPosition ? format.number(form.heldPosition.quantity, { maximumFractionDigits: 8 }) : '';
+  const availableFormatted = form.heldPosition
+    ? form.heldPosition.availableQuantity.replace('.', form.numberSeparators.decimalSeparator)
+    : '';
 
   return (
     <form
@@ -193,11 +193,13 @@ function TradeModalForm({
             allowNegative={false}
             withKeyboardEvents={false}
             valueIsNumericString
-            decimalScale={8}
             {...form.numberSeparators}
             inputMode="decimal"
+            aria-invalid={form.invalidQuantity || form.exceedsHeld || undefined}
             value={form.qtyValue}
-            onChange={form.setQtyValue}
+            onValueChange={({ value }, { source }) => {
+              if (source === 'event') form.setQtyValue(value);
+            }}
             placeholder="0"
             aria-label={t`Quantity`}
             autoComplete="off"
@@ -239,11 +241,13 @@ function TradeModalForm({
             allowNegative={false}
             withKeyboardEvents={false}
             valueIsNumericString
-            decimalScale={8}
             {...form.numberSeparators}
             inputMode="decimal"
+            aria-invalid={form.invalidPrice || undefined}
             value={form.priceValue}
-            onChange={form.setPriceValue}
+            onValueChange={({ value }, { source }) => {
+              if (source === 'event') form.setPriceValue(value);
+            }}
             placeholder={`0${form.numberSeparators.decimalSeparator}00`}
             aria-label={t({ comment: 'Unit price of a financial asset', message: 'Price' })}
             autoComplete="off"
@@ -258,13 +262,22 @@ function TradeModalForm({
 
         <div className={styles.totalLine}>
           <Trans>
-            Total <strong>{formattedTotal}</strong>
+            Estimated total <strong>{formattedTotal}</strong>
           </Trans>
         </div>
 
-        {form.exceedsHeld && form.heldPosition && (
+        {(form.invalidQuantity || form.invalidPrice) && (
+          <output className={styles.inlineHint}>
+            <Trans>Enter positive amounts with up to 20 whole digits and 18 decimal places.</Trans>
+          </output>
+        )}
+        {form.side === 'Sell' && form.heldPosition && (
           <button type="button" className={styles.inlineHint} onClick={form.fillMaxHeld}>
-            <Trans>Only {availableFormatted} units available</Trans>
+            {form.exceedsHeld ? (
+              <Trans>Only {availableFormatted} units available</Trans>
+            ) : (
+              <Trans comment="Trade form action fills the exact available quantity for a full liquidation">Sell all</Trans>
+            )}
           </button>
         )}
       </div>

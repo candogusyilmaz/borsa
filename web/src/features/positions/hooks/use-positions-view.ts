@@ -5,12 +5,12 @@ import { usePositions } from './use-positions';
 export type Position = components['schemas']['PositionResponse'];
 const pageSize = 10;
 
-export function usePositionsView(portfolioId: number | undefined, onOpenPosition?: (position: Position) => void) {
+export function usePositionsView(portfolioId: string | undefined, onOpenPosition?: (position: Position) => void) {
   const query = usePositions(portfolioId);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState<string>();
-  const allPositions = query.data ?? [];
+  const allPositions = query.data?.positions ?? [];
   const term = search.trim().toLowerCase();
   const filtered = allPositions
     .filter(({ asset, portfolio }) => [asset.symbol, asset.name, portfolio.name].some((value) => value.toLowerCase().includes(term)))

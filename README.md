@@ -95,7 +95,9 @@ Dokploy runs the backend image. The root [Dockerfile](Dockerfile) builds the Spr
 
 Before rollout, confirm the deployed datasource still targets the existing database, Flyway is enabled, and the application role can access `public.flyway_schema_history` and apply future migrations. A database with successful V1–V14 history validates its applied migrations and skips B14. Before deploying V16–V17 to existing data, verify the migration on a restored copy and coordinate the backend and frontend rollout. Automatic baselining of nonempty databases and Flyway clean are disabled.
 
-For a local jar that also serves the frontend, build `web/` first and then run `./mvnw clean package` from `server/`. Maven copies the existing `web/dist` into the jar's static resources.
+Build the Spring Boot JAR with `./mvnw clean package` from `server/`. The JAR is API-only. The frontend build is served independently.
+
+See [investment reporting](docs/engineering/dashboard-backend-requirements.md) for metrics, reporting timezone, FX and coverage policy, and production data prerequisites.
 
 ### Live Demo
 

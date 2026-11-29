@@ -3,7 +3,7 @@ import { Button } from '@mantine/core';
 import { IconAlertCircle, IconMinus, IconPlus, IconX } from '@tabler/icons-react';
 import { useId } from 'react';
 import type { Position } from '~/features/positions/hooks/use-positions-view';
-import { getPositionCurrencyOptions, getPositionMetrics, isDataStale } from '~/features/positions/position-presentation';
+import { getPositionCurrencyOptions, isDataStale } from '~/features/positions/position-presentation';
 import { TradesList } from '~/features/trades/components/trades-list/trades-list';
 import { useTradeModalStore } from '~/features/trades/workflows/trade-modal';
 import { FinanceBadge } from '~/shared/components/finance-badge/finance-badge';
@@ -114,7 +114,9 @@ function InspectorBody({ position, onClose, weight, market }: InspectorProps) {
 function PositionMetrics({ position, weight, market }: { position: Position; weight?: number; market?: boolean }) {
   const { t } = useLingui();
   const format = useFormat();
-  const { price, value, profit, returnPercentage, marketChangePercentage } = getPositionMetrics(position);
+  const { quote, marketValue: value, unrealizedProfit: profit, unrealizedReturnPercentage: returnPercentage } = position;
+  const price = quote?.price;
+  const marketChangePercentage = quote?.marketChangePercentage;
   const currency = getPositionCurrencyOptions(position.currencyCode, market);
   const money = (amount: number) => format.currency(amount, { ...currency, minimumFractionDigits: 2, maximumFractionDigits: 2 });
   const signedMoney = (amount: number) => format.currency(amount, { ...currency, signDisplay: 'exceptZero' });
@@ -123,7 +125,7 @@ function PositionMetrics({ position, weight, market }: { position: Position; wei
   const quantity = format.number(position.quantity, { maximumFractionDigits: 20 });
   const metrics = [
     { label: t`Quantity`, value: t({ comment: 'Number of units held in the position', message: `${quantity} units` }) },
-    { label: t`Average cost`, value: money(position.averageCost) },
+    { label: t`Average cost`, value: money(position.averageAcquisitionPrice) },
     { label: t`Current price`, value: price == null ? (market ? t`No price` : undefined) : money(price) },
     {
       label: t({ comment: 'Change in the quoted asset price versus the previous close', message: 'Market move' }),
@@ -134,7 +136,7 @@ function PositionMetrics({ position, weight, market }: { position: Position; wei
           </FinanceBadge>
         ) : undefined
     },
-    { label: t`Cost basis`, value: money(position.costBasis) },
+    { label: t`Remaining cost basis`, value: money(position.remainingCostBasis) },
     {
       label: market
         ? t({ comment: 'Position share of the market value shown in the filtered positions list', message: 'Weight in view' })
@@ -187,9 +189,9 @@ function PositionMetrics({ position, weight, market }: { position: Position; wei
             )
         )}
       </dl>
-      {isDataStale(position.asset.quotedAt) && position.asset.quotedAt && (
+      {isDataStale(position.quote?.observedAt) && position.quote?.observedAt && (
         <p className={styles.stale}>
-          <Trans>Price as of {format.toShortDateTime(new Date(position.asset.quotedAt))}</Trans>
+          <Trans>Price as of {format.toShortDateTime(new Date(position.quote?.observedAt))}</Trans>
         </p>
       )}
     </>

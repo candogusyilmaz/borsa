@@ -14,7 +14,7 @@ import org.springframework.stereotype.Repository;
 @RequiredArgsConstructor
 public class TradeViewRepository {
     private static final String SELECT_TRADES = """
-        SELECT t.id, t.type, t.quantity, t.price, t.price * t.quantity AS gross_amount, t.executed_at, t.recorded_at,
+        SELECT t.id, t.type, t.quantity, t.price, round(t.price * t.quantity, 18) AS gross_amount, t.executed_at, t.recorded_at,
                t.realized_profit, t.realized_return_percentage, t.metadata ->> 'notes' AS notes,
                ARRAY(SELECT jsonb_array_elements_text(CASE WHEN jsonb_typeof(t.metadata -> 'tags') = 'array'
                      THEN t.metadata -> 'tags' ELSE '[]'::jsonb END)) AS tags,

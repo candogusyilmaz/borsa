@@ -53,7 +53,7 @@ public class TradingViewBistQuoteProvider implements MarketQuoteProvider {
     @Override
     public List<MarketQuote> fetchQuotes() {
         var request = Map.of("filter", List.of(Map.of("left", "type", "operation", "in_range", "right", List.of("stock", "fund"))),
-            "options", Map.of("lang", "tr"), "columns", List.of("name", "description", "close", "change_abs", "time|1", "time"), "sort",
+            "options", Map.of("lang", "tr"), "columns", List.of("name", "description", "close", "change_abs", "time|1"), "sort",
             Map.of("sortBy", "name", "sortOrder", "asc"), "range", List.of(0, 1000));
 
         var response = restClient.post()
@@ -71,7 +71,7 @@ public class TradingViewBistQuoteProvider implements MarketQuoteProvider {
     }
 
     private MarketQuote toQuote(List<Object> cols) {
-        if (cols == null || cols.size() < 6 || cols.get(0) == null || cols.get(2) == null) {
+        if (cols == null || cols.size() < 5 || cols.get(0) == null || cols.get(2) == null) {
             return null;
         }
 
@@ -88,16 +88,12 @@ public class TradingViewBistQuoteProvider implements MarketQuoteProvider {
             return null;
         }
 
-        var changeAbs = cols.get(3) != null ? new BigDecimal(cols.get(3).toString()) : BigDecimal.ZERO;
-        var previousClose = last.subtract(changeAbs);
-        if (previousClose.signum() <= 0) {
-            return null;
+        var previousClose = cols.get(3) == null ? null : last.subtract(new BigDecimal(cols.get(3).toString()));
+        if (previousClose != null && previousClose.signum() <= 0) {
+            previousClose = null;
         }
 
         var updatedAt = parseEpochSeconds(cols.get(4));
-        if (updatedAt == null) {
-            updatedAt = parseEpochSeconds(cols.get(5));
-        }
         if (updatedAt == null) {
             return null;
         }

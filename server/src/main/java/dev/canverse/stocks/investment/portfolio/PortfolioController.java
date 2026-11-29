@@ -1,6 +1,9 @@
 package dev.canverse.stocks.investment.portfolio;
 
+import dev.canverse.stocks.account.auth.AuthenticationProvider;
+import dev.canverse.stocks.investment.trade.RealizedProfitSeries;
 import jakarta.validation.Valid;
+import java.time.LocalDate;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -11,10 +14,22 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/api/portfolios")
 public class PortfolioController {
     private final PortfolioService portfolioService;
+    private final PortfolioReportingService reports;
 
     @GetMapping
     public List<PortfolioSummary> listPortfolios() {
         return portfolioService.listActivePortfolios();
+    }
+
+    @GetMapping("/{portfolioId}")
+    public PortfolioReport getPortfolio(@PathVariable String portfolioId) {
+        return reports.getPortfolio(AuthenticationProvider.getUser().getId(), Long.parseLong(portfolioId));
+    }
+
+    @GetMapping("/{portfolioId}/realized-profit")
+    public RealizedProfitSeries realizedPortfolioProfit(@PathVariable String portfolioId, @RequestParam String currency,
+        @RequestParam(defaultValue = "YEAR") RealizedProfitSeries.Range range, @RequestParam(required = false) LocalDate anchor) {
+        return reports.portfolioSeries(AuthenticationProvider.getUser().getId(), Long.parseLong(portfolioId), currency, range, anchor);
     }
 
     @PostMapping
@@ -24,7 +39,7 @@ public class PortfolioController {
 
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PostMapping("/{portfolioId}/archive")
-    public void archivePortfolio(@PathVariable long portfolioId) {
-        portfolioService.archivePortfolio(portfolioId);
+    public void archivePortfolio(@PathVariable String portfolioId) {
+        portfolioService.archivePortfolio(Long.parseLong(portfolioId));
     }
 }

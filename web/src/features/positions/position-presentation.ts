@@ -1,19 +1,5 @@
-import type { components } from '~/api/schema';
-
 export function getPositionCurrencyOptions(currency: string, _market?: boolean): Intl.NumberFormatOptions {
   return { currency };
-}
-
-export function getPositionMetrics({ asset, quantity, averageCost }: components['schemas']['PositionResponse']) {
-  const price = asset.price ?? undefined;
-  const value = price == null ? undefined : price * quantity;
-  const profit = price == null ? undefined : (price - averageCost) * quantity;
-  const returnPercentage = price != null && averageCost > 0 ? ((price - averageCost) / averageCost) * 100 : undefined;
-  const dailyChange = asset.marketChange ?? undefined;
-  const previousClose = price != null && dailyChange != null ? price - dailyChange : undefined;
-  const marketChangePercentage =
-    previousClose != null && previousClose > 0 && dailyChange != null ? (dailyChange / previousClose) * 100 : undefined;
-  return { price, value, profit, returnPercentage, marketChangePercentage };
 }
 
 export interface PositionAllocation {

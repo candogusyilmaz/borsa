@@ -5,21 +5,19 @@ import java.math.RoundingMode;
 
 public final class DecimalMath {
     private static final int SCALE = 18;
-    private static final RoundingMode ROUNDING_MODE = RoundingMode.HALF_EVEN;
+    private static final RoundingMode ROUNDING = RoundingMode.HALF_UP;
 
     private DecimalMath() {}
 
     public static BigDecimal divide(BigDecimal dividend, BigDecimal divisor) {
-        return dividend.divide(divisor, SCALE, ROUNDING_MODE);
+        return dividend.divide(divisor, SCALE, ROUNDING);
     }
 
-    public static BigDecimal percentageChange(BigDecimal current, BigDecimal previous) {
-        if (previous == null || BigDecimal.ZERO.compareTo(previous) == 0) {
-            return null;
-        }
+    public static BigDecimal round(BigDecimal value) {
+        return value.setScale(SCALE, ROUNDING);
+    }
 
-        var difference = current.subtract(previous);
-
-        return divide(difference, previous.abs()).multiply(BigDecimal.valueOf(100));
+    public static BigDecimal percent(BigDecimal amount, BigDecimal basis) {
+        return amount != null && basis != null && basis.signum() > 0 ? divide(amount.movePointRight(2), basis) : null;
     }
 }

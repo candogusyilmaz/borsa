@@ -1,12 +1,10 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { ActionIcon, Button, Group, Menu, Skeleton } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
-import { IconCheck, IconChevronDown, IconDots, IconPlus, IconTrash } from '@tabler/icons-react';
+import { IconCheck, IconChevronDown, IconDots, IconPlus, IconTrash, IconTrendingUp } from '@tabler/icons-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { $api } from '~/api/openapi';
 import { AccountMenu } from '~/app/shell/account-menu';
-import { isDataStale } from '~/features/positions';
-import { BrandMark } from '~/shared/components/brand-logo';
 import { InlineState } from '~/shared/components/inline-state/inline-state';
 import { ResponsiveOverlay } from '~/shared/components/responsive-overlay/responsive-overlay';
 import { useFormat } from '~/shared/format/use-format';
@@ -20,9 +18,9 @@ import styles from './dashboard-page.module.css';
 
 export function DashboardPage() {
   const { t } = useLingui();
-  const model = useDashboardView();
-  const dashboard = model.dashboard.data;
   const isMobile = useIsMobile();
+  const model = useDashboardView(isMobile);
+  const dashboard = model.dashboard.data;
   const deletable = model.selected?.isDefault === false ? model.selected.id : undefined;
 
   return (
@@ -32,7 +30,11 @@ export function DashboardPage() {
           <DashboardSelector model={model} isMobile={isMobile} />
           {deletable && <DashboardOptions key={deletable} dashboardId={deletable} name={model.selected?.name || t`Dashboard`} />}
         </div>
-        {isMobile ? <AccountMenu isMobile /> : model.details && <MarketStatus market={model.details.market} />}
+        {isMobile ? (
+          <AccountMenu isMobile />
+        ) : (
+          dashboard?.valuation.oldestQuoteAt && <MarketStatus quoteAt={dashboard.valuation.oldestQuoteAt} />
+        )}
       </header>
       {!model.selected && (
         <InlineState className={styles.state}>
@@ -54,16 +56,9 @@ export function DashboardPage() {
       )}
       {dashboard && (
         <>
-          <DashboardSummary dashboard={dashboard} realized={model.realized} />
-          <TradePerformanceChart model={model} currency={dashboard.reportingCurrency} />
-          {model.details && (
-            <DashboardPortfolios
-              key={dashboard.id}
-              details={model.details}
-              pending={model.trades.isPending || model.portfolios.isPending || model.positions.isPending}
-              unavailable={model.trades.isError || model.portfolios.isError || model.positions.isError}
-            />
-          )}
+          <DashboardSummary dashboard={dashboard} isMobile={isMobile} />
+          {model.currency && <TradePerformanceChart model={model} currency={model.currency} isMobile={isMobile} />}
+          <DashboardPortfolios key={dashboard.id} dashboard={dashboard} />
         </>
       )}
     </div>
@@ -89,7 +84,11 @@ function DashboardSelector({ model, isMobile }: { model: DashboardModel; isMobil
 
   const titleLabel = (
     <>
-      {isMobile && <BrandMark size={20} className={styles.titleMark} />}
+      {isMobile && (
+        <span className={styles.titleMark} aria-hidden="true">
+          <IconTrendingUp size={14} stroke={2.25} />
+        </span>
+      )}
       <span className={styles.titleText}>{title}</span>
       <IconChevronDown size={16} stroke={1.6} aria-hidden="true" />
     </>
@@ -210,10 +209,7 @@ function DashboardOptions({ dashboardId, name }: { dashboardId: string; name: st
           <Button variant="default" onClick={confirm.close} disabled={deletion.isPending}>
             <Trans>Cancel</Trans>
           </Button>
-          <Button
-            color="loss"
-            loading={deletion.isPending}
-            onClick={() => deletion.mutate({ params: { path: { dashboardId: Number(dashboardId) } } })}>
+          <Button color="loss" loading={deletion.isPending} onClick={() => deletion.mutate({ params: { path: { dashboardId } } })}>
             <Trans>Delete dashboard</Trans>
           </Button>
         </Group>
@@ -222,23 +218,13 @@ function DashboardOptions({ dashboardId, name }: { dashboardId: string; name: st
   );
 }
 
-function MarketStatus({ market }: { market: NonNullable<DashboardModel['details']>['market'] }) {
-  const { t } = useLingui();
+function MarketStatus({ quoteAt }: { quoteAt: string }) {
   const format = useFormat();
-  const quote = market.updatedAt == null ? undefined : new Date(market.updatedAt);
-  const fresh = quote != null && !isDataStale(quote);
-  const status = quote ? (fresh ? t`Prices updated` : t`Last quote`) : t`Quotes pending`;
-
   return (
-    <p className={styles.market} data-fresh={fresh || undefined}>
-      {t(market.label)} ·{' '}
-      {quote ? (
-        <time dateTime={quote.toISOString()} title={format.toShortDateTime(quote)}>
-          {status}
-        </time>
-      ) : (
-        status
-      )}
+    <p className={styles.market}>
+      <Trans>
+        Oldest included quote · <time dateTime={quoteAt}>{format.toShortDateTime(new Date(quoteAt))}</time>
+      </Trans>
     </p>
   );
 }

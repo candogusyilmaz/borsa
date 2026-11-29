@@ -4,6 +4,7 @@ import { CloseButton, TextInput } from '@mantine/core';
 import { useDisclosure, useMediaQuery } from '@mantine/hooks';
 import { IconAdjustmentsHorizontal, IconArrowsSort, IconCheck, IconSearch } from '@tabler/icons-react';
 import { useEffect, useId, useRef, useState } from 'react';
+import type { components } from '~/api/schema';
 import { AddTradeButton } from '~/features/trades/components/add-trade-button/add-trade-button';
 import { FinanceBadge } from '~/shared/components/finance-badge/finance-badge';
 import { ResponsiveOverlay } from '~/shared/components/responsive-overlay/responsive-overlay';
@@ -14,8 +15,7 @@ import { InlinePositionInspector, PositionInspector } from '../components/positi
 import { MobilePositionList, PositionsState, PositionTable } from '../components/positions-view/positions-view';
 import { usePositions } from '../hooks/use-positions';
 import type { Position } from '../hooks/use-positions-view';
-import { getPositionCurrencyOptions } from '../position-presentation';
-import { getPositionsPageData, type PositionBalance, type PositionOrder } from '../positions-page-data';
+import { getPositionsPageData, type PositionOrder } from '../positions-page-data';
 import styles from './positions-page.module.css';
 
 const sortOptions = [
@@ -27,7 +27,7 @@ const sortOptions = [
 ] as const;
 
 export function PositionsPage() {
-  const query = usePositions();
+  const all = usePositions();
   const { i18n } = useLingui();
   const isMobile = useIsMobile();
   const inlineDetails = useMediaQuery('(min-width: 64em)', false, { getInitialValueInEffect: false });
@@ -36,20 +36,27 @@ export function PositionsPage() {
   const [order, setOrder] = useState<PositionOrder>('value');
   const [inlineId, setInlineId] = useState<string | null>();
   const [overlayId, setOverlayId] = useState<string>();
-  const data = getPositionsPageData(query.data ?? [], search, portfolioId, order, i18n.locale);
-  const model = { query, positions: data.positions, search };
+  const scoped = usePositions(portfolioId ?? undefined, portfolioId != null);
+  const query = portfolioId == null ? all : scoped;
+  const valuations = query.data?.valuations ?? [];
+  const positions = getPositionsPageData(query.data?.positions ?? [], search, order, i18n.locale);
+  const weights = new Map(
+    valuations.flatMap(({ allocation }) => allocation.map(({ positionId, weightPercentage }) => [positionId, weightPercentage] as const))
+  );
+  const portfolios = [...new Map((all.data?.positions ?? []).map(({ portfolio }) => [portfolio.id, portfolio])).values()];
+  const model = { query, positions, search };
 
   const inlinePosition = inlineDetails
     ? inlineId === undefined
-      ? data.positions[0]
-      : data.positions.find((position) => position.id === inlineId)
+      ? positions[0]
+      : positions.find((position) => position.id === inlineId)
     : undefined;
-  const overlayPosition = data.positions.find((position) => position.id === overlayId);
+  const overlayPosition = positions.find((position) => position.id === overlayId);
   const overlay = (
     <PositionInspector
       position={overlayPosition}
       onClose={() => setOverlayId(undefined)}
-      weight={overlayPosition && data.weights.get(overlayPosition.id)}
+      weight={overlayPosition && weights.get(overlayPosition.id)}
       market
     />
   );
@@ -67,7 +74,7 @@ export function PositionsPage() {
 
   const filters = (
     <PortfolioFilters
-      portfolios={data.portfolios}
+      portfolios={portfolios}
       selected={portfolioId}
       onSelect={(id) => {
         setPortfolioId(id);
@@ -76,12 +83,12 @@ export function PositionsPage() {
     />
   );
   const rows = {
-    positions: data.positions,
+    positions: positions,
     select,
     showPortfolio: true,
-    market: { weights: data.weights, selectedId: inlinePosition?.id, inlineDetails }
+    market: { weights: weights, selectedId: inlinePosition?.id, inlineDetails }
   };
-  const summary = <PositionsSummary balances={data.balances} count={data.positions.length} ready={query.isSuccess} mobile={isMobile} />;
+  const summary = <PositionsSummary valuations={valuations} ready={query.isSuccess} mobile={isMobile} />;
 
   if (isMobile) {
     return (
@@ -117,7 +124,7 @@ export function PositionsPage() {
           </PositionsState>
         </div>
         {inlinePosition && (
-          <InlinePositionInspector position={inlinePosition} onClose={closeInline} weight={data.weights.get(inlinePosition.id)} market />
+          <InlinePositionInspector position={inlinePosition} onClose={closeInline} weight={weights.get(inlinePosition.id)} market />
         )}
       </div>
       {overlay}
@@ -126,93 +133,76 @@ export function PositionsPage() {
 }
 
 function PositionsSummary({
-  balances,
-  count,
+  valuations,
   ready,
   mobile
 }: {
-  balances: PositionBalance[];
-  count: number;
+  valuations: components['schemas']['Valuation'][];
   ready: boolean;
   mobile: boolean;
 }) {
   const format = useFormat();
-  const countLabel = <Plural value={count} one="# position" other="# positions" />;
-  const missing = balances.reduce((total, balance) => total + balance.missing, 0);
   return (
     <div className={styles.summary}>
       {mobile ? (
         <div className={styles.eyebrow}>
-          <Trans>Total Value</Trans>
+          <Trans>Invested asset value</Trans>
         </div>
       ) : (
         <h1 className={styles.eyebrow}>
           <Trans>Open positions</Trans>
         </h1>
       )}
-      {balances.length ? (
-        balances.map(({ currency, value, cost, profit, quoted }) => {
-          const tone = getFinanceTone(profit);
-          const options = { ...getPositionCurrencyOptions(currency, true), minimumFractionDigits: 2, maximumFractionDigits: 2 };
-          const signed = format.currency(profit, { ...options, signDisplay: 'exceptZero' });
-          const percentage = cost > 0 ? format.toLocalePercentage((profit / cost) * 100, 2, { signDisplay: 'exceptZero' }) : undefined;
-          const returnLabel = percentage ? (
-            <Trans comment="Signed amount and percentage of unrealized return">
-              {signed} ({percentage})
-            </Trans>
-          ) : (
-            signed
-          );
-          const formattedCost = format.currency(cost, options);
+      {!valuations.length && <strong className={styles.value}>{ready ? format.number(0) : '—'}</strong>}
+      {valuations.map(
+        ({
+          currencyCode,
+          pricedMarketValue,
+          remainingCostBasis,
+          unrealizedProfit,
+          unrealizedReturnPercentage,
+          openPositionCount,
+          valuedPositionCount
+        }) => {
+          const partial = valuedPositionCount < openPositionCount;
+          const gain =
+            unrealizedProfit == null ? null : format.currency(unrealizedProfit, { currency: currencyCode, signDisplay: 'exceptZero' });
+          const percent =
+            unrealizedReturnPercentage == null
+              ? null
+              : format.toLocalePercentage(unrealizedReturnPercentage, 2, { signDisplay: 'exceptZero' });
           return (
-            <div key={currency} className={styles.balance}>
+            <div key={currencyCode} className={styles.balance}>
               <div className={styles.valueLine}>
-                {balances.length > 1 && <span className={styles.currency}>{currency}</span>}
-                <strong className={styles.value}>{quoted ? format.currency(value, options) : '—'}</strong>
-                {!mobile && quoted > 0 && (
-                  <FinanceBadge className={styles.badge} tone={tone}>
-                    {returnLabel}
+                <span className={styles.currency}>{currencyCode}</span>
+                <strong className={styles.value}>
+                  {pricedMarketValue == null ? '—' : format.toCurrency(pricedMarketValue, false, currencyCode)}
+                </strong>
+                {gain != null && (
+                  <FinanceBadge className={styles.badge} tone={getFinanceTone(unrealizedProfit)}>
+                    <Trans comment="Unrealized money gain beside the total invested asset value">Unrealized P&L</Trans> {gain}
+                    {percent && <> ({percent})</>}
                   </FinanceBadge>
                 )}
               </div>
-              {mobile ? (
-                <div className={styles.summaryMeta}>
-                  {quoted > 0 && (
-                    <>
-                      <FinanceBadge className={styles.mobileReturn} variant="text" tone={tone}>
-                        {returnLabel}
-                      </FinanceBadge>
-                      <span aria-hidden="true">·</span>
-                    </>
-                  )}
-                  {balances.length === 1 ? countLabel : <Plural value={quoted} one="# priced position" other="# priced positions" />}
-                </div>
-              ) : (
-                quoted > 0 && (
-                  <div className={styles.summaryMeta}>
-                    <Trans comment="Total cost basis of the quoted positions">{formattedCost} cost basis</Trans>
-                    {balances.length === 1 && (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        {countLabel}
-                      </>
-                    )}
-                  </div>
-                )
-              )}
+              <div className={styles.summaryMeta}>
+                {partial ? (
+                  <Trans comment="Valuation coverage, priced positions out of all open positions">
+                    Priced subtotal · {valuedPositionCount} of {openPositionCount} positions
+                  </Trans>
+                ) : (
+                  <Plural value={openPositionCount} one="# open position" other="# open positions" />
+                )}
+                {remainingCostBasis != null && (
+                  <>
+                    {' '}
+                    · <Trans>{format.toCurrency(remainingCostBasis, false, currencyCode)} remaining cost basis</Trans>
+                  </>
+                )}
+              </div>
             </div>
           );
-        })
-      ) : (
-        <strong className={styles.value}>—</strong>
-      )}
-      {ready && (!balances.some((balance) => balance.quoted) || balances.length > 1) && (!mobile || balances.length !== 1) && (
-        <div className={styles.summaryMeta}>{countLabel}</div>
-      )}
-      {missing > 0 && (
-        <div className={styles.quoteNote}>
-          <Plural value={missing} one="# position without a price" other="# positions without a price" />
-        </div>
+        }
       )}
     </div>
   );
@@ -223,7 +213,7 @@ function PortfolioFilters({
   selected,
   onSelect
 }: {
-  portfolios: ReturnType<typeof getPositionsPageData>['portfolios'];
+  portfolios: components['schemas']['PortfolioSummary'][];
   selected: string | null;
   onSelect: (value: string | null) => void;
 }) {

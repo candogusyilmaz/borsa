@@ -11,6 +11,7 @@ import dev.canverse.stocks.investment.position.PositionRepository;
 import dev.canverse.stocks.market.MarketCurrencyId;
 import dev.canverse.stocks.market.MarketCurrencyRepository;
 import dev.canverse.stocks.market.asset.AssetRepository;
+import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.ArrayList;
@@ -46,7 +47,8 @@ public class TradeService {
             throw new BadRequestException("An executed trade cannot be dated in the future.");
         }
 
-        var asset = assetRepository.findById(req.assetId())
+        long assetId = Long.parseLong(req.assetId());
+        var asset = assetRepository.findById(assetId)
             .orElseThrow(() -> new NotFoundException(String.format("Asset %s not found.", req.assetId())));
 
         if (!currencyRepository.existsByCode(req.currencyCode())
@@ -54,7 +56,7 @@ public class TradeService {
             throw new BadRequestException("This currency is not supported for the asset.");
         }
 
-        var position = positionRepository.findByPortfolioIdAndAssetIdAndCurrencyCode(portfolioId, req.assetId(), req.currencyCode())
+        var position = positionRepository.findByPortfolioIdAndAssetIdAndCurrencyCode(portfolioId, assetId, req.currencyCode())
             .orElseGet(() -> {
                 if (type == Trade.Type.SELL) {
                     throw new NotFoundException("No position found for this asset and currency.");
@@ -64,7 +66,8 @@ public class TradeService {
 
         var trades = loadTrades(position);
         // Use PostgreSQL's timestamp precision before ordering. A new trade follows existing trades tied at this instant.
-        var trade = new Trade(position, type, req.quantity(), req.price(), req.executedAt().truncatedTo(ChronoUnit.MICROS));
+        var trade = new Trade(position, type, new BigDecimal(req.quantity()), new BigDecimal(req.price()),
+            req.executedAt().truncatedTo(ChronoUnit.MICROS));
         trade.getMetadata().setNotes(req.notes());
         trade.getMetadata().setTags(req.tags());
         trades.add(trade);
@@ -75,7 +78,7 @@ public class TradeService {
             .addKeyValue("event", "trade_created")
             .addKeyValue("tradeType", type.name())
             .addKeyValue("portfolioId", portfolioId)
-            .addKeyValue("assetId", req.assetId())
+            .addKeyValue("assetId", assetId)
             .addKeyValue("currencyCode", req.currencyCode())
             .log("Trade created"));
     }

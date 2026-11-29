@@ -228,6 +228,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/portfolios/{portfolioId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["getPortfolio"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/portfolios/{portfolioId}/realized-profit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["realizedPortfolioProfit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/onboarding/status": {
         parameters: {
             query?: never;
@@ -260,14 +292,14 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/dashboards/{dashboardId}/trades": {
+    "/api/dashboards/{dashboardId}/realized-profit": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["listDashboardTrades"];
+        get: operations["realizedDashboardProfit"];
         put?: never;
         post?: never;
         delete?: never;
@@ -334,11 +366,10 @@ export interface components {
         CreateTradeRequest: {
             /** @enum {string} */
             type: "BUY" | "SELL";
-            /** Format: int64 */
-            assetId: number;
+            assetId: string;
             currencyCode: string;
-            quantity: number;
-            price: number;
+            quantity: string;
+            price: string;
             commission?: number;
             /** Format: date-time */
             executedAt: string;
@@ -408,23 +439,117 @@ export interface components {
             tags: string[];
             notes?: string;
         };
-        PositionResponse: {
-            id: string;
-            asset: components["schemas"]["QuotedAsset"];
-            portfolio: components["schemas"]["PortfolioSummary"];
-            quantity: number;
-            costBasis: number;
-            averageCost: number;
-            currencyCode: string;
-        };
-        QuotedAsset: {
+        AssetIdentity: {
             id: string;
             name: string;
             symbol: string;
-            price?: number;
-            marketChange?: number;
+        };
+        PositionResponse: {
+            id: string;
+            asset: components["schemas"]["AssetIdentity"];
+            portfolio: components["schemas"]["PortfolioSummary"];
+            currencyCode: string;
+            quantity: number;
+            availableQuantity: string;
+            remainingCostBasis: number;
+            averageAcquisitionPrice: number;
+            quote?: components["schemas"]["Quote"];
+            marketValue?: number;
+            unrealizedProfit?: number;
+            unrealizedReturnPercentage?: number;
+            sessionPnl?: components["schemas"]["Summary"];
+        };
+        PositionsReport: {
+            positions: components["schemas"]["PositionResponse"][];
+            valuations: components["schemas"]["Valuation"][];
+        };
+        Quote: {
+            price: number;
             /** Format: date-time */
-            quotedAt?: string;
+            observedAt: string;
+            marketChangePercentage?: number;
+        };
+        Summary: {
+            window?: components["schemas"]["Window"];
+            sessionProfit?: number;
+            capitalCommittedReturnPercentage?: number;
+            /** Format: int32 */
+            eligiblePositionCount?: number;
+            /** Format: int32 */
+            coveredPositionCount?: number;
+        };
+        Valuation: {
+            currencyCode: string;
+            pricedMarketValue?: number;
+            remainingCostBasis?: number;
+            unrealizedProfit?: number;
+            unrealizedReturnPercentage?: number;
+            /** Format: int32 */
+            openPositionCount: number;
+            /** Format: int32 */
+            valuedPositionCount: number;
+            /** Format: date-time */
+            oldestQuoteAt?: string;
+            /** Format: date-time */
+            oldestFxRateAt?: string;
+            allocation: components["schemas"]["Weight"][];
+        };
+        Weight: {
+            positionId: string;
+            weightPercentage: number;
+        };
+        Window: {
+            marketCode?: string;
+            /** Format: date */
+            sessionDate?: string;
+            /** Format: date-time */
+            startExclusive?: string;
+            /** Format: date-time */
+            endInclusive?: string;
+        };
+        Amount: {
+            profit?: number;
+            /** Format: int64 */
+            saleCount: number;
+            /** Format: int64 */
+            coveredSaleCount: number;
+        };
+        NativeProfit: {
+            currencyCode: string;
+            lifetimeRealized: components["schemas"]["Amount"];
+            currentMonthRealized: components["schemas"]["Amount"];
+            lifetimeInvestmentProfit?: number;
+            sessionPnl?: components["schemas"]["Summary"];
+        };
+        PortfolioReport: {
+            id: string;
+            name: string;
+            valuations: components["schemas"]["Valuation"][];
+            profitByCurrency: components["schemas"]["NativeProfit"][];
+        };
+        Point: {
+            /** Format: date */
+            startDate: string;
+            profit?: number;
+            cumulativeProfit?: number;
+            /** Format: int64 */
+            saleCount: number;
+            /** Format: int64 */
+            coveredSaleCount: number;
+        };
+        RealizedProfitSeries: {
+            currencyCode: string;
+            zone: string;
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            /** Format: date */
+            previousAnchor?: string;
+            /** Format: date */
+            nextAnchor?: string;
+            total: components["schemas"]["Amount"];
+            points: components["schemas"]["Point"][];
         };
         DashboardSummary: {
             id?: string;
@@ -435,32 +560,31 @@ export interface components {
             id: string;
             name: string;
             reportingCurrency: string;
-            isDefault: boolean;
-            monthlyRealizedProfit: components["schemas"]["MonthlyRealizedProfit"];
-            valuation: components["schemas"]["PortfolioValuation"];
+            isDefault?: boolean;
+            valuation: components["schemas"]["Valuation"];
+            linkedPortfolios: components["schemas"]["LinkedPortfolio"][];
+            topPositions: components["schemas"]["TopPosition"][];
+            profitByCurrency: components["schemas"]["NativeProfit"][];
+            sales: components["schemas"]["SalesSummary"];
         };
-        MonthlyRealizedProfit: {
-            currentMonth?: number;
-            previousMonth?: number;
-            changePercentage?: number;
-        };
-        PortfolioValuation: {
-            marketValue?: number;
-            costBasis?: number;
-            returnPercentage?: number;
-        };
-        DashboardTrade: {
+        LinkedPortfolio: {
             id: string;
-            /** @enum {string} */
-            type: "BUY" | "SELL";
-            portfolioId: string;
-            positionId: string;
-            symbol: string;
-            price: number;
-            quantity: number;
-            realizedProfit?: number;
-            /** Format: date-time */
-            executedAt: string;
+            name: string;
+            valuation: components["schemas"]["Valuation"];
+            weightPercentage?: number;
+        };
+        SalesSummary: {
+            /** Format: int64 */
+            saleCount: number;
+            /** Format: int64 */
+            coveredSaleCount: number;
+            /** Format: int64 */
+            profitableSaleCount: number;
+            winRatePercentage?: number;
+        };
+        TopPosition: {
+            position: components["schemas"]["PositionResponse"];
+            marketValue: number;
         };
         SelectItem: {
             value: string;
@@ -540,7 +664,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                portfolioId: number;
+                portfolioId: string;
             };
             cookie?: never;
         };
@@ -564,7 +688,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                portfolioId: number;
+                portfolioId: string;
                 tradeId: string;
             };
             cookie?: never;
@@ -585,7 +709,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                portfolioId: number;
+                portfolioId: string;
             };
             cookie?: never;
         };
@@ -779,7 +903,7 @@ export interface operations {
     listTrades: {
         parameters: {
             query?: {
-                portfolioId?: number;
+                portfolioId?: string;
             };
             header?: never;
             path?: never;
@@ -801,7 +925,7 @@ export interface operations {
     listPositions: {
         parameters: {
             query?: {
-                portfolioId?: number;
+                portfolioId?: string;
             };
             header?: never;
             path?: never;
@@ -815,7 +939,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["PositionResponse"][];
+                    "*/*": components["schemas"]["PositionsReport"];
                 };
             };
         };
@@ -825,7 +949,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                positionId: number;
+                positionId: string;
             };
             cookie?: never;
         };
@@ -838,6 +962,54 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["TradeResponse"][];
+                };
+            };
+        };
+    };
+    getPortfolio: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                portfolioId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["PortfolioReport"];
+                };
+            };
+        };
+    };
+    realizedPortfolioProfit: {
+        parameters: {
+            query: {
+                currency: string;
+                range?: "WEEK" | "YEAR" | "THREE_MONTHS" | "SIX_MONTHS" | "ALL";
+                anchor?: string;
+            };
+            header?: never;
+            path: {
+                portfolioId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["RealizedProfitSeries"];
                 };
             };
         };
@@ -867,7 +1039,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                dashboardId: number;
+                dashboardId: string;
             };
             cookie?: never;
         };
@@ -889,7 +1061,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                dashboardId: number;
+                dashboardId: string;
             };
             cookie?: never;
         };
@@ -904,12 +1076,16 @@ export interface operations {
             };
         };
     };
-    listDashboardTrades: {
+    realizedDashboardProfit: {
         parameters: {
-            query?: never;
+            query: {
+                currency: string;
+                range?: "WEEK" | "YEAR" | "THREE_MONTHS" | "SIX_MONTHS" | "ALL";
+                grouping?: "DAY" | "WEEK" | "MONTH";
+            };
             header?: never;
             path: {
-                dashboardId: number;
+                dashboardId: string;
             };
             cookie?: never;
         };
@@ -921,7 +1097,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["DashboardTrade"][];
+                    "*/*": components["schemas"]["RealizedProfitSeries"];
                 };
             };
         };

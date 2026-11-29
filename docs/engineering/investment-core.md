@@ -22,3 +22,7 @@ Quantities and prices accept positive decimals representable in `numeric(38,18)`
 4. Deploy the matching backend and frontend together after verification. The previous backend expects the original table names. If rollback is needed after successful migrations, use the reviewed backup and rollback procedure while writes remain paused.
 
 V16 and V17 preserve legacy position histories, daily marks, and Spring Batch records. Review legacy contents and reconcile affected trade histories before removing any further projections. Use V18 and later migrations for subsequent schema changes.
+
+## Before publishing reporting on existing data
+
+Run `psql -X -v ON_ERROR_STOP=1 -f docs/engineering/investment-v17-preflight.sql` on a restored V17 copy. Confirm successful history through V17, then review signed quantity mismatches, unsupported commissions, missing or unexpected realized results, and tied executions. Keep the output private. The V17 audit checks structural projection agreement. Compare remaining cost basis, post-trade basis and realized sale results to the existing `PositionCalculator` over the complete sequence ordered by `(executed_at, id)`. On a restored V14 copy, the V15 preflight provides that comparison in the original schema. Confirm tied executions and discrepancies against source records before trusting or repairing projections. Phase 3 does not change historical migrations or rewrite existing financial records.

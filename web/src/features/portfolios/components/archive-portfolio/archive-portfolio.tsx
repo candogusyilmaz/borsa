@@ -34,7 +34,7 @@ function ArchiveForm({ close, portfolioId }: { close: () => void; portfolioId: s
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (text !== 'ARCHIVE') return;
-    mutation.mutate({ params: { path: { portfolioId: Number(portfolioId) } } });
+    mutation.mutate({ params: { path: { portfolioId } } });
   }
 
   return (

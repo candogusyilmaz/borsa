@@ -1,25 +1,29 @@
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { Button, Skeleton, Tooltip } from '@mantine/core';
 import { useState } from 'react';
-import type { usePositions } from '~/features/positions';
+import type { components } from '~/api/schema';
 import type { Position } from '~/features/positions/hooks/use-positions-view';
 import { getPositionHighlightProps, type PositionHighlight } from '~/features/positions/position-presentation';
 import { FinanceBadge } from '~/shared/components/finance-badge/finance-badge';
 import { InlineState } from '~/shared/components/inline-state/inline-state';
 import { getFinanceTone } from '~/shared/format/finance-tone';
 import { useFormat } from '~/shared/format/use-format';
-import type { PortfolioBalance } from './portfolio-balances';
 import styles from './portfolio-overview.module.css';
 
+type Valuation = components['schemas']['Valuation'];
+type NativeProfit = components['schemas']['NativeProfit'];
+type PortfolioReport = components['schemas']['PortfolioReport'];
+
 interface OverviewProps {
-  query: ReturnType<typeof usePositions>;
-  balances: PortfolioBalance[];
+  query: { data?: PortfolioReport; isPending: boolean; isError: boolean; refetch: () => unknown };
+  positions: Position[];
   onOpenPosition?: (position: Position) => void;
   highlight?: PositionHighlight;
 }
 
-export function PortfolioOverview({ query, balances, onOpenPosition, highlight }: OverviewProps) {
+export function PortfolioOverview({ query, positions, onOpenPosition, highlight }: OverviewProps) {
   const { t } = useLingui();
+  const format = useFormat();
   if (query.isPending) return <Skeleton h={140} aria-label={t`Loading portfolio overview`} />;
   if (query.isError) {
     return (
@@ -31,69 +35,118 @@ export function PortfolioOverview({ query, balances, onOpenPosition, highlight }
             <Trans>Try again</Trans>
           </Button>
         }>
-        <Trans>Could not load the portfolio balance.</Trans>
+        <Trans>Could not load the portfolio overview.</Trans>
       </InlineState>
     );
   }
-  if (!balances.length)
+  const report = query.data;
+  if (!report?.valuations.length) {
     return (
       <InlineState className={styles.state}>
-        <Trans>Record a trade to see your balance and allocation.</Trans>
+        <Trans>Invested asset value</Trans> · {format.number(0)}
       </InlineState>
     );
+  }
 
   return (
-    <section className={styles.hero} aria-label={onOpenPosition ? t`Portfolio balance and allocation` : t`Portfolio balance`}>
-      {balances.map((balance) => (
-        <div className={styles.currency} key={balance.currency}>
-          <Balance balance={balance} />
-          {onOpenPosition && <Allocation balance={balance} onOpenPosition={onOpenPosition} highlight={highlight} />}
+    <section className={styles.hero} aria-label={t`Portfolio valuation`}>
+      {report.valuations.map((valuation) => (
+        <div className={styles.currency} key={valuation.currencyCode}>
+          <Balance
+            valuation={valuation}
+            profit={report.profitByCurrency.find(({ currencyCode }) => currencyCode === valuation.currencyCode)}
+          />
+          {onOpenPosition && (
+            <Allocation valuation={valuation} positions={positions} onOpenPosition={onOpenPosition} highlight={highlight} />
+          )}
         </div>
       ))}
     </section>
   );
 }
 
-function Balance({ balance }: { balance: PortfolioBalance }) {
+function Balance({ valuation, profit }: { valuation: Valuation; profit?: NativeProfit }) {
   const { t } = useLingui();
   const format = useFormat();
-  const { currency, total, profit, cost, returnPercentage, unquoted, hasQuotes } = balance;
-  const tone = getFinanceTone(profit);
-
+  const {
+    currencyCode,
+    pricedMarketValue,
+    remainingCostBasis,
+    unrealizedProfit,
+    unrealizedReturnPercentage,
+    openPositionCount,
+    valuedPositionCount,
+    oldestQuoteAt
+  } = valuation;
+  const partial = valuedPositionCount < openPositionCount;
+  const money = (amount: number | null | undefined, signed = false) =>
+    amount == null ? '—' : format.currency(amount, { currency: currencyCode, signDisplay: signed ? 'exceptZero' : undefined });
   return (
     <div className={styles.balance}>
       <dl>
         <div>
           <dt>
-            {unquoted ? t`Quoted balance` : t`Portfolio balance`} · {currency}
+            {partial ? t`Priced subtotal` : t`Invested asset value`} · {currencyCode}
           </dt>
-          <dd className={styles.balanceValue}>{hasQuotes ? format.toCurrency(total, false, currency) : '—'}</dd>
+          <dd className={styles.balanceValue}>{money(pricedMarketValue)}</dd>
         </div>
-        {hasQuotes && (
-          <div className={styles.return}>
-            <dt>
-              <Trans>Unrealized P&L</Trans>
-            </dt>
-            <dd>
-              {returnPercentage != null && (
-                <FinanceBadge tone={tone}>{format.toLocalePercentage(returnPercentage, 2, { signDisplay: 'exceptZero' })}</FinanceBadge>
-              )}
-              <FinanceBadge variant="text" tone={tone}>
-                {format.currency(profit, { currency, signDisplay: 'exceptZero' })}
+        <div className={styles.return}>
+          <dt>
+            <Trans>Unrealized P&L</Trans>
+          </dt>
+          <dd>
+            {unrealizedReturnPercentage != null && (
+              <FinanceBadge tone={getFinanceTone(unrealizedProfit)}>
+                {format.toLocalePercentage(unrealizedReturnPercentage, 2, { signDisplay: 'exceptZero' })}
               </FinanceBadge>
-            </dd>
+            )}
+            <FinanceBadge variant="text" tone={getFinanceTone(unrealizedProfit)}>
+              {money(unrealizedProfit, true)}
+            </FinanceBadge>
+          </dd>
+        </div>
+        <div className={styles.cost}>
+          <dt>
+            <Trans>Remaining cost basis</Trans>
+          </dt>
+          <dd>{money(remainingCostBasis)}</dd>
+        </div>
+        <div className={styles.cost}>
+          <dt>
+            <Trans>Lifetime realized P&L</Trans>
+          </dt>
+          <dd>{money(profit?.lifetimeRealized.profit, true)}</dd>
+        </div>
+        {profit && profit.lifetimeRealized.coveredSaleCount !== profit.lifetimeRealized.saleCount && (
+          <div className={styles.cost}>
+            <Trans comment="Sale projection coverage">
+              {profit.lifetimeRealized.coveredSaleCount} of {profit.lifetimeRealized.saleCount} sales covered
+            </Trans>
           </div>
         )}
         <div className={styles.cost}>
           <dt>
-            <Trans>Cost basis</Trans>
+            <Trans>Lifetime investment P&L</Trans>
           </dt>
-          <dd>{format.toCurrency(cost, false, currency)}</dd>
+          <dd>{money(profit?.lifetimeInvestmentProfit, true)}</dd>
+        </div>
+        <div className={styles.cost}>
+          <dt>
+            <Trans comment="Personal investment result during a verified market session">Session P&L</Trans>
+          </dt>
+          <dd>{profit?.sessionPnl?.sessionProfit == null ? <Trans>Unavailable</Trans> : money(profit.sessionPnl.sessionProfit, true)}</dd>
         </div>
       </dl>
-      {unquoted > 0 && (
+      {partial && (
         <p className={styles.state}>
-          <Plural value={unquoted} one="# position has no current quote." other="# positions have no current quote." />
+          <Trans comment="Valuation coverage, priced positions out of all open positions">
+            {valuedPositionCount} of {openPositionCount} positions valued
+          </Trans>
+        </p>
+      )}
+      {oldestQuoteAt && (
+        <p className={styles.state}>
+          <Trans>Oldest included quote · {format.toShortDateTime(new Date(oldestQuoteAt))}</Trans>
         </p>
       )}
     </div>
@@ -101,66 +154,83 @@ function Balance({ balance }: { balance: PortfolioBalance }) {
 }
 
 export function PortfolioAllocation({
-  balances,
+  valuations,
+  positions,
   onOpenPosition,
   highlight
 }: {
-  balances: PortfolioBalance[];
+  valuations: Valuation[];
+  positions: Position[];
   onOpenPosition: (position: Position) => void;
   highlight: PositionHighlight;
 }) {
-  const allocated = balances.filter(({ segments }) => segments.length > 0);
-  if (!allocated.length) return null;
   return (
     <div className={styles.allocationGroup}>
-      {allocated.map((balance) => (
-        <Allocation key={balance.currency} balance={balance} onOpenPosition={onOpenPosition} highlight={highlight} />
-      ))}
+      {valuations
+        .filter(({ allocation }) => allocation.length > 0)
+        .map((valuation) => (
+          <Allocation
+            key={valuation.currencyCode}
+            valuation={valuation}
+            positions={positions}
+            onOpenPosition={onOpenPosition}
+            highlight={highlight}
+          />
+        ))}
     </div>
   );
 }
 
 function Allocation({
-  balance,
+  valuation,
+  positions,
   onOpenPosition,
   highlight
 }: {
-  balance: PortfolioBalance;
+  valuation: Valuation;
+  positions: Position[];
   onOpenPosition: (position: Position) => void;
   highlight?: PositionHighlight;
 }) {
   const { t } = useLingui();
   const format = useFormat();
   const [expanded, setExpanded] = useState(false);
-  const { currency, segments, total } = balance;
-  if (!segments.length) return null;
-  const entries = segments.map(({ position, value, returnPercentage, colorIndex, weight }) => ({
-    position,
-    value,
-    returnPercentage,
-    colorIndex,
-    weight: format.toLocalePercentage(weight, 1),
-    money: format.toCurrency(value, false, currency)
-  }));
+  const currency = valuation.currencyCode;
+  const byId = new Map(positions.map((position) => [position.id, position]));
+  const entries = valuation.allocation.flatMap(({ positionId, weightPercentage }, index) => {
+    const position = byId.get(positionId);
+    if (!position || position.marketValue == null) return [];
+    return [
+      {
+        position,
+        weightPercentage,
+        returnPercentage: position.unrealizedReturnPercentage,
+        colorIndex: index % 6,
+        weight: format.toLocalePercentage(weightPercentage, 1),
+        money: format.toCurrency(position.marketValue, false, currency)
+      }
+    ];
+  });
+  if (!entries.length) return null;
 
   return (
-    <div className={styles.allocation} data-has-highlight={segments.some(({ position }) => position.id === highlight?.id) || undefined}>
+    <div className={styles.allocation} data-has-highlight={entries.some(({ position }) => position.id === highlight?.id) || undefined}>
       <div className={styles.allocationHeading}>
         <h2>
           <Trans>Asset allocation</Trans>
         </h2>
         <span>
-          <Plural value={segments.length} one="# asset" other="# assets" /> · {currency}
+          <Plural value={entries.length} one="# position" other="# positions" /> · {currency}
         </span>
       </div>
       <fieldset className={styles.allocationBar} aria-label={t`${currency} allocation by quoted value`}>
-        {entries.map(({ position, value, colorIndex, weight, money }) => {
+        {entries.map(({ position, weightPercentage, colorIndex, weight, money }) => {
           const label = `${position.asset.symbol} · ${weight} · ${money}`;
           return (
             <Tooltip key={position.id} label={label} events={{ hover: true, focus: true, touch: false }}>
               <button
                 type="button"
-                style={{ flexGrow: value / total }}
+                style={{ flexGrow: weightPercentage }}
                 data-asset-color={colorIndex}
                 aria-label={label}
                 aria-haspopup="dialog"

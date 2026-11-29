@@ -7,7 +7,8 @@
 - Scope portfolio, position, and trade operations to resources owned by the authenticated account. The investment trade calculator owns cost basis and realized profit. Trade writes and latest-recorded undo replay under the same owned portfolio lock.
 - Flyway starts empty PostgreSQL 15 databases at B14. Preserve existing migration contents. Use V18 and later for new schema changes, and run the relevant [rollout preflight](../docs/engineering/investment-core.md) on a restored copy before deploying.
 - Point `DB_URL`, `DB_USERNAME`, and `DB_PASSWORD` at a dedicated local PostgreSQL test database for `./mvnw test`. Flyway initializes it if empty. See the [database setup](../README.md#database-setup).
-- Run `./mvnw clean package` after building `web/` to package `web/dist` as Spring static resources locally.
+- Package the API-only JAR with `./mvnw clean package`. Build and serve `web/` independently.
+- Keep reporting currency scopes, valuation coverage and exact execution decimal strings aligned with [investment reporting](../docs/engineering/dashboard-backend-requirements.md).
 - Follow [docs/engineering/backend-logging-standards.md](../docs/engineering/backend-logging-standards.md) for logging levels, structured events, MDC correlation, and sensitive-data restrictions.
 
 ## Backend testing

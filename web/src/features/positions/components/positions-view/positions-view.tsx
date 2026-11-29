@@ -7,7 +7,6 @@ import { type Position, type PositionsModel, usePositionsView } from '~/features
 import {
   getPositionCurrencyOptions,
   getPositionHighlightProps,
-  getPositionMetrics,
   isDataStale,
   type PositionAllocation,
   type PositionHighlight
@@ -29,7 +28,7 @@ interface PositionAppearance {
 }
 
 interface PositionsViewProps extends PositionAppearance {
-  portfolioId?: number;
+  portfolioId?: string;
   showPortfolio?: boolean;
   onOpenPosition?: (position: Position) => void;
 }
@@ -125,13 +124,15 @@ export function PositionTable({ positions, select, showPortfolio, allocations, h
             {market ? <Trans comment="Positions table column for current market value">Value</Trans> : <Trans>Total Value</Trans>}
           </th>
           <th scope="col">
-            <Trans comment="Percentage investment gain or loss, not a navigation action">Return</Trans>
+            <Trans comment="Gain or loss on assets still held, relative to remaining cost basis">Unrealized P&L</Trans>
           </th>
         </tr>
       </thead>
       <tbody>
         {positions.map((position) => {
-          const { price, value, marketChangePercentage } = getPositionMetrics(position);
+          const { quote, marketValue } = position;
+          const price = quote?.price;
+          const marketChangePercentage = quote?.marketChangePercentage;
           const allocation = allocations?.get(position.id);
           const weight = market ? market.weights.get(position.id) : allocation?.weight;
           const isSelected = market?.selectedId === position.id;
@@ -167,7 +168,7 @@ export function PositionTable({ positions, select, showPortfolio, allocations, h
               </td>
               <td>
                 <strong>
-                  <QuoteValue value={value} position={position} market={!!market} />
+                  <QuoteValue value={marketValue} position={position} market={!!market} />
                 </strong>
                 {weight != null && (!market || weight >= 0.1) && <PositionWeight weight={weight} compact={!!market} />}
               </td>
@@ -239,7 +240,7 @@ export function MobilePositionList({ positions, select, showPortfolio, allocatio
               <span className={styles.mobileValues}>
                 <span className={styles.end}>
                   <strong>
-                    <QuoteValue value={getPositionMetrics(position).value} position={position} market={!!market} />
+                    <QuoteValue value={position.marketValue} position={position} market={!!market} />
                   </strong>
                   <PositionReturn position={position} compact market={!!market} />
                 </span>
@@ -328,7 +329,7 @@ function PositionPagination({ model }: { model: PositionsModel }) {
 function Quantity({ position, compact, market }: { position: Position; compact?: boolean; market?: boolean }) {
   const format = useFormat();
   const quantity = format.number(position.quantity, { maximumFractionDigits: 20 });
-  const average = format.currency(position.averageCost, {
+  const average = format.currency(position.averageAcquisitionPrice, {
     ...getPositionCurrencyOptions(position.currencyCode, market),
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
@@ -355,7 +356,7 @@ function Quantity({ position, compact, market }: { position: Position; compact?:
 
 function PriceChange({ percentage, position }: { percentage: number; position: Position }) {
   const format = useFormat();
-  const { quotedAt } = position.asset;
+  const quotedAt = position.quote?.observedAt;
   const stale = isDataStale(quotedAt);
   const change = format.toLocalePercentage(percentage, 2, { signDisplay: 'exceptZero' });
   const tone = stale ? undefined : getFinanceTone(percentage);
@@ -372,7 +373,7 @@ function PositionWeight({ weight, compact }: { weight: number; compact?: boolean
   return <small>{compact ? percentage : <Trans>{percentage} weight</Trans>}</small>;
 }
 
-function QuoteValue({ value, position, market }: { value?: number; position: Position; market?: boolean }) {
+function QuoteValue({ value, position, market }: { value?: number | null; position: Position; market?: boolean }) {
   const { t } = useLingui();
   const format = useFormat();
   if (value == null)
@@ -387,7 +388,7 @@ function QuoteValue({ value, position, market }: { value?: number; position: Pos
     maximumFractionDigits: 2
   });
   return (
-    <span className={styles.quote} title={formatted} data-stale={isDataStale(position.asset.quotedAt) || undefined}>
+    <span className={styles.quote} title={formatted} data-stale={isDataStale(position.quote?.observedAt) || undefined}>
       {formatted}
     </span>
   );
@@ -396,7 +397,7 @@ function QuoteValue({ value, position, market }: { value?: number; position: Pos
 function PositionReturn({ position, compact, market }: { position: Position; compact?: boolean; market?: boolean }) {
   const { t } = useLingui();
   const format = useFormat();
-  const { profit, returnPercentage } = getPositionMetrics(position);
+  const { unrealizedProfit: profit, unrealizedReturnPercentage: returnPercentage } = position;
   if (profit == null)
     return (
       <small role="img" aria-label={t`P/L unavailable`}>
@@ -405,7 +406,7 @@ function PositionReturn({ position, compact, market }: { position: Position; com
     );
   const value = format.currency(profit, { ...getPositionCurrencyOptions(position.currencyCode, market), signDisplay: 'exceptZero' });
   const percentage = returnPercentage == null ? null : format.toLocalePercentage(returnPercentage, 2, { signDisplay: 'exceptZero' });
-  const stale = !market && isDataStale(position.asset.quotedAt);
+  const stale = !market && isDataStale(position.quote?.observedAt);
   const tone = stale ? undefined : getFinanceTone(profit);
   if (compact)
     return (

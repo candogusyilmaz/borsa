@@ -1,40 +1,75 @@
 import { useState } from 'react';
 import { $api } from '~/api/openapi';
-import { usePositions } from '~/features/positions';
 import { useFormat } from '~/shared/format/use-format';
-import { type ChartRange, getDashboardDetails, getPerformanceSeries, getRealizedHistory } from '../dashboard-placeholders';
 
-export function useDashboardView() {
+export type ChartRange = 'THREE_MONTHS' | 'SIX_MONTHS' | 'ALL';
+export type PerformanceGrouping = 'week' | 'month';
+export type PerformancePoint = {
+  date: number;
+  periodPnl: number | null;
+  cumulative: number | null;
+  tradeCount: number;
+  coveredSaleCount: number;
+  tickLabel: string;
+};
+
+export function useDashboardView(isMobile: boolean) {
   const { data: dashboards } = $api.useSuspenseQuery('get', '/api/dashboards');
   const [selectedId, setSelectedId] = useState<string>();
   const [selectedRange, setChartRange] = useState<ChartRange>();
+  const range = selectedRange ?? (isMobile ? 'ALL' : 'SIX_MONTHS');
+  const [selectedCurrency, setCurrency] = useState<string>();
   const format = useFormat();
-  const selectable = dashboards.filter(({ id }) => !!id);
-  const selected = selectable.find(({ id }) => id === selectedId) ?? selectable.find(({ isDefault }) => isDefault) ?? selectable[0];
-  const params = { path: { dashboardId: Number(selected?.id) } };
+  const selected = dashboards.find(({ id }) => id === selectedId) ?? dashboards.find(({ isDefault }) => isDefault) ?? dashboards[0];
+  const params = { path: { dashboardId: selected?.id ?? '' } };
   const dashboard = $api.useQuery('get', '/api/dashboards/{dashboardId}', { params }, { enabled: !!selected?.id });
-  const trades = $api.useQuery('get', '/api/dashboards/{dashboardId}/trades', { params }, { enabled: !!selected?.id });
-  const portfolios = $api.useQuery('get', '/api/portfolios', {});
-  const positions = usePositions();
-  const currency = dashboard.data?.reportingCurrency;
-  const realized = getRealizedHistory(trades.data);
-  const chart = getPerformanceSeries(realized.recorded, selectedRange, format.date);
-  const details = currency
-    ? getDashboardDetails({ trades: trades.data, portfolios: portfolios.data, positions: positions.data, currency })
-    : undefined;
+  const currencies = dashboard.data?.profitByCurrency.map(({ currencyCode }) => currencyCode) ?? [];
+  const defaultCurrency = dashboard.data?.reportingCurrency;
+  const currency = currencies.includes(selectedCurrency ?? '')
+    ? selectedCurrency
+    : defaultCurrency && currencies.includes(defaultCurrency)
+      ? defaultCurrency
+      : (currencies[0] ?? defaultCurrency);
+  const periodicGrouping: PerformanceGrouping = range === 'THREE_MONTHS' ? 'week' : 'month';
+  const series = $api.useQuery(
+    'get',
+    '/api/dashboards/{dashboardId}/realized-profit',
+    {
+      params: { ...params, query: { range, grouping: periodicGrouping === 'week' ? 'WEEK' : 'MONTH', currency: currency ?? '' } }
+    },
+    { enabled: !!selected?.id && !!currency }
+  );
+  const points: PerformancePoint[] = (series.data?.points ?? []).map(
+    ({ startDate, profit, cumulativeProfit, saleCount, coveredSaleCount }) => {
+      const date = Date.parse(startDate);
+      return {
+        date,
+        periodPnl: profit ?? null,
+        cumulative: cumulativeProfit ?? null,
+        tradeCount: saleCount ?? 0,
+        coveredSaleCount: coveredSaleCount ?? 0,
+        tickLabel: format.date(date, {
+          timeZone: 'UTC',
+          month: 'short',
+          ...(periodicGrouping === 'week' ? { day: 'numeric' } : { year: '2-digit' })
+        })
+      };
+    }
+  );
 
   return {
-    dashboards: selectable,
+    dashboards,
     selected,
     setSelectedId,
     dashboard,
-    trades,
-    positions,
-    portfolios,
-    realized,
-    details,
+    series,
+    points,
+    range,
     setChartRange,
-    chart
+    periodicGrouping,
+    currencies,
+    currency,
+    setCurrency
   };
 }
 

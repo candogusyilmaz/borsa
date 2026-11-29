@@ -17,5 +17,5 @@
 
 ## Financial data and verification
 
-- Render financial data from the existing OpenAPI types and TanStack Query hooks. Keep calculations scoped to the applicable currency and available data. Only expose undo when the trade response marks it as the latest recorded trade on the position. Keep dashboard fallbacks in its adapter and identify estimated values and partial currency coverage in the UI. See [Dashboard backend requirements](dashboard-backend-requirements.md) for remaining gaps.
+- Render financial data from the existing OpenAPI types and TanStack Query hooks. Keep calculations scoped to the applicable currency and available data. Only expose undo when the trade response marks it as the latest recorded trade on the position. Display backend valuation and realized results, label priced subtotals, and distinguish unavailable results from zero. See [investment reporting](dashboard-backend-requirements.md).
 - Verify light and dark appearance, keyboard operation, overlay focus, mobile safe areas and horizontal fit. Follow the verification commands in [web/AGENTS.md](../../web/AGENTS.md).

@@ -9,6 +9,8 @@ google:
             
 
 app:
+  reporting:
+    timezone: ${REPORTING_TIMEZONE:Europe/Istanbul}
   forex-rate-api:
     base-url: 'https://api.forexrateapi.com'
     api-key: ${FOREX_RATE_API_KEY:your_api_key_here}
@@ -40,7 +42,7 @@ spring:
     name: Finance
 
   datasource:
-    url: ${DB_URL:jdbc:postgresql://localhost:5432/stocks}
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/stocks_phase3_local}
     username: ${DB_USERNAME:postgres}
     password: ${DB_PASSWORD:123}
     driver-class-name: org.postgresql.Driver

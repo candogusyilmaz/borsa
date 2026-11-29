@@ -3,13 +3,11 @@ package dev.canverse.stocks.market.provider;
 import static dev.canverse.stocks.common.TimingUtils.elapsedMs;
 
 import java.math.BigDecimal;
-import java.time.Instant;
+import java.time.DateTimeException;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneId;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -62,29 +60,39 @@ public class SabahClient {
         return parseStockData(result);
     }
 
-    private CanliBorsaVerileri parseStockData(String data) {
+    static CanliBorsaVerileri parseStockData(String data) {
         var stockDataList = new ArrayList<CanliBorsaVerileri.Item>();
 
-        // Remove the callbackRT wrapper and split the data into individual entries
         String cleanedData = data.replace("callbackRT({ \"data\" : \"", "").replace("\"});", "");
-        String[] entries = Arrays.stream(cleanedData.split("~")).skip(1).toArray(String[]::new);
-
-        // Parse each entry
-        for (String entry : entries) {
-            if (entry.isEmpty())
-                continue; // Skip empty entries
-
-            String[] fields = entry.split("\\|");
-            if (fields.length >= 6) { // Ensure there are enough fields
-
-                var formatter = DateTimeFormatter.ofPattern("HH:mm");
-                var time = LocalTime.parse(fields[3], formatter);
-
-                // Combine it with today's date and convert to Instant
-                Instant timeInstant = time.atDate(LocalDate.now()).atZone(ZoneId.of("Europe/Istanbul")).toInstant();
-
-                stockDataList.add(new CanliBorsaVerileri.Item(fields[0], new BigDecimal(fields[1].replace(',', '.')),
-                    new BigDecimal(fields[4].replace(',', '.')), timeInstant, new BigDecimal(fields[2].replace(',', '.')), fields[5]));
+        var entries = cleanedData.split("~");
+        var header = entries[0].strip().split("\\s*\\|\\s*");
+        if (header.length < 6) {
+            return new CanliBorsaVerileri(List.of());
+        }
+        LocalDate publishedDate;
+        LocalTime publishedTime;
+        try {
+            publishedDate = LocalDate.of(Integer.parseInt(header[0]), Integer.parseInt(header[1]), Integer.parseInt(header[2]));
+            publishedTime = LocalTime.of(Integer.parseInt(header[3]), Integer.parseInt(header[4]), Integer.parseInt(header[5]));
+        } catch (DateTimeException | NumberFormatException invalidHeader) {
+            return new CanliBorsaVerileri(List.of());
+        }
+        var istanbul = ZoneId.of("Europe/Istanbul");
+        for (int i = 1; i < entries.length; i++) {
+            var fields = entries[i].split("\\|", -1);
+            if (fields.length < 6) {
+                continue;
+            }
+            try {
+                var time = LocalTime.parse(fields[3].trim());
+                if (!time.isAfter(publishedTime)) {
+                    var observedAt = time.atDate(publishedDate).atZone(istanbul).toInstant();
+                    var price = new BigDecimal(fields[1].trim().replace(',', '.'));
+                    var change = fields[4].isBlank() ? null : new BigDecimal(fields[4].trim().replace(',', '.'));
+                    stockDataList.add(new CanliBorsaVerileri.Item(fields[0], price, change, observedAt));
+                }
+            } catch (DateTimeException | NumberFormatException invalidRow) {
+                // Ignore malformed rows without discarding the rest of the feed.
             }
         }
 
