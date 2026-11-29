@@ -64,16 +64,58 @@
 }
 
 .content {
+  container: onboarding-step / inline-size;
   padding: var(--mantine-spacing-xl);
 }
 
 .currencyRadioRoot {
-  button[data-checked="true"] {
+  button[data-checked='true'] {
     border: 2px solid var(--mantine-primary-color-filled);
   }
 
   button {
     border: 2px solid transparent;
     transition: border-color 150ms ease;
+  }
+}
+
+.currencyGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--mantine-spacing-xs);
+}
+
+.stepActions {
+  display: flex;
+  flex-direction: row;
+  gap: var(--mantine-spacing-sm);
+}
+
+.backAction {
+  flex: 1;
+}
+
+.launchAction {
+  flex: 2;
+}
+
+@container onboarding-step (inline-size <= 31rem) {
+  .currencyGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stepActions {
+    flex-direction: column-reverse;
+  }
+
+  .backAction,
+  .launchAction {
+    flex: none;
+  }
+}
+
+@container onboarding-step (inline-size <= 20rem) {
+  .currencyGrid {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

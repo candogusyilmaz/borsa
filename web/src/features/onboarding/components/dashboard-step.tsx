@@ -1,6 +1,5 @@
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
-import { Badge, Button, Flex, Group, Radio, SimpleGrid, Stack, Text, TextInput, ThemeIcon, Title } from '@mantine/core';
-import { useMediaQuery } from '@mantine/hooks';
+import { Badge, Button, Group, Radio, Stack, Text, TextInput, ThemeIcon, Title } from '@mantine/core';
 import { IconCheck, IconLayoutDashboard } from '@tabler/icons-react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
@@ -34,9 +33,6 @@ export function DashboardStep({ onboardingRequest, onBack }: DashboardStepProps)
   );
   const navigate = useNavigate();
   const queryClient = useQueryClient();
-
-  const small = useMediaQuery('(max-width: 600px)');
-  const smaller = useMediaQuery('(max-width: 400px)');
 
   const [name, setName] = useState<string>(onboardingRequest.dashboard.name);
   const [currency, setCurrency] = useState<string>('USD');
@@ -111,7 +107,7 @@ export function DashboardStep({ onboardingRequest, onBack }: DashboardStepProps)
               <Trans>Reporting Currency</Trans>
             </Text>
             <Radio.Group value={currency} onChange={setCurrency} classNames={{ root: classes.currencyRadioRoot }}>
-              <SimpleGrid spacing="xs" cols={{ base: smaller ? 1 : 2, xs: small ? 2 : 3 }}>
+              <div className={classes.currencyGrid}>
                 {currencies?.map((currency) => (
                   <Radio.Card key={currency.currency} radius={14} value={currency.currency!}>
                     <Group gap={8} p={10}>
@@ -139,7 +135,7 @@ export function DashboardStep({ onboardingRequest, onBack }: DashboardStepProps)
                     </Group>
                   </Radio.Card>
                 ))}
-              </SimpleGrid>
+              </div>
             </Radio.Group>
           </Stack>
 
@@ -177,9 +173,9 @@ export function DashboardStep({ onboardingRequest, onBack }: DashboardStepProps)
             </Group>
           </Stack>
 
-          <Flex direction={small ? 'column-reverse' : 'row'} gap="sm">
+          <div className={classes.stepActions}>
             <Button
-              flex={small ? undefined : 1}
+              className={classes.backAction}
               type="button"
               tt="uppercase"
               lts={1}
@@ -191,7 +187,7 @@ export function DashboardStep({ onboardingRequest, onBack }: DashboardStepProps)
               <Trans comment="Move to the previous onboarding step">Back</Trans>
             </Button>
             <Button
-              flex={small ? undefined : 2}
+              className={classes.launchAction}
               type="submit"
               tt="uppercase"
               lts={1}
@@ -201,7 +197,7 @@ export function DashboardStep({ onboardingRequest, onBack }: DashboardStepProps)
               disabled={name.trim().length === 0}>
               <Trans>Launch Workspace</Trans>
             </Button>
-          </Flex>
+          </div>
         </Stack>
       </form>
     </Stack>

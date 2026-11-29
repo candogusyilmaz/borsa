@@ -1,0 +1,4 @@
+.menuButton {
+  flex: none;
+  color: var(--mantine-color-dimmed);
+}

@@ -1,0 +1,25 @@
+.search {
+  inline-size: min(100%, 14rem);
+}
+
+.input.input {
+  border: 1px solid var(--app-border-subtle);
+  border-radius: 0.5rem;
+  background: var(--app-surface-secondary);
+  color: var(--app-text);
+  font-size: 0.75rem;
+}
+
+.input.input::placeholder {
+  color: var(--app-text-muted);
+}
+
+.input.input:focus {
+  border-color: var(--app-text-muted);
+}
+
+@media (pointer: coarse) {
+  .input.input {
+    font-size: 1rem;
+  }
+}

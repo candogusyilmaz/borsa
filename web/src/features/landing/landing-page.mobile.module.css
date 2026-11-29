@@ -1,0 +1,87 @@
+.header {
+  border-block-end: 1px solid var(--app-border-subtle);
+  background: var(--mantine-color-default);
+  padding-block-start: env(safe-area-inset-top);
+}
+
+.headerInner {
+  display: flex;
+  min-block-size: 3.5rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.hero {
+  padding-block: 2.25rem 2rem;
+}
+
+.heroTitle {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.heroSubtitle {
+  margin: 0.875rem 0 0;
+  color: var(--mantine-color-dimmed);
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+.heroActions {
+  display: grid;
+  gap: 0.625rem;
+  margin-block-start: 1.5rem;
+}
+
+.section {
+  padding-block: 1.75rem 0;
+  border-block-start: 1px solid var(--app-border-subtle);
+}
+
+.sectionLabel {
+  margin-block-end: 0.75rem;
+}
+
+.list {
+  margin: 0 calc(-1 * var(--public-inset-end)) 0 calc(-1 * var(--public-inset-start));
+  padding: 0;
+  list-style: none;
+}
+
+.listItem {
+  padding: 1rem var(--public-inset-end) 1rem var(--public-inset-start);
+  border-block-start: 1px solid var(--app-border-subtle);
+}
+
+.listItem:first-child {
+  border-block-start: 0;
+  padding-block-start: 0.5rem;
+}
+
+.details {
+  display: grid;
+  gap: 1.125rem;
+  margin: 0;
+  padding-block: 0.5rem 2rem;
+}
+
+.footerInner {
+  display: grid;
+  gap: 0.75rem;
+  padding-block: 1.5rem calc(1.5rem + env(safe-area-inset-bottom));
+  color: var(--mantine-color-dimmed);
+  font-size: 0.8125rem;
+}
+
+.footerMeta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+}

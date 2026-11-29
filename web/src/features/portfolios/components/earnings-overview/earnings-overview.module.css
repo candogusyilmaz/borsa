@@ -138,7 +138,7 @@
   }
 }
 
-@media (max-width: 30em) {
+@media (max-width: $mantine-breakpoint-xs) {
   .chart[data-monthly] .column:nth-child(even) .label {
     visibility: hidden;
   }

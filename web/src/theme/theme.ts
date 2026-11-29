@@ -1,5 +1,5 @@
 import { ActionIcon, Button, createTheme, defaultVariantColorsResolver, Input, NumberInput } from '@mantine/core';
-import { MOBILE_BREAKPOINT, THEME_PALETTE } from './tokens';
+import { BREAKPOINTS, THEME_PALETTE } from './tokens';
 
 const fontFamily = '"Inter", -apple-system, BlinkMacSystemFont, system-ui, sans-serif';
 const { light, dark } = THEME_PALETTE;
@@ -38,7 +38,7 @@ export const theme = createTheme({
     profit: ['#ECFDF5', '#D1FAE5', '#A7F3D0', '#6EE7B7', dark.profit, '#22C55E', '#16A34A', light.profit, '#166534', '#14532D'],
     loss: ['#FFF1F2', '#FFE4E6', '#FECDD3', '#FDA4AF', dark.loss, '#F43F5E', light.loss, '#9F1239', '#881337', '#4C0519']
   },
-  breakpoints: { sm: MOBILE_BREAKPOINT },
+  breakpoints: BREAKPOINTS,
   variantColorResolver: (input) => {
     const colors = defaultVariantColorsResolver(input);
     if (input.variant !== 'filled' || (input.color ?? input.theme.primaryColor) !== 'brand') return colors;

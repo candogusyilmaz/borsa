@@ -1,0 +1,81 @@
+.summary {
+  display: grid;
+  margin: 0;
+  border-block-end: 1px solid var(--app-border-subtle);
+  font-variant-numeric: tabular-nums;
+}
+
+.summary > div {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.summary dd {
+  margin-inline-start: 0;
+}
+
+.summary dt,
+.metricDetail {
+  color: var(--mantine-color-dimmed);
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: normal;
+}
+
+.summary dt {
+  font-weight: 500;
+}
+
+.summary [data-tone='profit'] {
+  color: var(--app-finance-profit);
+}
+
+.summary [data-tone='loss'] {
+  color: var(--app-finance-loss);
+}
+
+.balance dt,
+.balanceChange,
+.metricDetail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.5rem;
+}
+
+.balanceValue {
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+}
+
+.balanceChange {
+  color: var(--mantine-color-dimmed);
+  font-size: 0.75rem;
+}
+
+.balanceChange strong {
+  font-weight: 500;
+}
+
+.balanceBadge {
+  --finance-badge-padding: 2px 0.625rem;
+  --finance-badge-radius: 999px;
+}
+
+.metricValue {
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+
+.metricDetail {
+  display: flex;
+  margin-block: 0.25rem 0;
+}
+
+.amountCurrency {
+  margin-inline-end: 0.35rem;
+  color: var(--mantine-color-dimmed);
+  font-size: 0.625rem;
+}

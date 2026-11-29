@@ -1,0 +1,26 @@
+.header {
+  border-bottom: 1px solid var(--app-border-subtle);
+  background: var(--app-surface);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.headerInner {
+  inline-size: min(100%, var(--app-content-width));
+  min-inline-size: 0;
+  margin-inline: auto;
+  padding-inline: var(--member-inset-start) var(--member-inset-end);
+  display: flex;
+  min-height: 4rem;
+  align-items: center;
+  gap: clamp(0.75rem, 2vw, 2rem);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.25rem, 0.8vw, 0.75rem);
+  margin-inline-start: auto;
+  flex-shrink: 0;
+}

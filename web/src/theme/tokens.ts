@@ -33,7 +33,16 @@ export const THEME_PALETTE = {
   }
 } as const;
 
-export const MOBILE_BREAKPOINT = '48em';
+export const BREAKPOINTS = {
+  xs: '30em',
+  sm: '48em',
+  md: '64em',
+  lg: '75em',
+  xl: '90em'
+} as const;
+
+export const MOBILE_BREAKPOINT = BREAKPOINTS.sm;
+export const INLINE_INSPECTOR_BREAKPOINT = BREAKPOINTS.md;
 
 export const APP_LAYERS = {
   languageSelector: 20,

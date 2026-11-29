@@ -1,0 +1,15 @@
+.avatar.avatar {
+  border: 1px solid var(--app-border-subtle);
+  background: var(--app-surface-elevated);
+  color: var(--mantine-color-text);
+  font-size: 0.71875rem;
+  font-weight: 600;
+}
+
+.accountLabel {
+  overflow-wrap: anywhere;
+}
+
+.language {
+  padding: 0.3rem 0.75rem;
+}

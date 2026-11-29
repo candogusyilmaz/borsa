@@ -1,7 +1,16 @@
+import { msg } from '@lingui/core/macro';
 import { getCollator } from '~/shared/format/format';
 import type { Position } from './hooks/use-positions-view';
 
 export type PositionOrder = 'value' | 'symbol' | 'profit' | 'return-high' | 'return-low';
+
+export const POSITION_SORT_OPTIONS = [
+  { value: 'value', label: msg({ message: 'Highest value', comment: 'Sort by current market value, largest holding first' }) },
+  { value: 'symbol', label: msg({ message: 'Alphabetical (A–Z)', comment: 'Sort positions by ticker symbol' }) },
+  { value: 'profit', label: msg({ message: 'Highest profit', comment: 'Sort by unrealized profit amount in the position currency' }) },
+  { value: 'return-high', label: msg({ message: 'Highest return (%)', comment: 'Sort by unrealized percentage return, largest first' }) },
+  { value: 'return-low', label: msg({ message: 'Lowest return (%)', comment: 'Sort by unrealized percentage return, smallest first' }) }
+] as const;
 
 function searchable(value: string) {
   return value

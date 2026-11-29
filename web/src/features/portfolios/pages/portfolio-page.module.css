@@ -1,5 +1,4 @@
-.page,
-.sections {
+.page {
   display: grid;
   gap: clamp(1.25rem, 3vw, 2.25rem);
   min-width: 0;
@@ -31,7 +30,6 @@
 
 .heading,
 .titleGroup,
-.sectionHeading,
 .actions {
   display: flex;
   align-items: center;
@@ -83,15 +81,6 @@
   background: var(--mantine-color-default-hover);
 }
 
-.mobileChevron {
-  display: none;
-}
-
-.menuButton {
-  flex: none;
-  color: var(--mantine-color-dimmed);
-}
-
 .actions {
   flex-wrap: wrap;
   gap: 0.5rem;
@@ -104,74 +93,6 @@
   --button-padding-x-sm: 0.75rem;
   --button-radius: 8px;
   font-size: 0.8125rem;
-}
-
-.sections > section {
-  min-width: 0;
-  padding-top: clamp(1.15rem, 3vw, 1.75rem);
-  border-top: 1px solid var(--app-border-subtle);
-}
-
-.sections h2 {
-  margin: 0 0 0.9rem;
-  font-size: 0.9375rem;
-  letter-spacing: -0.015em;
-}
-
-.sectionHeading {
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.15rem 0.65rem;
-  margin-bottom: 0.9rem;
-}
-
-.sectionHeading h2 {
-  margin: 0;
-}
-
-.sectionHeading span {
-  color: var(--mantine-color-dimmed);
-  font-size: 0.75rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.sectionHeading .positionHint {
-  margin-inline-start: auto;
-  font-size: 0.6875rem;
-}
-
-.tabs {
-  border-bottom: 1px solid var(--app-border-subtle);
-}
-
-.tab {
-  min-height: 44px;
-  padding-inline: 0.25rem;
-  border-bottom: 2px solid transparent;
-  color: var(--mantine-color-dimmed);
-  font-size: 0.8125rem;
-  font-weight: 500;
-}
-
-.tab:hover,
-.tab[data-active] {
-  color: var(--mantine-color-text);
-}
-
-.tab[data-active] {
-  border-bottom-color: var(--mantine-color-text);
-  font-weight: 600;
-}
-
-.panel {
-  min-width: 0;
-  padding-top: 1rem;
-}
-
-.mobilePositions {
-  display: grid;
-  gap: 1rem;
-  min-width: 0;
 }
 
 @media (max-width: $mantine-breakpoint-sm) {
@@ -189,13 +110,9 @@
     font-size: 1.375rem;
   }
 
-  .mobileChevron {
-    display: block;
-  }
-
   .actions {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .actions button {

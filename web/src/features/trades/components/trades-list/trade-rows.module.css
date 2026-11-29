@@ -1,0 +1,92 @@
+.rows {
+  margin: 0;
+  padding: 0;
+  border-block: 1px solid var(--app-border-subtle);
+  list-style: none;
+}
+
+.row {
+  display: grid;
+  align-items: center;
+  gap: 0.125rem 0.75rem;
+  padding: 0.875rem 0.5rem;
+  font-size: 0.875rem;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.row + .row {
+  border-top: 1px solid var(--app-border-subtle);
+}
+
+.row[data-interactive] {
+  position: relative;
+}
+
+.row:hover,
+.row:focus-within {
+  background: var(--mantine-color-default-hover);
+}
+
+.rowIdentity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  min-width: 0;
+  grid-area: identity;
+  letter-spacing: -0.015em;
+}
+
+.rowTrigger {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.rowTrigger::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.timestamp {
+  grid-area: date;
+  min-width: 0;
+  color: var(--mantine-color-dimmed);
+  font-size: 0.75rem;
+}
+
+.execution {
+  grid-area: execution;
+  min-width: 0;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-align: end;
+}
+
+.row small {
+  display: block;
+  margin-top: 0.125rem;
+  color: var(--mantine-color-dimmed);
+  font-size: 0.6875rem;
+}
+
+.amount {
+  grid-area: amount;
+  min-width: 0;
+  text-align: end;
+}
+
+.undo {
+  position: relative;
+  z-index: 1;
+  grid-area: action;
+  justify-self: end;
+  color: var(--mantine-color-dimmed);
+}

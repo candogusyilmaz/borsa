@@ -1,0 +1,33 @@
+.tabs {
+  border-bottom: 1px solid var(--app-border-subtle);
+}
+
+.tab {
+  min-height: 44px;
+  padding-inline: 0.25rem;
+  border-bottom: 2px solid transparent;
+  color: var(--mantine-color-dimmed);
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+
+.tab:hover,
+.tab[data-active] {
+  color: var(--mantine-color-text);
+}
+
+.tab[data-active] {
+  border-bottom-color: var(--mantine-color-text);
+  font-weight: 600;
+}
+
+.panel {
+  min-width: 0;
+  padding-top: 1rem;
+}
+
+.mobilePositions {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}

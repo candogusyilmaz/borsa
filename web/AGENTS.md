@@ -2,6 +2,13 @@
 
 - Work from `web/`. Read the [UI design guidelines](../docs/engineering/ui-design-guidelines.md) for UI changes.
 - Keep app composition in `src/app/` and route definitions, guards, and loaders in `src/routes/`. Keep screens and workflows with their features, and generic formatting, feedback, and UI in `src/shared/`.
+- Follow the adaptive UI architecture documented in [UI design guidelines](../docs/engineering/ui-design-guidelines.md):
+  - Keep one shared application logic layer (queries, mutations, validation, state, formatting, and financial calculations) and never duplicate business logic across mobile and desktop views.
+  - Default to shared responsive components using CSS media queries or container queries for layout, spacing, typography, and sizing differences.
+  - Split into `component-name.tsx` (adaptive entry point), `component-name.mobile.tsx`, `component-name.desktop.tsx`, `use-component-name.ts`, and component-owned CSS Modules only when markup, interaction patterns, information hierarchy, or composition differ substantially. Never use `.web.tsx`, and do not export presentation variants from public feature entry points unless genuinely needed.
+  - Keep shared state, queries, and overlays above the mobile/desktop presentation branch so breakpoint transitions preserve selections, filters, pagination, chart controls, and open workflows without mounting both variants or issuing duplicate requests.
+  - Consume breakpoints from `src/theme/tokens.ts` (JS hooks in `src/shared/hooks/use-is-mobile.ts` and `$mantine-breakpoint-*` in CSS) rather than raw ad-hoc `useMediaQuery` strings or prop-drilled `isMobile` booleans.
+  - Use `ResponsiveOverlay` for modal/drawer/sheet workflows unless an overlay has custom chrome (in which case lock its presentation while open with `useLockedIsMobile`).
 - Use the existing OpenAPI client and TanStack Query for server state. Use Asset for listed investments and Trade for BUY/SELL records. After creating or undoing a trade, invalidate affected trade, position, portfolio, dashboard and realized-report queries. The backend owns financial values and rounding. Keep execution amounts and Sell All quantities as exact decimal strings.
 - Use the existing Mantine form, notification, and overlay patterns. Validate near the form and show errors by the affected field or action.
 - Authenticated locale preferences take precedence over device defaults once loaded.

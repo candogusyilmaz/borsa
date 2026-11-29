@@ -1,0 +1,112 @@
+.tradeBadge {
+  flex: none;
+  padding: 0.125rem 0.4rem;
+  border-radius: 4px;
+  background: var(--app-surface-secondary);
+  color: var(--mantine-color-text);
+  font-size: 0.625rem;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 0.035em;
+}
+
+.tradeBadge[data-type='BUY'] {
+  background: color-mix(in srgb, var(--app-accent) 12%, transparent);
+  color: var(--app-accent);
+}
+
+.detailTitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  min-width: 0;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+}
+
+.detailPanel.detailPanel {
+  background: var(--app-surface-elevated);
+}
+
+.detailPanel .detailHeader {
+  min-height: 0;
+  padding: 1rem 1.25rem;
+  border: 0;
+}
+
+.detailPanel .detailClose {
+  border-radius: 50%;
+}
+
+.detailOverlay.detailOverlay {
+  backdrop-filter: blur(2px);
+}
+
+.detailPanel .detailBody {
+  padding: 0 1.25rem calc(1.5rem + env(safe-area-inset-bottom));
+}
+
+.details {
+  display: grid;
+  gap: 1rem;
+}
+
+.details dl {
+  margin: 0;
+  border-block: 1px solid var(--app-border-subtle);
+}
+
+.details dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding-block: 0.625rem;
+  font-size: 0.75rem;
+}
+
+.details dl > div + div {
+  border-top: 1px solid var(--app-border-subtle);
+}
+
+.details dt {
+  color: var(--mantine-color-dimmed);
+}
+
+.details dd {
+  min-width: 0;
+  margin: 0;
+  font-weight: 500;
+  text-align: end;
+  overflow-wrap: anywhere;
+}
+
+.details .detailUndo {
+  border-radius: 12px;
+  background: var(--app-surface-secondary);
+  color: var(--app-finance-loss);
+  font-size: 0.75rem;
+}
+
+.details .detailUndo:hover {
+  background: var(--mantine-color-default-hover);
+}
+
+@media (max-width: $mantine-breakpoint-sm) {
+  .detailPanel.detailPanel {
+    height: auto;
+    max-height: min(85dvh, calc(100dvh - env(safe-area-inset-top)));
+    border-top: 1px solid var(--app-border-strong);
+    border-radius: 24px 24px 0 0;
+  }
+
+  .detailPanel .detailHeader {
+    padding-top: 1.625rem;
+    padding-bottom: 0.75rem;
+  }
+
+  .detailHeader::before {
+    inset-block-start: 0.625rem;
+    width: 2.25rem;
+  }
+}

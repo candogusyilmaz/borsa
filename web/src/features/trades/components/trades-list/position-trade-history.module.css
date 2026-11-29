@@ -1,0 +1,84 @@
+.historyHeader,
+.historyRow {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.historyHeader {
+  justify-content: space-between;
+  margin-bottom: 0.75rem;
+}
+
+.historyHeader h3 {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1rem;
+}
+
+.historyHeader > span,
+.historyRow small {
+  color: var(--app-text-muted);
+  font-size: 0.6875rem;
+  line-height: 1rem;
+}
+
+.historyRows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.historyRow {
+  padding-block: 0.625rem;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  overflow-wrap: anywhere;
+}
+
+.historyRow + .historyRow {
+  border-top: 1px solid var(--app-border-subtle);
+}
+
+.historyRow small {
+  display: block;
+  margin-top: 0.125rem;
+}
+
+.historyDot {
+  flex: none;
+  width: 0.375rem;
+  height: 0.375rem;
+  border-radius: 50%;
+  background: #10b981;
+}
+
+.historyDot[data-sale] {
+  background: var(--mantine-color-loss-light-color);
+}
+
+.historyDate,
+.historyAmount {
+  font-weight: 500;
+}
+
+.historyDate time {
+  color: var(--app-text-muted);
+  font-weight: 400;
+}
+
+.historyAmount {
+  margin-inline-start: auto;
+  text-align: end;
+}
+
+.historyUndo {
+  flex: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .historyRow:not(:hover):not(:focus-within) .historyUndo {
+    opacity: 0;
+  }
+}

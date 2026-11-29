@@ -1,7 +1,5 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { Button, SegmentedControl, Select, Skeleton } from '@mantine/core';
-import { useState } from 'react';
-import { $api } from '~/api/openapi';
 import type { components } from '~/api/schema';
 import { FinanceBadge } from '~/shared/components/finance-badge/finance-badge';
 import { InlineState } from '~/shared/components/inline-state/inline-state';
@@ -9,27 +7,29 @@ import { getFinanceTone } from '~/shared/format/finance-tone';
 import { useFormat } from '~/shared/format/use-format';
 import styles from './earnings-overview.module.css';
 import { PeriodNavigator } from './period-navigator';
+import { type EarningsOverviewModel, useEarningsOverview } from './use-earnings-overview';
 
-type Period = 'monthly' | 'weekly';
+interface EarningsOverviewProps {
+  portfolioId: string;
+  profit: components['schemas']['NativeProfit'][];
+  model?: EarningsOverviewModel;
+}
 
-export function EarningsOverview({ portfolioId, profit }: { portfolioId: string; profit: components['schemas']['NativeProfit'][] }) {
+export function EarningsOverview(props: EarningsOverviewProps) {
+  if (props.model) return <EarningsOverviewContent model={props.model} />;
+  return <ManagedEarningsOverview portfolioId={props.portfolioId} profit={props.profit} />;
+}
+
+function ManagedEarningsOverview({ portfolioId, profit }: Omit<EarningsOverviewProps, 'model'>) {
+  const model = useEarningsOverview(portfolioId, profit);
+  return <EarningsOverviewContent model={model} />;
+}
+
+function EarningsOverviewContent({ model }: { model: EarningsOverviewModel }) {
   const { t } = useLingui();
   const format = useFormat();
-  const [period, setPeriod] = useState<Period>('monthly');
-  const [anchor, setAnchor] = useState<string>();
-  const [selectedCurrency, selectCurrency] = useState<string>();
-  const [selectedBar, selectBar] = useState<number>();
-  const currencies = profit.map(({ currencyCode }) => currencyCode);
-  const currency = currencies.includes(selectedCurrency ?? '') ? selectedCurrency : currencies[0];
-  const monthly = period === 'monthly';
-  const trades = $api.useQuery(
-    'get',
-    '/api/portfolios/{portfolioId}/realized-profit',
-    {
-      params: { path: { portfolioId }, query: { currency: currency ?? '', range: monthly ? 'YEAR' : 'WEEK', anchor } }
-    },
-    { enabled: !!currency }
-  );
+  const { period, monthly, currencies, currency, trades, series, bars, span, baseline, active, weekLabel } = model;
+
   if (!currency)
     return (
       <InlineState className={styles.state}>
@@ -51,38 +51,10 @@ export function EarningsOverview({ portfolioId, profit }: { portfolioId: string;
       </InlineState>
     );
 
-  if (!trades.data) return null;
-  const series = trades.data;
-  const bars = series.points.map(({ startDate, profit, saleCount }, index) => ({
-    index,
-    label: format.date(new Date(startDate), { timeZone: 'UTC', ...(monthly ? { month: 'short' } : { weekday: 'short' }) }),
-    fullLabel: format.date(new Date(startDate), {
-      timeZone: 'UTC',
-      ...(monthly ? { month: 'long', year: 'numeric' } : { dateStyle: 'long' })
-    }),
-    profit,
-    saleCount
-  }));
-  const numeric = bars.flatMap(({ profit }) => (profit == null ? [] : [profit]));
-  const high = Math.max(0, ...numeric);
-  const low = Math.min(0, ...numeric);
-  const span = high - low;
-  const baseline = span > 0 ? 4 + (-low / span) * 92 : 50;
-  const active = bars[selectedBar ?? Math.max(0, ...bars.filter(({ saleCount }) => saleCount > 0).map(({ index }) => index))];
-  const weekLabel = format.dateRange(new Date(series.from), new Date(new Date(series.to).getTime() - 86_400_000), {
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-    timeZone: 'UTC'
-  });
+  if (!series) return null;
   const money = (value: number) => format.currency(value, { currency, signDisplay: 'exceptZero' });
   const total = series.total.profit;
   const count = series.total.saleCount;
-
-  function navigate(next: string | undefined) {
-    setAnchor(next);
-    selectBar(undefined);
-  }
 
   return (
     <div className={styles.view}>
@@ -105,8 +77,8 @@ export function EarningsOverview({ portfolioId, profit }: { portfolioId: string;
         <div className={styles.controls}>
           <PeriodNavigator
             label={monthly ? series.from.slice(0, 4) : weekLabel}
-            onPrev={() => navigate(series.previousAnchor ?? undefined)}
-            onNext={() => navigate(series.nextAnchor ?? undefined)}
+            onPrev={() => model.navigate(series.previousAnchor ?? undefined)}
+            onNext={() => model.navigate(series.nextAnchor ?? undefined)}
             canPrev={!!series.previousAnchor}
             canNext={!!series.nextAnchor}
           />
@@ -114,10 +86,7 @@ export function EarningsOverview({ portfolioId, profit }: { portfolioId: string;
             aria-label={t`Earnings period`}
             size="xs"
             value={period}
-            onChange={(value) => {
-              setPeriod(value === 'weekly' ? 'weekly' : 'monthly');
-              navigate(undefined);
-            }}
+            onChange={(value) => model.changePeriod(value === 'weekly' ? 'weekly' : 'monthly')}
             data={[
               { label: t`Weekly`, value: 'weekly' },
               { label: t`Monthly`, value: 'monthly' }
@@ -129,10 +98,7 @@ export function EarningsOverview({ portfolioId, profit }: { portfolioId: string;
               value={currency}
               data={currencies}
               allowDeselect={false}
-              onChange={(value) => {
-                if (value) selectCurrency(value);
-                selectBar(undefined);
-              }}
+              onChange={model.changeCurrency}
               className={styles.currency}
             />
           )}
@@ -149,10 +115,10 @@ export function EarningsOverview({ portfolioId, profit }: { portfolioId: string;
                 aria-label={`${fullLabel}, ${profit == null ? t`Unavailable` : money(profit)}`}
                 aria-pressed={index === active?.index}
                 onPointerEnter={(event) => {
-                  if (event.pointerType === 'mouse') selectBar(index);
+                  if (event.pointerType === 'mouse') model.selectBar(index);
                 }}
-                onFocus={() => selectBar(index)}
-                onClick={() => selectBar(index)}>
+                onFocus={() => model.selectBar(index)}
+                onClick={() => model.selectBar(index)}>
                 <span className={styles.plot}>
                   <span aria-hidden="true" className={styles.zero} style={{ insetBlockEnd: `${baseline}%` }} />
                   <span

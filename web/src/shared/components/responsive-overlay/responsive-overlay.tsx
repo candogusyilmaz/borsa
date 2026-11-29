@@ -1,8 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
 import { Drawer, type DrawerStylesNames, type MantineSize, Modal } from '@mantine/core';
 import clsx from 'clsx';
-import { type ReactNode, useState } from 'react';
-import { useIsMobile } from '~/shared/hooks/use-is-mobile';
+import type { ReactNode } from 'react';
+import { useLockedIsMobile } from '~/shared/hooks/use-is-mobile';
 import styles from './responsive-overlay.module.css';
 
 interface ResponsiveOverlayProps {
@@ -19,13 +19,9 @@ interface ResponsiveOverlayProps {
 export function ResponsiveOverlay({ children, desktop = 'modal', size, drawerClassNames, ...props }: ResponsiveOverlayProps) {
   const { t } = useLingui();
   const closeButtonProps = { 'aria-label': t`Close` };
-  const isMobile = useIsMobile();
+  const isMobile = useLockedIsMobile(props.opened);
 
-  const [mobileAtOpen, setMobileAtOpen] = useState<boolean>();
-  if (props.opened && mobileAtOpen === undefined) setMobileAtOpen(isMobile);
-  if (!props.opened && mobileAtOpen !== undefined) setMobileAtOpen(undefined);
-
-  if (mobileAtOpen ?? isMobile) {
+  if (isMobile) {
     return (
       <Drawer
         {...props}

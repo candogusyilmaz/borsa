@@ -1,15 +1,11 @@
 import { useIsMobile } from '~/shared/hooks/use-is-mobile';
-import { DesktopLanding } from './desktop-landing';
-import { MobileLanding } from './mobile-landing';
+import { LandingPageDesktop } from './landing-page.desktop';
+import { LandingPageMobile } from './landing-page.mobile';
 import { useLandingView } from './use-landing-view';
 
 export function LandingPage() {
   const isMobile = useIsMobile();
   const model = useLandingView();
 
-  if (isMobile) {
-    return <MobileLanding model={model} />;
-  }
-
-  return <DesktopLanding model={model} />;
+  return isMobile ? <LandingPageMobile model={model} /> : <LandingPageDesktop model={model} />;
 }

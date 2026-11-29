@@ -6,7 +6,7 @@ import { FinanceBadge } from '~/shared/components/finance-badge/finance-badge';
 import { ResponsiveOverlay } from '~/shared/components/responsive-overlay/responsive-overlay';
 import { getFinanceTone } from '~/shared/format/finance-tone';
 import { useFormat } from '~/shared/format/use-format';
-import styles from './trades-list.module.css';
+import styles from './trade-details.module.css';
 import type { TradeRow } from './use-trades-list';
 
 export function TradeBadge({ type }: { type: TradeRow['type'] }) {

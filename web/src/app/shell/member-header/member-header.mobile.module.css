@@ -1,0 +1,13 @@
+.header {
+  padding-block-start: var(--app-mobile-top-inset);
+}
+
+.headerInner {
+  min-height: 3.5rem;
+  justify-content: space-between;
+}
+
+.title {
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}

@@ -1,0 +1,52 @@
+.header,
+.context {
+  display: flex;
+  align-items: center;
+}
+
+.header {
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+}
+
+.context {
+  gap: 0.375rem;
+  min-inline-size: 0;
+}
+
+.title {
+  min-inline-size: 0;
+  margin: 0;
+}
+
+.titleButton {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  max-inline-size: 100%;
+  padding: 0.25rem 0.625rem 0.25rem 0.25rem;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  color: inherit;
+  font: 600 1.25rem/1.25 var(--mantine-font-family-headings);
+  letter-spacing: -0.025em;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+
+.titleButton > svg {
+  flex: none;
+  color: var(--mantine-color-dimmed);
+}
+
+.titleButton:hover {
+  background: var(--app-surface-hover);
+}
+
+@media (pointer: coarse) {
+  .titleButton {
+    min-block-size: 44px;
+  }
+}

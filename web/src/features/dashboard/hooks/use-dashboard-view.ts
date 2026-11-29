@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { $api } from '~/api/openapi';
 import { useFormat } from '~/shared/format/use-format';
+import { isMobileViewport } from '~/shared/hooks/use-is-mobile';
 
 export type ChartRange = 'THREE_MONTHS' | 'SIX_MONTHS' | 'ALL';
 export type PerformanceGrouping = 'week' | 'month';
@@ -13,11 +14,10 @@ export type PerformancePoint = {
   tickLabel: string;
 };
 
-export function useDashboardView(isMobile: boolean) {
+export function useDashboardView() {
   const { data: dashboards } = $api.useSuspenseQuery('get', '/api/dashboards');
   const [selectedId, setSelectedId] = useState<string>();
-  const [selectedRange, setChartRange] = useState<ChartRange>();
-  const range = selectedRange ?? (isMobile ? 'ALL' : 'SIX_MONTHS');
+  const [range, setChartRange] = useState<ChartRange>(() => (isMobileViewport() ? 'ALL' : 'SIX_MONTHS'));
   const [selectedCurrency, setCurrency] = useState<string>();
   const format = useFormat();
   const selected = dashboards.find(({ id }) => id === selectedId) ?? dashboards.find(({ isDefault }) => isDefault) ?? dashboards[0];

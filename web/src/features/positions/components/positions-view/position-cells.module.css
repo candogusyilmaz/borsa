@@ -1,0 +1,98 @@
+.symbolIdentity,
+.symbolLabel {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.symbolIdentity {
+  gap: 0.75rem;
+}
+
+.symbolIdentity > :first-child {
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  border-radius: 50%;
+}
+
+.symbolIdentity > :last-child {
+  min-width: 0;
+}
+
+.symbolLabel {
+  gap: 0.4rem;
+  letter-spacing: -0.015em;
+}
+
+.marketIdentity {
+  gap: clamp(0.5rem, 1vw, 0.75rem);
+}
+
+.marketIdentity > :first-child {
+  border-color: var(--app-border-subtle);
+  background: var(--app-surface-secondary);
+  color: var(--app-text);
+  font-family: inherit;
+  letter-spacing: -0.02em;
+}
+
+.dot {
+  flex: none;
+  inline-size: 0.375rem;
+  block-size: 0.375rem;
+  border-radius: 50%;
+  background: var(--allocation-color);
+}
+
+.portfolioName {
+  min-inline-size: 0;
+  margin: 0;
+  font-size: 0.6875rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.quantity,
+.return {
+  font-weight: 500;
+}
+
+.truncate {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.nowrap {
+  white-space: nowrap;
+}
+
+.muted,
+.stale[data-stale='true'] {
+  color: var(--mantine-color-dimmed);
+}
+
+.marketMuted,
+.marketStale[data-stale='true'] {
+  color: var(--app-text-muted);
+}
+
+.state {
+  margin: 0;
+  padding-block: 1.25rem;
+  color: var(--mantine-color-dimmed);
+}
+
+.marketEmpty {
+  padding: 4rem 1.25rem;
+  text-align: center;
+  font-size: 0.875rem;
+}
+
+.marketEmpty p {
+  margin: 0.25rem 0 0;
+  color: var(--app-text-muted);
+  font-size: 0.75rem;
+}

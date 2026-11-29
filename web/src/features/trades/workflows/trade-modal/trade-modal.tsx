@@ -1,25 +1,21 @@
 import { Trans, useLingui } from '@lingui/react/macro';
-import { Drawer, Loader, Modal, NumberInput } from '@mantine/core';
+import { Loader, NumberInput } from '@mantine/core';
 import { IconX } from '@tabler/icons-react';
-import { useId, useState } from 'react';
+import { useId } from 'react';
 import { useFormat } from '~/shared/format/use-format';
-import { useIsMobile } from '~/shared/hooks/use-is-mobile';
+import { useLockedIsMobile } from '~/shared/hooks/use-is-mobile';
 import { AssetPicker } from './asset-picker';
 import { DatePickerRow } from './date-picker-row';
 import { PortfolioPickerRow } from './portfolio-picker';
 import { type TradeSide, useTradeModalStore } from './store';
+import { TradeModalDesktop } from './trade-modal.desktop';
+import { TradeModalMobile } from './trade-modal.mobile';
 import styles from './trade-modal.module.css';
 import { getHeroLayout, getPriceInputWidth, useTradeForm } from './use-trade-form';
 
 export function TradeModal() {
   const { opened, sessionId, type, assetId, portfolioId, currencyCode, close } = useTradeModalStore();
-  const isMobile = useIsMobile();
-  const [mobileAtOpen, setMobileAtOpen] = useState<boolean>();
-
-  if (opened && mobileAtOpen === undefined) setMobileAtOpen(isMobile);
-  if (!opened && mobileAtOpen !== undefined) setMobileAtOpen(undefined);
-
-  const mobile = mobileAtOpen ?? isMobile;
+  const isMobile = useLockedIsMobile(opened);
   const dialogTitle = type === 'Buy' ? <Trans>Buy an asset</Trans> : <Trans>Sell an asset</Trans>;
   const body = (
     <TradeModalForm
@@ -28,57 +24,24 @@ export function TradeModal() {
       initialAssetId={assetId}
       initialPortfolioId={portfolioId}
       initialCurrency={currencyCode}
-      isMobile={mobile}
+      autoFocusEnabled={!isMobile}
       opened={opened}
       onClose={close}
     />
   );
 
-  if (mobile) {
+  if (isMobile) {
     return (
-      <Drawer.Root
-        opened={opened}
-        onClose={close}
-        position="bottom"
-        size="auto"
-        transitionProps={{ transition: 'slide-up', duration: 230, timingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)' }}
-        classNames={{
-          root: styles.scope,
-          overlay: styles.mobileOverlay,
-          content: styles.mobileContent,
-          body: styles.body
-        }}>
-        <Drawer.Overlay />
-        <Drawer.Content>
-          <Drawer.Title className={styles.visuallyHidden}>{dialogTitle}</Drawer.Title>
-          <div className={styles.handleWrap} aria-hidden="true">
-            <div className={styles.handleBar} />
-          </div>
-          <Drawer.Body>{body}</Drawer.Body>
-        </Drawer.Content>
-      </Drawer.Root>
+      <TradeModalMobile opened={opened} onClose={close} title={dialogTitle}>
+        {body}
+      </TradeModalMobile>
     );
   }
 
   return (
-    <Modal.Root
-      opened={opened}
-      onClose={close}
-      centered
-      size={396}
-      transitionProps={{ transition: 'pop', duration: 170, timingFunction: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }}
-      classNames={{
-        root: styles.scope,
-        overlay: styles.desktopOverlay,
-        content: styles.desktopContent,
-        body: styles.body
-      }}>
-      <Modal.Overlay />
-      <Modal.Content>
-        <Modal.Title className={styles.visuallyHidden}>{dialogTitle}</Modal.Title>
-        <Modal.Body>{body}</Modal.Body>
-      </Modal.Content>
-    </Modal.Root>
+    <TradeModalDesktop opened={opened} onClose={close} title={dialogTitle}>
+      {body}
+    </TradeModalDesktop>
   );
 }
 
@@ -87,7 +50,7 @@ function TradeModalForm({
   initialAssetId,
   initialPortfolioId,
   initialCurrency,
-  isMobile,
+  autoFocusEnabled,
   opened,
   onClose
 }: {
@@ -95,7 +58,7 @@ function TradeModalForm({
   initialAssetId?: string;
   initialPortfolioId?: string;
   initialCurrency?: string;
-  isMobile: boolean;
+  autoFocusEnabled: boolean;
   opened: boolean;
   onClose: () => void;
 }) {
@@ -107,7 +70,7 @@ function TradeModalForm({
 
   const form = useTradeForm({ initialSide, initialAssetId, initialPortfolioId, initialCurrency, opened, onClose });
 
-  const hero = getHeroLayout(form.qtyValue, isMobile);
+  const hero = getHeroLayout(form.qtyValue);
   const priceWidth = getPriceInputWidth(form.priceValue);
   const totalMaxDecimals = form.total > 0 && form.total < 0.01 ? 6 : 2;
   const formattedTotal = format.currency(form.total, {
@@ -137,7 +100,7 @@ function TradeModalForm({
         event.preventDefault();
         form.submit();
       }}>
-      <div className={styles.header} data-mobile={isMobile}>
+      <div className={styles.header}>
         <div className={styles.capsule} role="tablist" aria-label={t`Entry type`}>
           <button type="button" role="tab" aria-selected={false} disabled title={t`Coming soon`} className={styles.capsuleTab}>
             <Trans comment="Disabled cashflow tab in the add entry modal">Expense</Trans>
@@ -161,7 +124,7 @@ function TradeModalForm({
           selected={form.selectedAsset}
           side={form.side}
           onSelect={form.selectAsset}
-          autoFocus={!isMobile && !initialAssetId}
+          autoFocus={autoFocusEnabled && !initialAssetId}
           leading={
             <button
               type="button"
@@ -203,12 +166,13 @@ function TradeModalForm({
             placeholder="0"
             aria-label={t`Quantity`}
             autoComplete="off"
-            data-autofocus={!isMobile && Boolean(initialAssetId) ? true : undefined}
+            data-autofocus={autoFocusEnabled && Boolean(initialAssetId) ? true : undefined}
+            data-size={hero.sizeTier}
             classNames={{ input: styles.qtyInput }}
             styles={{
               root: { display: 'contents' },
               wrapper: { display: 'contents' },
-              input: { fontSize: `${hero.fontSize}px`, width: `${hero.widthEm}em` }
+              input: { width: `${hero.widthEm}em` }
             }}
           />
           <span className={styles.qtyUnit}>
@@ -301,8 +265,8 @@ function TradeModalForm({
         </div>
       </div>
 
-      <div className={styles.footer} data-mobile={isMobile}>
-        <button type="submit" disabled={!form.canSubmit} data-mobile={isMobile} className={styles.submitButton}>
+      <div className={styles.footer}>
+        <button type="submit" disabled={!form.canSubmit} className={styles.submitButton}>
           {form.isPending && <Loader size={14} color="currentColor" aria-hidden="true" />}
           <span>{formattedCtaTotal ? `${ctaBaseLabel} · ${formattedCtaTotal}` : ctaBaseLabel}</span>
         </button>

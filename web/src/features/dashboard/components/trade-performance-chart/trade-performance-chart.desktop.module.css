@@ -1,0 +1,11 @@
+.chartMode {
+  padding: 2px;
+  border: 1px solid var(--app-border-subtle);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--app-surface-secondary) 65%, transparent);
+}
+
+.chartMode :global(.mantine-SegmentedControl-indicator) {
+  border-radius: 6px;
+  background: var(--app-surface);
+}

@@ -40,12 +40,12 @@ function decimalUnits(value: string) {
   return BigInt(whole + fraction.padEnd(18, '0'));
 }
 
-export function getHeroLayout(val: string, isMobile: boolean) {
+export function getHeroLayout(val: string) {
   const text = (val.length > 0 ? val : '0').trim();
-  const fontSize = text.length <= 6 ? (isMobile ? 42 : 44) : text.length <= 9 ? (isMobile ? 34 : 36) : isMobile ? 27 : 29;
+  const sizeTier = text.length <= 6 ? 'lg' : text.length <= 9 ? 'md' : 'sm';
   let emWidth = 0.22;
   for (const ch of text) emWidth += ch === ',' || ch === '.' ? 0.3 : 0.62;
-  return { fontSize, widthEm: Math.max(0.9, Math.min(emWidth, 8.6)).toFixed(2) };
+  return { sizeTier, widthEm: Math.max(0.9, Math.min(emWidth, 8.6)).toFixed(2) };
 }
 
 export function getPriceInputWidth(val: string) {

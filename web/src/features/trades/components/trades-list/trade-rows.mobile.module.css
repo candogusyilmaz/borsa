@@ -1,0 +1,38 @@
+.row {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  grid-template-areas:
+    'identity amount'
+    'execution amount'
+    'date amount';
+  padding-inline: 0.25rem;
+}
+
+.rowWithAction {
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) auto;
+  grid-template-areas:
+    'identity amount action'
+    'execution amount action'
+    'date amount action';
+}
+
+.execution {
+  color: var(--mantine-color-dimmed);
+  font-size: 0.6875rem;
+  text-align: start;
+}
+
+.execution small {
+  display: inline;
+  margin: 0 0 0 0.25rem;
+  font-size: inherit;
+}
+
+.timestamp {
+  font-size: 0.625rem;
+}
+
+@media (pointer: coarse) {
+  .row[data-interactive] {
+    min-height: 44px;
+  }
+}
