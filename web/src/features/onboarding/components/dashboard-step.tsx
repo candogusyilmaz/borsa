@@ -168,7 +168,7 @@ export function DashboardStep({ onboardingRequest, onBack }: DashboardStepProps)
                   {onboardingRequest.portfolio.name}
                 </Text>
                 <Text fz="10" fw={500} lts={0.3} c="var(--mantine-color-dimmed)" tt="uppercase">
-                  <Plural value={onboardingRequest.portfolio.trades.length} one="# position" other="# positions" />
+                  <Plural value={0} one="# position" other="# positions" />
                 </Text>
               </Stack>
               <ThemeIcon size="sm" ml="auto" variant="filled" radius={'xl'} color={onboardingRequest.portfolio.color}>

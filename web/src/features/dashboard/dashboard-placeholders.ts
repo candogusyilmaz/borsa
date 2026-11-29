@@ -3,9 +3,9 @@ import dayjs from 'dayjs';
 import type { components } from '~/api/schema';
 import type { createFormat } from '~/shared/format/format';
 
-type Trade = components['schemas']['TransactionInfo'];
-type Portfolio = components['schemas']['BasicPortfolioView'];
-type Position = components['schemas']['PositionInfo'];
+type Trade = components['schemas']['DashboardTrade'];
+type Portfolio = components['schemas']['PortfolioSummary'];
+type Position = components['schemas']['PositionResponse'];
 
 export type ChartRange = '3M' | '6M' | 'All';
 export type PerformanceGrouping = 'day' | 'week' | 'month';
@@ -16,12 +16,12 @@ export type PerformancePoint = PerformanceValues & { tickLabel: string };
 
 export function getRealizedHistory(trades?: Trade[]) {
   const sales = trades?.filter(({ type }) => type === 'SELL');
-  const recorded = sales?.flatMap((sale) => (sale.profit == null ? [] : [{ ...sale, profit: sale.profit }])) ?? [];
+  const recorded = sales?.flatMap((sale) => (sale.realizedProfit == null ? [] : [{ ...sale, realizedProfit: sale.realizedProfit }])) ?? [];
   const count = recorded.length;
-  const winningSaleCount = recorded.filter(({ profit }) => profit > 0).length;
+  const winningSaleCount = recorded.filter(({ realizedProfit }) => realizedProfit > 0).length;
 
-  // TODO(backend): Replace the sum and coverage check with DashboardView.realizedGains.allTime and its coverage fields.
-  const allTime = sales?.length === 0 || count > 0 ? recorded.reduce((sum, sale) => sum + sale.profit, 0) : undefined;
+  // TODO(backend): Replace the sum and coverage check with server-provided lifetime realized profit and sale coverage.
+  const allTime = sales?.length === 0 || count > 0 ? recorded.reduce((sum, sale) => sum + sale.realizedProfit, 0) : undefined;
   return {
     recorded,
     allTime,
@@ -44,10 +44,10 @@ export function getPerformanceSeries(
   const days = new Map<number, { periodPnl: number; tradeCount: number }>();
 
   for (const sale of recorded) {
-    const date = dayjs(sale.actionDate).startOf('day').valueOf();
+    const date = dayjs(sale.executedAt).startOf('day').valueOf();
     if (!Number.isFinite(date)) continue;
     const day = days.get(date) ?? { periodPnl: 0, tradeCount: 0 };
-    day.periodPnl += sale.profit;
+    day.periodPnl += sale.realizedProfit;
     day.tradeCount += 1;
     days.set(date, day);
   }
@@ -105,12 +105,12 @@ function labelPoints<T extends PerformanceValues>(points: T[], grouping: Perform
 }
 
 function describePosition(position: Position) {
-  const { instrument, quantity, total } = position;
+  const { asset, quantity, costBasis } = position;
   // TODO(backend): Replace native valuation and cost-basis estimate with value and valueCurrencyCode from the dashboard summary.
-  const estimatedValue = instrument.last == null;
-  const value = instrument.last == null ? total : instrument.last * quantity;
-  // TODO(backend): Replace full-name fallback with instrument.shortName when provided.
-  const company = instrument.name || instrument.symbol;
+  const estimatedValue = asset.price == null;
+  const value = asset.price == null ? costBasis : asset.price * quantity;
+  // TODO(backend): Replace full-name fallback with asset.shortName when provided.
+  const company = asset.name || asset.symbol;
   // TODO(backend): Use dailyImpact and dailyImpactPercentage with quote coverage instead of a flat placeholder for missing changes.
   return { position, company, value, estimatedValue };
 }
@@ -125,11 +125,11 @@ function summarizePortfolio(positions: PositionSummary[], currency: string) {
   const partial = currencies.length > 1;
   const value = comparable.reduce((sum, item) => sum + item.value, 0);
   const estimated = comparable.some((item) => item.estimatedValue);
-  const basis = comparable.reduce((sum, { position }) => sum + position.total, 0);
+  const basis = comparable.reduce((sum, { position }) => sum + position.costBasis, 0);
 
   // TODO(backend): Replace open-position aggregation with linked portfolio assetCount, converted marketValue and returnPercentage.
   return {
-    assetCount: new Set(positions.map(({ position }) => position.instrument.id)).size,
+    assetCount: new Set(positions.map(({ position }) => position.asset.id)).size,
     value,
     valueCurrency,
     partial,
@@ -140,7 +140,7 @@ function summarizePortfolio(positions: PositionSummary[], currency: string) {
 
 function getMarketStatus(positions: PositionSummary[]) {
   // TODO(backend): Replace position timestamps and the generic label with the dashboard marketQuotes summary and exchange code.
-  const latestQuote = positions.reduce((latest, { position }) => Math.max(latest, Date.parse(position.instrument.updatedAt ?? '') || 0), 0);
+  const latestQuote = positions.reduce((latest, { position }) => Math.max(latest, Date.parse(position.asset.quotedAt ?? '') || 0), 0);
   return {
     label: msg({ comment: 'Generic market label used when the exchange is unknown', message: 'Market' }),
     updatedAt: latestQuote > 0 ? latestQuote : undefined
@@ -158,7 +158,7 @@ export function getDashboardDetails({
   positions?: Position[];
   currency: string;
 }) {
-  // TODO(backend): Replace transaction-evidenced membership with DashboardView.linkedPortfolios, including portfolios with zero trades.
+  // TODO(backend): Replace trade-evidenced membership with DashboardView.linkedPortfolios, including portfolios with zero trades.
   const ids = new Set(trades?.map(({ portfolioId }) => portfolioId));
   const linked = portfolios?.filter(({ id }) => ids.has(id)) ?? [];
   const byPortfolio = new Map<string, PositionSummary[]>();
@@ -171,8 +171,8 @@ export function getDashboardDetails({
   }
 
   const realized = new Map<string, number>();
-  for (const { portfolioId, type, profit } of trades ?? []) {
-    if (type === 'SELL' && profit != null) realized.set(portfolioId, (realized.get(portfolioId) ?? 0) + profit);
+  for (const { portfolioId, type, realizedProfit } of trades ?? []) {
+    if (type === 'SELL' && realizedProfit != null) realized.set(portfolioId, (realized.get(portfolioId) ?? 0) + realizedProfit);
   }
 
   const rows = linked.map((portfolio) => ({

@@ -16,11 +16,11 @@
   font-variant-numeric: tabular-nums;
 }
 
-.instrumentColumn {
+.assetColumn {
   width: 36%;
 }
 
-.table[data-portfolios] .instrumentColumn {
+.table[data-portfolios] .assetColumn {
   width: 27%;
 }
 
@@ -145,7 +145,7 @@
   line-height: 1rem;
 }
 
-.table .instrumentName {
+.table .assetName {
   overflow: hidden;
   font-size: 0.75rem;
   text-overflow: ellipsis;
@@ -224,7 +224,7 @@
   text-align: end;
 }
 
-.marketTable .instrumentColumn {
+.marketTable .assetColumn {
   width: 30%;
 }
 
@@ -262,7 +262,7 @@
   color: var(--app-text-muted);
 }
 
-.marketTable .instrumentName,
+.marketTable .assetName,
 .marketList .symbolIdentity > span > small,
 .marketTable [data-stale='true'],
 .marketList [data-stale='true'] {

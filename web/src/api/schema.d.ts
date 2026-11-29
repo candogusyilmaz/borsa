@@ -11,7 +11,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["fetchPortfolio"];
+        get: operations["listPortfolios"];
         put?: never;
         post: operations["createPortfolio"];
         delete?: never;
@@ -20,7 +20,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/portfolios/{portfolioId}/trades/undo/{holdingId}": {
+    "/api/portfolios/{portfolioId}/trades": {
         parameters: {
             query?: never;
             header?: never;
@@ -29,14 +29,14 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["undo"];
+        post: operations["createTrade"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/portfolios/{portfolioId}/trades/sell": {
+    "/api/portfolios/{portfolioId}/trades/{tradeId}/undo": {
         parameters: {
             query?: never;
             header?: never;
@@ -45,23 +45,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        post: operations["sell"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/portfolios/{portfolioId}/trades/buy": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post: operations["buy"];
+        post: operations["undoTrade"];
         delete?: never;
         options?: never;
         head?: never;
@@ -107,7 +91,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["getAllDashboards"];
+        get: operations["listDashboards"];
         put?: never;
         post: operations["createDashboard"];
         delete?: never;
@@ -203,7 +187,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["fetchTrades"];
+        get: operations["listTrades"];
         put?: never;
         post?: never;
         delete?: never;
@@ -219,7 +203,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["fetchPositions"];
+        get: operations["listPositions"];
         put?: never;
         post?: never;
         delete?: never;
@@ -235,39 +219,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get: operations["fetchActiveTrades"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/portfolios/{portfolioId}/trades": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["fetchTrades_1"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/portfolios/{portfolioId}/analytics/monthly-revenue-overview": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getMonthlyRevenueOverview"];
+        get: operations["listActiveTrades"];
         put?: never;
         post?: never;
         delete?: never;
@@ -292,22 +244,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/instruments": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["fetchInstruments"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/dashboards/{dashboardId}": {
         parameters: {
             query?: never;
@@ -324,30 +260,14 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/dashboards/{dashboardId}/transactions": {
+    "/api/dashboards/{dashboardId}/trades": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        get: operations["getDashboardTransactions"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/dashboards/default": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["getDefaultDashboard"];
+        get: operations["listDashboardTrades"];
         put?: never;
         post?: never;
         delete?: never;
@@ -364,6 +284,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["getAllCurrencies"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/assets": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["listAssets"];
         put?: never;
         post?: never;
         delete?: never;
@@ -393,17 +329,19 @@ export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
         CreatePortfolioRequest: {
-            name?: string;
+            name: string;
         };
-        TradeRequest: {
+        CreateTradeRequest: {
+            /** @enum {string} */
+            type: "BUY" | "SELL";
             /** Format: int64 */
-            stockId: number;
+            assetId: number;
             currencyCode: string;
             quantity: number;
             price: number;
             commission?: number;
             /** Format: date-time */
-            actionDate: string;
+            executedAt: string;
             notes?: string;
             tags?: string[];
         };
@@ -415,20 +353,11 @@ export interface components {
         PortfolioSetup: {
             portfolioName: string;
             color: string;
-            trades?: components["schemas"]["TradeSetup"][];
-        };
-        TradeSetup: {
-            /** Format: int64 */
-            instrumentId: number;
-            quantity?: number;
-            price?: number;
-            /** Format: date-time */
-            actionDate?: string;
         };
         CreateDashboardRequest: {
-            name?: string;
-            currencyId?: string;
-            portfolioIds?: string[];
+            name: string;
+            currencyId: string;
+            portfolioIds: string[];
         };
         TokenCreateRequest: {
             username?: string;
@@ -450,125 +379,77 @@ export interface components {
             code: string;
             redirectUri?: string;
         };
-        PortfolioView: {
+        PortfolioSummary: {
             id: string;
             name: string;
         };
-        PositionView: {
-            positionId: string;
-            instrumentSymbol: string;
-            instrumentName: string;
-            currencyCode: string;
-            portfolio: components["schemas"]["PortfolioView"];
-        };
-        TradeInfo: {
+        TradePosition: {
             id: string;
-            position: components["schemas"]["PositionView"];
+            assetSymbol: string;
+            assetName: string;
+            currencyCode: string;
+            portfolio: components["schemas"]["PortfolioSummary"];
+        };
+        TradeResponse: {
+            id: string;
+            position: components["schemas"]["TradePosition"];
             /** @enum {string} */
             type: "BUY" | "SELL";
             quantity: number;
             price: number;
-            newQuantity: number;
-            newTotal: number;
-            profit?: number;
+            grossAmount: number;
+            realizedProfit?: number;
+            realizedReturnPercentage?: number;
             /** Format: date-time */
-            actionDate: string;
-            tags?: string[];
+            executedAt: string;
+            /** Format: date-time */
+            recordedAt: string;
+            latestRecorded?: boolean;
+            tags: string[];
             notes?: string;
         };
-        InstrumentView: {
+        PositionResponse: {
             id: string;
-            name: string;
-            symbol: string;
-            last?: number;
-            dailyChange?: number;
-            /** Format: date-time */
-            updatedAt?: string;
-        };
-        PositionInfo: {
-            id: string;
-            instrument: components["schemas"]["InstrumentView"];
-            portfolio: components["schemas"]["PortfolioView"];
+            asset: components["schemas"]["QuotedAsset"];
+            portfolio: components["schemas"]["PortfolioSummary"];
             quantity: number;
-            total: number;
-            avgCost: number;
+            costBasis: number;
+            averageCost: number;
             currencyCode: string;
         };
-        BasicPortfolioView: {
+        QuotedAsset: {
             id: string;
             name: string;
-        };
-        Item: {
-            id: string;
-            /** Format: date-time */
-            date: string;
-            /** Format: date-time */
-            createdAt: string;
-            /** @enum {string} */
-            type: "BUY" | "SELL";
-            holdingId: string;
             symbol: string;
-            price: number;
-            quantity: number;
-            profit?: number;
-            returnPercentage?: number;
-            /** @enum {string} */
-            performanceCategory?: "EXCELLENT" | "GOOD" | "MODERATE" | "POOR";
-            latest: boolean;
-            total: number;
+            price?: number;
+            marketChange?: number;
+            /** Format: date-time */
+            quotedAt?: string;
         };
-        TradeHistory: {
-            trades: components["schemas"]["Item"][];
-        };
-        Month: {
-            /** Format: int32 */
-            month: number;
-            profit: number;
-        };
-        MonthlyRevenueOverview: {
-            /** Format: int32 */
-            year: number;
-            data: components["schemas"]["Month"][];
-        };
-        InstrumentInfo: {
-            id: string;
-            symbol: string;
-            name: string;
-            supportedCurrencies: string[];
-        };
-        BasicDashboardView: {
+        DashboardSummary: {
             id?: string;
             name?: string;
             isDefault?: boolean;
         };
-        DailyChange: {
-            currentValue?: number;
-            previousValue?: number;
-            percentageChange?: number;
-            currencyCode?: string;
-        };
         DashboardView: {
             id: string;
             name: string;
-            currencyCode: string;
+            reportingCurrency: string;
             isDefault: boolean;
-            dailyChange: components["schemas"]["DailyChange"];
-            realizedGains: components["schemas"]["RealizedGains"];
-            totalBalance: components["schemas"]["TotalBalance"];
+            monthlyRealizedProfit: components["schemas"]["MonthlyRealizedProfit"];
+            valuation: components["schemas"]["PortfolioValuation"];
         };
-        RealizedGains: {
-            currentPeriod?: number;
-            previousPeriod?: number;
-            percentageChange?: number;
-            currencyCode?: string;
+        MonthlyRealizedProfit: {
+            currentMonth?: number;
+            previousMonth?: number;
+            changePercentage?: number;
         };
-        TotalBalance: {
-            value?: number;
-            cost?: number;
-            percentageChange?: number;
-            currencyCode?: string;
+        PortfolioValuation: {
+            marketValue?: number;
+            costBasis?: number;
+            returnPercentage?: number;
         };
-        TransactionInfo: {
+        DashboardTrade: {
             id: string;
             /** @enum {string} */
             type: "BUY" | "SELL";
@@ -577,13 +458,19 @@ export interface components {
             symbol: string;
             price: number;
             quantity: number;
-            profit?: number;
+            realizedProfit?: number;
             /** Format: date-time */
-            actionDate: string;
+            executedAt: string;
         };
         SelectItem: {
             value: string;
             label: string;
+        };
+        AssetListing: {
+            id: string;
+            symbol: string;
+            name: string;
+            supportedCurrencies: string[];
         };
         UserView: {
             /** Format: int64 */
@@ -606,7 +493,7 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
-    fetchPortfolio: {
+    listPortfolios: {
         parameters: {
             query?: never;
             header?: never;
@@ -621,7 +508,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["BasicPortfolioView"][];
+                    "*/*": components["schemas"]["PortfolioSummary"][];
                 };
             };
         };
@@ -648,15 +535,37 @@ export interface operations {
             };
         };
     };
-    undo: {
+    createTrade: {
         parameters: {
-            query: {
-                tradeId: string;
-            };
+            query?: never;
             header?: never;
             path: {
-                holdingId: number;
                 portfolioId: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateTradeRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    undoTrade: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                portfolioId: number;
+                tradeId: string;
             };
             cookie?: never;
         };
@@ -664,54 +573,6 @@ export interface operations {
         responses: {
             /** @description No Content */
             204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    sell: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                portfolioId: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TradeRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    buy: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                portfolioId: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TradeRequest"];
-            };
-        };
-        responses: {
-            /** @description OK */
-            200: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -761,7 +622,7 @@ export interface operations {
             };
         };
     };
-    getAllDashboards: {
+    listDashboards: {
         parameters: {
             query?: never;
             header?: never;
@@ -776,7 +637,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["BasicDashboardView"][];
+                    "*/*": components["schemas"]["DashboardSummary"][];
                 };
             };
         };
@@ -915,7 +776,7 @@ export interface operations {
             };
         };
     };
-    fetchTrades: {
+    listTrades: {
         parameters: {
             query?: {
                 portfolioId?: number;
@@ -932,12 +793,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["TradeInfo"][];
+                    "*/*": components["schemas"]["TradeResponse"][];
                 };
             };
         };
     };
-    fetchPositions: {
+    listPositions: {
         parameters: {
             query?: {
                 portfolioId?: number;
@@ -954,12 +815,12 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["PositionInfo"][];
+                    "*/*": components["schemas"]["PositionResponse"][];
                 };
             };
         };
     };
-    fetchActiveTrades: {
+    listActiveTrades: {
         parameters: {
             query?: never;
             header?: never;
@@ -976,51 +837,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["TradeInfo"][];
-                };
-            };
-        };
-    };
-    fetchTrades_1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                portfolioId: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["TradeHistory"];
-                };
-            };
-        };
-    };
-    getMonthlyRevenueOverview: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                portfolioId: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["MonthlyRevenueOverview"][];
+                    "*/*": components["schemas"]["TradeResponse"][];
                 };
             };
         };
@@ -1041,26 +858,6 @@ export interface operations {
                 };
                 content: {
                     "*/*": boolean;
-                };
-            };
-        };
-    };
-    fetchInstruments: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["InstrumentInfo"][];
                 };
             };
         };
@@ -1107,7 +904,7 @@ export interface operations {
             };
         };
     };
-    getDashboardTransactions: {
+    listDashboardTrades: {
         parameters: {
             query?: never;
             header?: never;
@@ -1124,27 +921,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "*/*": components["schemas"]["TransactionInfo"][];
-                };
-            };
-        };
-    };
-    getDefaultDashboard: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description OK */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "*/*": components["schemas"]["DashboardView"];
+                    "*/*": components["schemas"]["DashboardTrade"][];
                 };
             };
         };
@@ -1165,6 +942,26 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["SelectItem"][];
+                };
+            };
+        };
+    };
+    listAssets: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["AssetListing"][];
                 };
             };
         };

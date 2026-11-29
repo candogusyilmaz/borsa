@@ -1,0 +1,13 @@
+package dev.canverse.stocks.account.auth;
+
+import dev.canverse.stocks.account.user.User;
+import jakarta.validation.constraints.NotNull;
+import java.util.List;
+import org.springframework.security.core.GrantedAuthority;
+
+public record TokenCreateResponse(@NotNull String name, @NotNull String email, @NotNull String token, @NotNull List<String> permissions) {
+    public static TokenCreateResponse from(User user, String token) {
+        return new TokenCreateResponse(user.getName(), user.getEmail(), token,
+            user.getAuthorities().stream().map(GrantedAuthority::getAuthority).toList());
+    }
+}

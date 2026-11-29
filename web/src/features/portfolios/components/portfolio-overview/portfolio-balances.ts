@@ -18,13 +18,13 @@ export function getPortfolioBalances(positions: Position[]) {
       .sort((a, b) => b.value - a.value);
     const total = priced.reduce((sum, { value }) => sum + value, 0);
     const profit = priced.reduce((sum, position) => sum + position.profit, 0);
-    const quotedCost = priced.reduce((sum, { position }) => sum + position.quantity * position.avgCost, 0);
+    const quotedCost = priced.reduce((sum, { position }) => sum + position.quantity * position.averageCost, 0);
     return {
       currency,
       total,
       profit,
       returnPercentage: quotedCost > 0 ? (profit / quotedCost) * 100 : undefined,
-      cost: positions.reduce((sum, position) => sum + position.total, 0),
+      cost: positions.reduce((sum, position) => sum + position.costBasis, 0),
       unquoted: positions.length - priced.length,
       hasQuotes: priced.length > 0,
       segments:

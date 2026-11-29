@@ -1,10 +1,8 @@
-import { useQueries } from '@tanstack/react-query';
 import { useState } from 'react';
 import { $api } from '~/api/openapi';
 import type { components } from '~/api/schema';
 
-type TradeInfo = components['schemas']['TradeInfo'];
-export type UndoTrade = components['schemas']['Item'];
+export type TradeRow = components['schemas']['TradeResponse'];
 export type TradesScope = { portfolioId?: string; positionId?: never } | { positionId: string; portfolioId?: never };
 
 interface TradeFilters {
@@ -38,27 +36,17 @@ export function useTradesList({ portfolioId, positionId }: TradesScope) {
   const result = positionId ? activeTrades : trades;
   const all = result.data ?? [];
   const query = filters.query.trim().toLowerCase();
-  const filtered = all
-    .filter((trade) => {
-      const { instrumentSymbol, instrumentName, portfolio } = trade.position;
-      return (
-        (!filters.type || trade.type === filters.type) &&
-        (!filters.portfolio || portfolio.id === filters.portfolio) &&
-        (!query || [instrumentSymbol, instrumentName, portfolio.name].some((value) => value?.toLowerCase().includes(query)))
-      );
-    })
-    .sort((a, b) => Date.parse(b.actionDate) - Date.parse(a.actionDate));
+  const filtered = all.filter((trade) => {
+    const { assetSymbol, assetName, portfolio } = trade.position;
+    return (
+      (!filters.type || trade.type === filters.type) &&
+      (!filters.portfolio || portfolio.id === filters.portfolio) &&
+      (!query || [assetSymbol, assetName, portfolio.name].some((value) => value?.toLowerCase().includes(query)))
+    );
+  });
   const pages = Math.ceil(filtered.length / filters.pageSize);
   const currentPage = Math.max(1, Math.min(page, pages));
   const visible = positionId ? filtered : filtered.slice((currentPage - 1) * filters.pageSize, currentPage * filters.pageSize);
-
-  const visiblePortfolioIds = [...new Set(visible.map(({ position }) => position.portfolio.id))];
-  const histories = useQueries({
-    queries: visiblePortfolioIds.map((id) =>
-      $api.queryOptions('get', '/api/portfolios/{portfolioId}/trades', { params: { path: { portfolioId: Number(id) } } })
-    )
-  });
-  const undo = new Map(histories.flatMap(({ data }) => (data?.trades ?? []).map((trade) => [trade.id, trade] as const)));
 
   function update(next: Partial<TradeFilters>) {
     setFilters((filters) => ({ ...filters, ...next }));
@@ -68,7 +56,6 @@ export function useTradesList({ portfolioId, positionId }: TradesScope) {
   return {
     result,
     visible,
-    undo,
     filters,
     update,
     setPage,
@@ -85,5 +72,4 @@ export function useTradesList({ portfolioId, positionId }: TradesScope) {
   };
 }
 
-export type TradeRow = TradeInfo;
 export type TradesListModel = ReturnType<typeof useTradesList>;

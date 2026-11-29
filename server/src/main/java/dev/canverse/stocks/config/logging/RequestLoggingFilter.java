@@ -1,8 +1,8 @@
 package dev.canverse.stocks.config.logging;
 
-import static dev.canverse.stocks.service.common.TimingUtils.elapsedMs;
+import static dev.canverse.stocks.common.TimingUtils.elapsedMs;
 
-import dev.canverse.stocks.domain.entity.account.User;
+import dev.canverse.stocks.account.user.User;
 import jakarta.servlet.DispatcherType;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

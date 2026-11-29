@@ -41,8 +41,8 @@ export function EarningsOverview({ portfolioId }: { portfolioId: number }) {
       </InlineState>
     );
 
-  const realized = trades.data.flatMap(({ type, profit, actionDate, position }) =>
-    type === 'SELL' && profit != null ? [{ profit, date: dayjs(actionDate), currency: position.currencyCode }] : []
+  const realized = trades.data.flatMap(({ type, realizedProfit, executedAt, position }) =>
+    type === 'SELL' && realizedProfit != null ? [{ profit: realizedProfit, date: dayjs(executedAt), currency: position.currencyCode }] : []
   );
   const currencies = [...new Set(realized.map(({ currency }) => currency))].sort();
   const currency = currencies.find((value) => value === selectedCurrency) ?? currencies[0];

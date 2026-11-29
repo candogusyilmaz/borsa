@@ -34,7 +34,6 @@ export function PortfolioStep({ onboardingRequest, setOnboardingRequest, onNext 
       portfolio: {
         name: name.trim(),
         color,
-        trades: [],
         currency: prev.portfolio.currency ?? onboardingRequest.portfolio.currency ?? 'TRY'
       }
     }));

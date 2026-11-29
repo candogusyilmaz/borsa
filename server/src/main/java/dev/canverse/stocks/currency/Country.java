@@ -1,0 +1,36 @@
+package dev.canverse.stocks.currency;
+
+import jakarta.persistence.*;
+import jakarta.validation.constraints.NotEmpty;
+import java.io.Serializable;
+import java.time.Instant;
+import lombok.Getter;
+import org.hibernate.annotations.CreationTimestamp;
+
+@Getter
+@Entity
+@Table(name = "countries")
+public class Country implements Serializable {
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    @NotEmpty
+    @Column(nullable = false, unique = true)
+    private String name;
+
+    @NotEmpty
+    @Column(nullable = false, unique = true, length = 3)
+    private String isoCode;
+
+    @CreationTimestamp
+    @Column(nullable = false, updatable = false)
+    private Instant createdAt;
+
+    protected Country() {}
+
+    public Country(String name, String isoCode) {
+        this.name = name;
+        this.isoCode = isoCode;
+    }
+}

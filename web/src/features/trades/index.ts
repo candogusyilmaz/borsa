@@ -1,2 +1,2 @@
-export { TransactionModal, useTransactionModalStore } from './workflows/transaction-modal';
+export { TradeModal, useTradeModalStore } from './workflows/trade-modal';
 export { UndoTradeModal, useUndoTradeModalStore } from './workflows/undo-trade-modal';

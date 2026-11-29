@@ -1,5 +1,7 @@
 package dev.canverse.stocks.config;
 
+import dev.canverse.stocks.account.auth.JwtAuthenticationConverter;
+
 import dev.canverse.stocks.config.logging.RequestLoggingFilter;
 import dev.canverse.stocks.config.logging.UserMdcFilter;
 import java.util.Arrays;

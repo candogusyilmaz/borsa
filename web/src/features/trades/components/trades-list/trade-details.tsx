@@ -7,31 +7,21 @@ import { ResponsiveOverlay } from '~/shared/components/responsive-overlay/respon
 import { getFinanceTone } from '~/shared/format/finance-tone';
 import { useFormat } from '~/shared/format/use-format';
 import styles from './trades-list.module.css';
-import type { TradeRow, UndoTrade } from './use-trades-list';
+import type { TradeRow } from './use-trades-list';
 
 export function TradeBadge({ type }: { type: TradeRow['type'] }) {
   return (
     <span className={styles.tradeBadge} data-type={type}>
       {type === 'BUY' ? (
-        <Trans comment="Short label on a purchase transaction badge">BUY</Trans>
+        <Trans comment="Short label on a purchase trade badge">BUY</Trans>
       ) : (
-        <Trans comment="Short label on a sale transaction badge">SELL</Trans>
+        <Trans comment="Short label on a sale trade badge">SELL</Trans>
       )}
     </span>
   );
 }
 
-export function TradeDetails({
-  trade,
-  history,
-  opened,
-  onClose
-}: {
-  trade?: TradeRow;
-  history?: UndoTrade;
-  opened: boolean;
-  onClose: () => void;
-}) {
+export function TradeDetails({ trade, opened, onClose }: { trade?: TradeRow; opened: boolean; onClose: () => void }) {
   const { t } = useLingui();
 
   return (
@@ -44,7 +34,7 @@ export function TradeDetails({
             <VisuallyHidden>
               <Trans>Trade details</Trans>{' '}
             </VisuallyHidden>
-            <strong>{trade.position.instrumentSymbol}</strong> <TradeBadge type={trade.type} />
+            <strong>{trade.position.assetSymbol}</strong> <TradeBadge type={trade.type} />
           </span>
         ) : (
           t`Trade details`
@@ -59,27 +49,27 @@ export function TradeDetails({
         body: styles.detailBody,
         overlay: styles.detailOverlay
       }}>
-      {trade && <TradeMetrics trade={trade} history={history} onClose={onClose} />}
+      {trade && <TradeMetrics trade={trade} onClose={onClose} />}
     </ResponsiveOverlay>
   );
 }
 
-function TradeMetrics({ trade, history, onClose }: { trade: TradeRow; history?: UndoTrade; onClose: () => void }) {
+function TradeMetrics({ trade, onClose }: { trade: TradeRow; onClose: () => void }) {
   const { t } = useLingui();
   const format = useFormat();
   const openUndo = useUndoTradeModalStore((state) => state.open);
-  const { type, actionDate, price, quantity: units, profit, position } = trade;
-  const { currencyCode, portfolio } = position;
+  const { type, executedAt, price, quantity: units, grossAmount, realizedProfit, realizedReturnPercentage, position } = trade;
+  const { currencyCode } = position;
   const money = (amount: number) => format.toCurrency(amount, false, currencyCode);
   const quantity = format.number(units, { maximumFractionDigits: 20 });
   const rows = [
-    { label: t`Date`, value: <time dateTime={actionDate}>{format.toFullDateTime(new Date(actionDate))}</time> },
+    { label: t`Date`, value: <time dateTime={executedAt}>{format.toFullDateTime(new Date(executedAt))}</time> },
     { label: t`Quantity`, value: t`${quantity} units` },
     { label: t`Unit price`, value: money(price) },
-    { label: t`Total amount`, value: <strong>{money(history?.total ?? units * price)}</strong> }
+    { label: t`Total amount`, value: <strong>{money(grossAmount)}</strong> }
   ];
-  const realized = type === 'SELL' ? (profit ?? history?.profit) : undefined;
-  const returnRate = type === 'SELL' ? history?.returnPercentage : undefined;
+  const realized = type === 'SELL' ? realizedProfit : undefined;
+  const returnRate = type === 'SELL' ? realizedReturnPercentage : undefined;
   const percentage = returnRate == null ? undefined : format.toLocalePercentage(returnRate, 2, { signDisplay: 'exceptZero' });
   const signedProfit = realized == null ? undefined : format.currency(realized, { currency: currencyCode, signDisplay: 'exceptZero' });
   const direction = realized ?? returnRate ?? 0;
@@ -106,14 +96,14 @@ function TradeMetrics({ trade, history, onClose }: { trade: TradeRow; history?: 
           </div>
         )}
       </dl>
-      {history?.latest && (
+      {trade.latestRecorded && (
         <Button
           variant="default"
           className={styles.detailUndo}
           leftSection={<IconArrowBackUp size={15} />}
           onClick={() => {
             onClose();
-            openUndo(history, portfolio.id, currencyCode);
+            openUndo(trade);
           }}>
           <Trans>Undo this trade</Trans>
         </Button>

@@ -13,10 +13,10 @@ export function useDashboardView() {
   const selected = selectable.find(({ id }) => id === selectedId) ?? selectable.find(({ isDefault }) => isDefault) ?? selectable[0];
   const params = { path: { dashboardId: Number(selected?.id) } };
   const dashboard = $api.useQuery('get', '/api/dashboards/{dashboardId}', { params }, { enabled: !!selected?.id });
-  const trades = $api.useQuery('get', '/api/dashboards/{dashboardId}/transactions', { params }, { enabled: !!selected?.id });
+  const trades = $api.useQuery('get', '/api/dashboards/{dashboardId}/trades', { params }, { enabled: !!selected?.id });
   const portfolios = $api.useQuery('get', '/api/portfolios', {});
   const positions = usePositions();
-  const currency = dashboard.data?.currencyCode;
+  const currency = dashboard.data?.reportingCurrency;
   const realized = getRealizedHistory(trades.data);
   const chart = getPerformanceSeries(realized.recorded, selectedRange, format.date);
   const details = currency

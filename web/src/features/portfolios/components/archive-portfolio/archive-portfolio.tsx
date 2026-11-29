@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { type FormEvent, useState } from 'react';
 import { $api } from '~/api/openapi';
+import { invalidateInvestmentQueries } from '~/features/trades/invalidate-investment-queries';
 import { ResponsiveOverlay } from '~/shared/components/responsive-overlay/responsive-overlay';
 import { usePortfolioName } from '../../hooks/use-portfolio-name';
 
@@ -26,7 +27,7 @@ function ArchiveForm({ close, portfolioId }: { close: () => void; portfolioId: s
     onSuccess: async () => {
       close();
       await navigate({ to: '/dashboard' });
-      void client.invalidateQueries();
+      await invalidateInvestmentQueries(client, true);
     }
   });
 

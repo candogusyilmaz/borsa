@@ -13,7 +13,7 @@ import { useFormat } from '~/shared/format/use-format';
 import { useIsMobile } from '~/shared/hooks/use-is-mobile';
 import { DashboardPortfolios } from '../components/dashboard-portfolios';
 import { DashboardSummary } from '../components/dashboard-summary';
-import { TransactionsChart } from '../components/transactions-chart';
+import { TradePerformanceChart } from '../components/trade-performance-chart';
 import { type DashboardModel, useDashboardView } from '../hooks/use-dashboard-view';
 import { useCreateNewDashboardModalStore } from '../workflows/create-dashboard-modal';
 import styles from './dashboard-page.module.css';
@@ -55,7 +55,7 @@ export function DashboardPage() {
       {dashboard && (
         <>
           <DashboardSummary dashboard={dashboard} realized={model.realized} />
-          <TransactionsChart model={model} currency={dashboard.currencyCode} />
+          <TradePerformanceChart model={model} currency={dashboard.reportingCurrency} />
           {model.details && (
             <DashboardPortfolios
               key={dashboard.id}
@@ -199,7 +199,7 @@ function DashboardOptions({ dashboardId, name }: { dashboardId: string; name: st
         closeOnClickOutside={!deletion.isPending}
         title={t`Delete dashboard`}>
         <p>
-          <Trans>Delete the “{name}” dashboard? Its portfolios and transactions will be kept.</Trans>
+          <Trans>Delete the “{name}” dashboard? Its portfolios and trades will be kept.</Trans>
         </p>
         {deletion.isError && (
           <p role="alert">

@@ -8,7 +8,7 @@ import { usePositions } from '~/features/positions';
 import { PositionInspector } from '~/features/positions/components/positions-view/position-inspector';
 import { PositionsView } from '~/features/positions/components/positions-view/positions-view';
 import type { Position } from '~/features/positions/hooks/use-positions-view';
-import { useTransactionModalStore } from '~/features/trades';
+import { useTradeModalStore } from '~/features/trades';
 import { TradesList } from '~/features/trades/components/trades-list/trades-list';
 import { ResponsiveOverlay } from '~/shared/components/responsive-overlay/responsive-overlay';
 import { useIsMobile } from '~/shared/hooks/use-is-mobile';
@@ -235,7 +235,7 @@ function PortfolioMenu({ portfolioId, isMobile }: { portfolioId: string; isMobil
 
 function PortfolioActions({ portfolioId }: { portfolioId: string }) {
   const { t } = useLingui();
-  const openTrade = useTransactionModalStore((state) => state.open);
+  const openTrade = useTradeModalStore((state) => state.open);
 
   return (
     <fieldset className={styles.actions} aria-label={t`Portfolio trade actions`}>

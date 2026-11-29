@@ -19,8 +19,7 @@ export function OnboardingPage() {
     portfolio: {
       name: '',
       currency: 'USD',
-      color: '',
-      trades: []
+      color: ''
     },
     dashboard: {
       name: '',

@@ -2,9 +2,9 @@ package dev.canverse.stocks;
 
 import static org.springframework.data.web.config.EnableSpringDataWebSupport.PageSerializationMode.VIA_DTO;
 
-import dev.canverse.stocks.config.MarketUpdaterProperties;
-import dev.canverse.stocks.security.GoogleOAuthProperties;
-import dev.canverse.stocks.security.RsaKeyProperties;
+import dev.canverse.stocks.account.auth.GoogleOAuthProperties;
+import dev.canverse.stocks.account.auth.RsaKeyProperties;
+import dev.canverse.stocks.market.MarketUpdaterProperties;
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;

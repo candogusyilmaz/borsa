@@ -18,11 +18,11 @@ export function DashboardSummary({
   const { t } = useLingui();
   const format = useFormat();
   const [allTime, setAllTime] = useState(true);
-  const { currencyCode, totalBalance, realizedGains } = dashboard;
-  const balance = totalBalance.value;
-  const balanceCurrency = totalBalance.currencyCode ?? currencyCode;
-  const balanceReturn = balance != null && totalBalance.cost != null ? balance - totalBalance.cost : undefined;
-  const profit = allTime ? realized.allTime : realizedGains.currentPeriod;
+  const { reportingCurrency, valuation, monthlyRealizedProfit } = dashboard;
+  const balance = valuation.marketValue;
+  const balanceCurrency = reportingCurrency;
+  const balanceReturn = balance != null && valuation.costBasis != null ? balance - valuation.costBasis : undefined;
+  const profit = allTime ? realized.allTime : monthlyRealizedProfit.currentMonth;
   const count = realized.recordedSaleCount;
   const winning = realized.winningSaleCount;
 
@@ -52,9 +52,9 @@ export function DashboardSummary({
         <dd className={styles.balanceChange}>
           <FinanceBadge
             className={styles.balanceBadge}
-            tone={getFinanceTone(totalBalance.percentageChange)}
+            tone={getFinanceTone(valuation.returnPercentage)}
             title={t`Open positions versus cost basis`}>
-            {percent(totalBalance.percentageChange)}
+            {percent(valuation.returnPercentage)}
           </FinanceBadge>
           <span className={styles.balanceReturn}>
             {balanceReturn != null && (
@@ -84,7 +84,7 @@ export function DashboardSummary({
           <Trans>Realized P&L</Trans>
         </dt>
         <dd className={styles.metricValue} data-tone={getFinanceTone(profit)}>
-          {money(profit, allTime ? currencyCode : (realizedGains.currencyCode ?? currencyCode), true)}
+          {money(profit, reportingCurrency, true)}
           {allTime && profit != null && !realized.complete && (
             <span className={styles.estimate}>
               {' '}

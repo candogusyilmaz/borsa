@@ -16,16 +16,18 @@ msgstr ""
 msgid "{0, plural, one {# asset} other {# assets}}"
 msgstr "{0, plural, other {# varlık}}"
 
-#. placeholder {0}: onboardingRequest.portfolio.trades.length
+#. placeholder {0}: 0
 #: src/features/onboarding/components/dashboard-step.tsx:171
 msgid "{0, plural, one {# position} other {# positions}}"
 msgstr "{0, plural, other {# pozisyon}}"
 
+#. Count of sales with a recorded realized result in this chart period
+#. Count of sales with a recorded realized result in this chart period
 #. placeholder {0}: chart.count
 #. placeholder {0}: point.tradeCount
-#: src/features/dashboard/components/transactions-chart.tsx:38
-#: src/features/dashboard/components/transactions-chart.tsx:260
-msgid "{0, plural, one {# transaction} other {# transactions}}"
+#: src/features/dashboard/components/trade-performance-chart.tsx:39
+#: src/features/dashboard/components/trade-performance-chart.tsx:266
+msgid "{0, plural, one {# trade} other {# trades}}"
 msgstr "{0, plural, other {# işlem}}"
 
 #. placeholder {0}: model.filteredCount
@@ -43,7 +45,7 @@ msgstr "{0, plural, other {# işlem göster}}"
 msgid "{0} vs previous period"
 msgstr "önceki döneme göre {0}"
 
-#: src/features/onboarding/pages/onboarding-page.tsx:59
+#: src/features/onboarding/pages/onboarding-page.tsx:58
 msgid "{completion} complete"
 msgstr "{completion} tamamlandı"
 
@@ -84,8 +86,8 @@ msgstr "{percentage} ağırlık"
 
 #. Number of units held in the position
 #: src/features/positions/components/positions-view/position-inspector.tsx:125
-#: src/features/trades/components/trades-list/trade-details.tsx:77
-#: src/features/trades/components/trades-list/trades-list.tsx:438
+#: src/features/trades/components/trades-list/trade-details.tsx:67
+#: src/features/trades/components/trades-list/trades-list.tsx:432
 msgid "{quantity} units"
 msgstr "{quantity} lot"
 
@@ -115,7 +117,7 @@ msgid "{summaryCurrency} portion"
 msgstr "{summaryCurrency} cinsinden kısım"
 
 #. The number of units and price of one trade
-#: src/features/trades/components/trades-list/trades-list.tsx:314
+#: src/features/trades/components/trades-list/trades-list.tsx:313
 msgid "{units} units × {unitPrice}"
 msgstr "{units} lot × {unitPrice}"
 
@@ -128,17 +130,17 @@ msgid "{weightText} weight"
 msgstr "{weightText} ağırlık"
 
 #. The unit price paid or received for the trade
-#: src/features/trades/components/trades-list/trades-list.tsx:441
+#: src/features/trades/components/trades-list/trades-list.tsx:435
 msgid "@ {unitPrice}"
 msgstr "@ {unitPrice}"
 
 #. Compact chart filter for the last three months
-#: src/features/dashboard/components/transactions-chart.tsx:59
+#: src/features/dashboard/components/trade-performance-chart.tsx:65
 msgid "3M"
 msgstr "3A"
 
 #. Compact chart filter for the last six months
-#: src/features/dashboard/components/transactions-chart.tsx:60
+#: src/features/dashboard/components/trade-performance-chart.tsx:66
 msgid "6M"
 msgstr "6A"
 
@@ -169,13 +171,13 @@ msgstr "Satış Ekle"
 msgid "Add trade"
 msgstr "İşlem Ekle"
 
-#. Primary action to record a new buy or sell transaction
+#. Primary action to record a new buy or sell trade
 #: src/features/trades/components/add-trade-button/add-trade-button.tsx:31
 msgid "Add Trade"
 msgstr "İşlem Ekle"
 
 #: src/features/dashboard/components/dashboard-portfolios.tsx:92
-#: src/features/dashboard/components/transactions-chart.tsx:61
+#: src/features/dashboard/components/trade-performance-chart.tsx:67
 #: src/features/positions/pages/positions-page.tsx:236
 #: src/features/trades/components/trades-list/trades-list.tsx:106
 msgid "All"
@@ -222,23 +224,23 @@ msgstr "Beklenmeyen bir hata bu görünümü kesintiye uğrattı. Tekrar deneyeb
 msgid "An unknown error occurred while creating your account"
 msgstr "Hesabınız oluşturulurken beklenmeyen bir hata oluştu"
 
-#: src/features/portfolios/components/archive-portfolio/archive-portfolio.tsx:13
-#: src/features/portfolios/components/archive-portfolio/archive-portfolio.tsx:65
+#: src/features/portfolios/components/archive-portfolio/archive-portfolio.tsx:14
+#: src/features/portfolios/components/archive-portfolio/archive-portfolio.tsx:66
 #: src/features/portfolios/pages/portfolio-page.tsx:209
 #: src/features/portfolios/pages/portfolio-page.tsx:227
 msgid "Archive portfolio"
 msgstr "Portföyü arşivle"
 
-#: src/features/portfolios/components/archive-portfolio/archive-portfolio.tsx:44
+#: src/features/portfolios/components/archive-portfolio/archive-portfolio.tsx:45
 msgid "Archiving {name} hides it from active portfolios and keeps its trades."
 msgstr "{name} arşivlendiğinde aktif portföyler listesinden kalkar. İşlem geçmişi korunur."
 
-#: src/features/portfolios/components/archive-portfolio/archive-portfolio.tsx:46
+#: src/features/portfolios/components/archive-portfolio/archive-portfolio.tsx:47
 msgid "Archiving this portfolio hides it from active portfolios and keeps its trades."
 msgstr "Arşivlenen portföy aktif portföyler listesinden kalkar. İşlem geçmişi korunur."
 
 #: src/features/positions/components/positions-view/positions-view.tsx:107
-#: src/features/trades/workflows/transaction-modal/asset-picker.tsx:149
+#: src/features/trades/workflows/trade-modal/asset-picker.tsx:149
 msgid "Asset"
 msgstr "Varlık"
 
@@ -292,7 +294,7 @@ msgstr "Ayrıntılı yasal metinler hazırlanırken Canverse kullanımı için t
 msgid "Blue"
 msgstr "Mavi"
 
-#: src/features/trades/workflows/transaction-modal/use-transaction-form.ts:159
+#: src/features/trades/workflows/trade-modal/use-trade-form.ts:164
 msgid "Bought {quantity} units of {symbol} at {formattedPrice}."
 msgstr "{quantity} adet {symbol}, {formattedPrice} fiyattan alındı."
 
@@ -309,17 +311,17 @@ msgid "Buy"
 msgstr "Al"
 
 #. Short trade side toggle label for a buy trade
-#: src/features/trades/workflows/transaction-modal/transaction-modal.tsx:171
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:174
 msgctxt "trade side toggle"
 msgid "Buy"
 msgstr "Alım"
 
-#. Short label on a purchase transaction badge
+#. Short label on a purchase trade badge
 #: src/features/trades/components/trades-list/trade-details.tsx:16
 msgid "BUY"
 msgstr "ALIM"
 
-#: src/features/trades/workflows/transaction-modal/transaction-modal.tsx:23
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:23
 msgid "Buy an asset"
 msgstr "Varlık al"
 
@@ -333,9 +335,9 @@ msgstr "Değere göre · {rankingCurrency}"
 
 #: src/features/dashboard/pages/dashboard-page.tsx:211
 #: src/features/dashboard/workflows/create-dashboard-modal.tsx:134
-#: src/features/portfolios/components/archive-portfolio/archive-portfolio.tsx:62
+#: src/features/portfolios/components/archive-portfolio/archive-portfolio.tsx:63
 #: src/features/portfolios/workflows/create-portfolio-button.tsx:46
-#: src/features/trades/workflows/undo-trade-form.tsx:97
+#: src/features/trades/workflows/undo-trade-form.tsx:81
 msgid "Cancel"
 msgstr "İptal"
 
@@ -354,11 +356,11 @@ msgstr "Canverse ana sayfası"
 msgid "Canverse is a personal tool for recording trades, positions, and portfolios. Information displayed in the application is for your own tracking only and does not constitute financial, investment, or tax advice."
 msgstr "Canverse; işlemlerinizi, pozisyonlarınızı ve portföylerinizi kaydetmeniz için geliştirilmiş kişisel bir takip aracıdır. Uygulamada gösterilen bilgiler yalnızca kendi takibiniz içindir; finansal, yatırım veya vergi tavsiyesi niteliği taşımaz."
 
-#: src/features/dashboard/components/transactions-chart.tsx:67
+#: src/features/dashboard/components/trade-performance-chart.tsx:73
 msgid "Chart view"
 msgstr "Grafik görünümü"
 
-#: src/features/trades/workflows/transaction-modal/portfolio-picker.tsx:62
+#: src/features/trades/workflows/trade-modal/portfolio-picker.tsx:62
 msgid "Choose a portfolio"
 msgstr "Portföy seçin"
 
@@ -381,7 +383,7 @@ msgstr "Seçimi temizle"
 msgid "Click a row for details"
 msgstr "Detay için satıra tıklayın"
 
-#: src/features/trades/workflows/transaction-modal/transaction-modal.tsx:150
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:153
 #: src/shared/components/responsive-overlay/responsive-overlay.tsx:21
 msgid "Close"
 msgstr "Kapat"
@@ -390,8 +392,8 @@ msgstr "Kapat"
 msgid "Close position details"
 msgstr "Pozisyon detayını kapat"
 
-#: src/features/trades/workflows/transaction-modal/transaction-modal.tsx:139
-#: src/features/trades/workflows/transaction-modal/transaction-modal.tsx:142
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:142
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:145
 msgid "Coming soon"
 msgstr "Yakında"
 
@@ -403,7 +405,7 @@ msgstr "İşlem tamamlandı"
 msgid "Confirm password"
 msgstr "Şifreyi doğrulayın"
 
-#: src/features/trades/workflows/undo-trade-form.tsx:101
+#: src/features/trades/workflows/undo-trade-form.tsx:85
 msgid "Confirm Removal"
 msgstr "Silmeyi onayla"
 
@@ -438,7 +440,7 @@ msgstr "Toplam maliyet"
 msgid "Cost basis used for missing quotes"
 msgstr "Güncel fiyatı bulunmayan varlıklarda maliyet esas alındı"
 
-#: src/features/portfolios/components/archive-portfolio/archive-portfolio.tsx:57
+#: src/features/portfolios/components/archive-portfolio/archive-portfolio.tsx:58
 msgid "Could not archive the portfolio. Try again."
 msgstr "Portföy arşivlenemedi. Tekrar deneyin."
 
@@ -470,7 +472,7 @@ msgstr "Portföyler yüklenemedi."
 msgid "Could not load positions."
 msgstr "Pozisyonlar yüklenemedi."
 
-#: src/features/dashboard/components/transactions-chart.tsx:82
+#: src/features/dashboard/components/trade-performance-chart.tsx:88
 msgid "Could not load realized performance."
 msgstr "Gerçekleşen performans yüklenemedi."
 
@@ -490,11 +492,11 @@ msgstr "İşlemler yüklenemedi."
 msgid "Could not reach the server. Check your internet connection and try again."
 msgstr "Sunucuya ulaşılamadı. İnternet bağlantınızı kontrol edip tekrar deneyin."
 
-#: src/features/trades/workflows/transaction-modal/use-transaction-form.ts:169
+#: src/features/trades/workflows/trade-modal/use-trade-form.ts:175
 msgid "Could not record the purchase. Try again."
 msgstr "Alış kaydedilemedi. Tekrar deneyin."
 
-#: src/features/trades/workflows/transaction-modal/use-transaction-form.ts:177
+#: src/features/trades/workflows/trade-modal/use-trade-form.ts:175
 msgid "Could not record the sale. Try again."
 msgstr "Satış kaydedilemedi. Tekrar deneyin."
 
@@ -502,7 +504,7 @@ msgstr "Satış kaydedilemedi. Tekrar deneyin."
 msgid "Could not sign in with Google. Please try again."
 msgstr "Google ile giriş yapılamadı. Lütfen tekrar deneyin."
 
-#: src/features/trades/workflows/undo-trade-form.tsx:41
+#: src/features/trades/workflows/undo-trade-form.tsx:38
 msgid "Could not undo the trade. Try again."
 msgstr "İşlem geri alınamadı. Tekrar deneyin."
 
@@ -510,7 +512,7 @@ msgstr "İşlem geri alınamadı. Tekrar deneyin."
 msgid "Create a dashboard to track your balance and realized performance."
 msgstr "Bakiyenizi ve gerçekleşen performansınızı takip etmek için bir özet oluşturun."
 
-#: src/features/trades/workflows/transaction-modal/portfolio-picker.tsx:33
+#: src/features/trades/workflows/trade-modal/portfolio-picker.tsx:33
 msgid "Create a portfolio first"
 msgstr "Önce bir portföy oluşturun"
 
@@ -549,25 +551,25 @@ msgstr "Portföy oluştur"
 msgid "Create your account"
 msgstr "Hesap oluştur"
 
-#: src/features/dashboard/components/transactions-chart.tsx:71
-#: src/features/dashboard/components/transactions-chart.tsx:198
+#: src/features/dashboard/components/trade-performance-chart.tsx:77
+#: src/features/dashboard/components/trade-performance-chart.tsx:204
 msgid "Cumulative"
 msgstr "Kümülatif"
 
-#: src/features/dashboard/components/transactions-chart.tsx:255
+#: src/features/dashboard/components/trade-performance-chart.tsx:261
 msgid "Cumulative P&L"
 msgstr "Kümülatif K/Z"
 
-#: src/features/dashboard/components/transactions-chart.tsx:132
+#: src/features/dashboard/components/trade-performance-chart.tsx:138
 msgid "Cumulative realized profit and loss"
 msgstr "Kümülatif gerçekleşen kâr ve zarar"
 
-#: src/features/dashboard/components/transactions-chart.tsx:23
+#: src/features/dashboard/components/trade-performance-chart.tsx:23
 msgid "Cumulative total"
 msgstr "kümülatif toplam"
 
 #: src/features/dashboard/workflows/create-dashboard-modal.tsx:111
-#: src/features/trades/workflows/transaction-modal/transaction-modal.tsx:221
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:224
 msgid "Currency"
 msgstr "Para birimi"
 
@@ -644,14 +646,14 @@ msgstr "Özetler"
 msgid "Data control"
 msgstr "Veri kontrolü"
 
-#: src/features/trades/components/trades-list/trade-details.tsx:76
-#: src/features/trades/workflows/transaction-modal/date-picker-row.tsx:35
-#: src/features/trades/workflows/transaction-modal/date-picker-row.tsx:41
-#: src/features/trades/workflows/undo-trade-form.tsx:74
+#: src/features/trades/components/trades-list/trade-details.tsx:66
+#: src/features/trades/workflows/trade-modal/date-picker-row.tsx:35
+#: src/features/trades/workflows/trade-modal/date-picker-row.tsx:41
+#: src/features/trades/workflows/undo-trade-form.tsx:58
 msgid "Date"
 msgstr "Tarih"
 
-#: src/features/onboarding/components/portfolio-step.tsx:148
+#: src/features/onboarding/components/portfolio-step.tsx:147
 msgid "Define Portfolio"
 msgstr "Portföyü tanımla"
 
@@ -662,7 +664,7 @@ msgid "Delete dashboard"
 msgstr "Özeti sil"
 
 #: src/features/dashboard/pages/dashboard-page.tsx:202
-msgid "Delete the “{name}” dashboard? Its portfolios and transactions will be kept."
+msgid "Delete the “{name}” dashboard? Its portfolios and trades will be kept."
 msgstr "“{name}” özeti silinsin mi? Portföyleri ve işlemleri korunacak."
 
 #: src/features/legal/legal-page.tsx:128
@@ -673,7 +675,7 @@ msgstr "Taslak"
 msgid "e.g. My Investments"
 msgstr "Örn. Yatırımlarım"
 
-#: src/features/onboarding/components/portfolio-step.tsx:61
+#: src/features/onboarding/components/portfolio-step.tsx:60
 #: src/features/portfolios/workflows/create-portfolio-button.tsx:34
 msgid "e.g. Tech Fund"
 msgstr "Örn. Teknoloji Fonu"
@@ -724,7 +726,7 @@ msgstr "E-posta adresinizi girin"
 msgid "Enter your password"
 msgstr "Şifrenizi girin"
 
-#: src/features/trades/workflows/transaction-modal/transaction-modal.tsx:138
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:141
 msgid "Entry type"
 msgstr "Kayıt türü"
 
@@ -744,7 +746,7 @@ msgid "Est."
 msgstr "Tahm."
 
 #. Disabled cashflow tab in the add entry modal
-#: src/features/trades/workflows/transaction-modal/transaction-modal.tsx:140
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:143
 msgid "Expense"
 msgstr "Harcama"
 
@@ -787,7 +789,7 @@ msgstr "Hesabınızı silmek veya gizlilikle ilgili sorularınız için e-posta 
 msgid "From portfolios with recorded trades."
 msgstr "İşlem kaydı olan portföyler dahil edilir."
 
-#: src/features/onboarding/components/portfolio-step.tsx:52
+#: src/features/onboarding/components/portfolio-step.tsx:51
 msgid "Give your new portfolio a name and a visual brand."
 msgstr "Yeni portföyünüze bir ad ve renk seçin."
 
@@ -838,7 +840,7 @@ msgstr "Saat"
 msgid "How information is used"
 msgstr "Bilgilerin kullanımı"
 
-#: src/features/trades/workflows/undo-trade-form.tsx:92
+#: src/features/trades/workflows/undo-trade-form.tsx:76
 msgid "I understand this action is permanent"
 msgstr "Bu işlemin kalıcı olduğunu anlıyorum"
 
@@ -851,7 +853,7 @@ msgid "If you have questions about this notice, email <link>{LEGAL_CONTACT_EMAIL
 msgstr "Bu metinle ilgili sorularınız için <link>{LEGAL_CONTACT_EMAIL}</link> adresine e-posta gönderebilirsiniz."
 
 #. Disabled cashflow tab in the add entry modal
-#: src/features/trades/workflows/transaction-modal/transaction-modal.tsx:143
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:146
 msgid "Income"
 msgstr "Gelir"
 
@@ -864,7 +866,7 @@ msgid "Invalid username or password"
 msgstr "E-posta adresi veya şifre hatalı"
 
 #. Active investment tab in the add entry modal
-#: src/features/trades/workflows/transaction-modal/transaction-modal.tsx:146
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:149
 msgid "Investment"
 msgstr "Yatırım"
 
@@ -876,11 +878,11 @@ msgstr "Bakiye ve getirileri toplamları karıştırmadan para birimine göre ay
 msgid "Language"
 msgstr "Dil"
 
-#: src/features/dashboard/components/transactions-chart.tsx:23
+#: src/features/dashboard/components/trade-performance-chart.tsx:23
 msgid "Last 3 months"
 msgstr "son 3 ay"
 
-#: src/features/dashboard/components/transactions-chart.tsx:23
+#: src/features/dashboard/components/trade-performance-chart.tsx:23
 msgid "Last 6 months"
 msgstr "son 6 ay"
 
@@ -928,7 +930,7 @@ msgstr "Ayrıntılar yükleniyor…"
 msgid "Loading earnings"
 msgstr "Kazançlar yükleniyor"
 
-#: src/features/dashboard/components/transactions-chart.tsx:78
+#: src/features/dashboard/components/trade-performance-chart.tsx:84
 msgid "Loading performance chart"
 msgstr "Performans grafiği yükleniyor"
 
@@ -993,7 +995,7 @@ msgstr "Fiyat değişimi {change}"
 msgid "Minutes"
 msgstr "Dakika"
 
-#: src/features/dashboard/components/transactions-chart.tsx:26
+#: src/features/dashboard/components/trade-performance-chart.tsx:26
 #: src/features/portfolios/components/earnings-overview/earnings-overview.tsx:136
 msgid "Monthly"
 msgstr "Aylık"
@@ -1050,11 +1052,11 @@ msgstr "Sonraki dönem"
 msgid "Next year"
 msgstr "Sonraki yıl"
 
-#: src/features/trades/workflows/transaction-modal/asset-picker.tsx:156
+#: src/features/trades/workflows/trade-modal/asset-picker.tsx:156
 msgid "No holdings to sell in this portfolio"
 msgstr "Bu portföyde satılabilir varlık yok"
 
-#: src/features/trades/workflows/transaction-modal/asset-picker.tsx:158
+#: src/features/trades/workflows/trade-modal/asset-picker.tsx:158
 msgid "No matches found"
 msgstr "Sonuç bulunamadı"
 
@@ -1088,7 +1090,7 @@ msgstr "Fiyat yok"
 msgid "No realized P&L in this period."
 msgstr "Bu dönemde gerçekleşen kâr veya zarar yok."
 
-#: src/features/dashboard/components/transactions-chart.tsx:94
+#: src/features/dashboard/components/trade-performance-chart.tsx:100
 msgid "No realized sales in this period."
 msgstr "Bu dönemde gerçekleşen satış yok."
 
@@ -1108,7 +1110,7 @@ msgstr "Filtrelere uyan işlem bulunamadı."
 msgid "No trades yet."
 msgstr "Henüz işlem yok."
 
-#: src/features/trades/workflows/transaction-modal/transaction-modal.tsx:274
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:277
 msgid "Note"
 msgstr "Not"
 
@@ -1116,7 +1118,7 @@ msgstr "Not"
 msgid "Nothing to see here"
 msgstr "Sayfa bulunamadı"
 
-#: src/features/trades/workflows/transaction-modal/transaction-modal.tsx:264
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:267
 msgid "Only {availableFormatted} units available"
 msgstr "Portföyde {availableFormatted} adet mevcut"
 
@@ -1137,7 +1139,7 @@ msgstr "Açık pozisyonların maliyete göre getirisi"
 msgid "Open trade history"
 msgstr "Açık İşlem Geçmişi"
 
-#: src/features/trades/workflows/transaction-modal/transaction-modal.tsx:281
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:284
 msgid "Optional…"
 msgstr "İsteğe bağlı…"
 
@@ -1178,16 +1180,16 @@ msgstr "Şifreniz 8 ile 20 karakter arasında olmalı"
 msgid "Passwords do not match"
 msgstr "Şifreler eşleşmiyor"
 
-#: src/features/dashboard/components/transactions-chart.tsx:55
+#: src/features/dashboard/components/trade-performance-chart.tsx:61
 msgid "Performance period"
 msgstr "Performans dönemi"
 
-#: src/features/dashboard/components/transactions-chart.tsx:211
-#: src/features/dashboard/components/transactions-chart.tsx:249
+#: src/features/dashboard/components/trade-performance-chart.tsx:217
+#: src/features/dashboard/components/trade-performance-chart.tsx:255
 msgid "Period P&L"
 msgstr "Dönem K/Z"
 
-#: src/features/dashboard/components/transactions-chart.tsx:26
+#: src/features/dashboard/components/trade-performance-chart.tsx:26
 msgid "Periodic"
 msgstr "Dönemsel"
 
@@ -1222,8 +1224,8 @@ msgstr "Geçici taslak metindir. Platform olgunlaştıkça ayrıntılı kullanı
 #: src/features/portfolios/pages/portfolio-page.tsx:34
 #: src/features/positions/components/positions-view/positions-view.tsx:111
 #: src/features/trades/components/trades-list/trades-list.tsx:161
-#: src/features/trades/workflows/transaction-modal/portfolio-picker.tsx:31
-#: src/features/trades/workflows/transaction-modal/portfolio-picker.tsx:58
+#: src/features/trades/workflows/trade-modal/portfolio-picker.tsx:31
+#: src/features/trades/workflows/trade-modal/portfolio-picker.tsx:58
 msgid "Portfolio"
 msgstr "Portföy"
 
@@ -1249,11 +1251,7 @@ msgstr "Portföy bakiyesi ve dağılımı"
 msgid "Portfolio created successfully"
 msgstr "Portföy oluşturuldu"
 
-#: src/features/trades/workflows/undo-trade-form.tsx:46
-msgid "Portfolio ID is required to perform this action."
-msgstr "Bu işlem için bir portföy seçin."
-
-#: src/features/onboarding/components/portfolio-step.tsx:60
+#: src/features/onboarding/components/portfolio-step.tsx:59
 #: src/features/portfolios/workflows/create-portfolio-button.tsx:33
 msgid "Portfolio name"
 msgstr "Portföy adı"
@@ -1262,7 +1260,7 @@ msgstr "Portföy adı"
 msgid "Portfolio sections"
 msgstr "Portföy bölümleri"
 
-#: src/features/onboarding/components/portfolio-step.tsx:49
+#: src/features/onboarding/components/portfolio-step.tsx:48
 msgid "Portfolio Settings"
 msgstr "Portföy Ayarları"
 
@@ -1326,16 +1324,16 @@ msgstr "Önceki dönem"
 msgid "Previous year"
 msgstr "Önceki yıl"
 
-#. Unit price of a financial instrument
-#. Unit price of a financial instrument
-#. Unit price of a financial instrument
+#. Unit price of a financial asset
+#. Unit price of a financial asset
+#. Unit price of a financial asset
 #: src/features/positions/components/positions-view/positions-view.tsx:122
-#: src/features/trades/workflows/transaction-modal/transaction-modal.tsx:245
-#: src/features/trades/workflows/undo-trade-form.tsx:77
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:248
+#: src/features/trades/workflows/undo-trade-form.tsx:61
 msgid "Price"
 msgstr "Fiyat"
 
-#. placeholder {0}: format.toShortDateTime(new Date(position.instrument.updatedAt))
+#. placeholder {0}: format.toShortDateTime(new Date(position.asset.quotedAt))
 #: src/features/positions/components/positions-view/position-inspector.tsx:192
 msgid "Price as of {0}"
 msgstr "Son fiyat zamanı: {0}"
@@ -1358,7 +1356,7 @@ msgstr "Gizlilik Politikası"
 #. Trade history entry for a purchase
 #: src/features/positions/components/positions-view/position-inspector.tsx:104
 #: src/features/trades/components/trades-list/trades-list.tsx:107
-#: src/features/trades/components/trades-list/trades-list.tsx:306
+#: src/features/trades/components/trades-list/trades-list.tsx:305
 msgid "Purchase"
 msgstr "Alım"
 
@@ -1371,9 +1369,9 @@ msgid "Qty / Cost"
 msgstr "Adet / Maliyet"
 
 #: src/features/positions/components/positions-view/position-inspector.tsx:125
-#: src/features/trades/components/trades-list/trade-details.tsx:77
-#: src/features/trades/workflows/transaction-modal/transaction-modal.tsx:199
-#: src/features/trades/workflows/undo-trade-form.tsx:75
+#: src/features/trades/components/trades-list/trade-details.tsx:67
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:202
+#: src/features/trades/workflows/undo-trade-form.tsx:59
 msgid "Quantity"
 msgstr "Adet"
 
@@ -1391,15 +1389,15 @@ msgstr "Şifrenizi tekrar girin"
 
 #: src/features/dashboard/components/dashboard-summary.tsx:84
 #: src/features/portfolios/components/earnings-overview/earnings-overview.tsx:106
-#: src/features/trades/components/trades-list/trade-details.tsx:99
+#: src/features/trades/components/trades-list/trade-details.tsx:89
 msgid "Realized P&L"
 msgstr "Gerçekleşen K/Z"
 
-#: src/features/dashboard/components/transactions-chart.tsx:34
+#: src/features/dashboard/components/trade-performance-chart.tsx:34
 msgid "Realized performance"
 msgstr "Gerçekleşen Performans"
 
-#: src/features/dashboard/components/transactions-chart.tsx:132
+#: src/features/dashboard/components/trade-performance-chart.tsx:138
 #: src/features/portfolios/components/earnings-overview/earnings-overview.tsx:156
 msgid "Realized profit and loss by period"
 msgstr "Döneme göre gerçekleşen kâr ve zarar"
@@ -1438,27 +1436,27 @@ msgstr "Gül pembesi"
 #. Trade history entry for a sale
 #: src/features/positions/components/positions-view/position-inspector.tsx:107
 #: src/features/trades/components/trades-list/trades-list.tsx:108
-#: src/features/trades/components/trades-list/trades-list.tsx:308
+#: src/features/trades/components/trades-list/trades-list.tsx:307
 msgid "Sale"
 msgstr "Satış"
 
 #. Primary CTA button to save a buy trade for a selected asset
-#: src/features/trades/workflows/transaction-modal/transaction-modal.tsx:122
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:125
 msgid "Save {symbol} buy"
 msgstr "{symbol} Alımını Kaydet"
 
 #. Primary CTA button to save a sell trade for a selected asset
-#: src/features/trades/workflows/transaction-modal/transaction-modal.tsx:123
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:126
 msgid "Save {symbol} sell"
 msgstr "{symbol} Satışını Kaydet"
 
 #. Primary CTA button to save a buy trade before selecting an asset
-#: src/features/trades/workflows/transaction-modal/transaction-modal.tsx:125
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:128
 msgid "Save buy"
 msgstr "Alımı Kaydet"
 
 #. Primary CTA button to save a sell trade before selecting an asset
-#: src/features/trades/workflows/transaction-modal/transaction-modal.tsx:126
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:129
 msgid "Save sell"
 msgstr "Satışı Kaydet"
 
@@ -1488,7 +1486,7 @@ msgstr "Hisse veya portföy ara…"
 msgid "Search stocks…"
 msgstr "Hisse ara…"
 
-#: src/features/trades/workflows/transaction-modal/asset-picker.tsx:148
+#: src/features/trades/workflows/trade-modal/asset-picker.tsx:148
 msgid "Search symbol or name…"
 msgstr "Sembol veya ad ara…"
 
@@ -1505,7 +1503,7 @@ msgstr "İşlemlerde ara"
 msgid "Seconds"
 msgstr "Saniye"
 
-#: src/features/trades/workflows/transaction-modal/asset-picker.tsx:134
+#: src/features/trades/workflows/trade-modal/asset-picker.tsx:134
 msgid "Select asset"
 msgstr "Varlık seç"
 
@@ -1521,17 +1519,17 @@ msgid "Sell"
 msgstr "Sat"
 
 #. Short trade side toggle label for a sell trade
-#: src/features/trades/workflows/transaction-modal/transaction-modal.tsx:175
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:178
 msgctxt "trade side toggle"
 msgid "Sell"
 msgstr "Satış"
 
-#. Short label on a sale transaction badge
+#. Short label on a sale trade badge
 #: src/features/trades/components/trades-list/trade-details.tsx:18
 msgid "SELL"
 msgstr "SATIŞ"
 
-#: src/features/trades/workflows/transaction-modal/transaction-modal.tsx:23
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:23
 msgid "Sell an asset"
 msgstr "Varlık sat"
 
@@ -1612,7 +1610,7 @@ msgstr "Ana içeriğe geç"
 msgid "Slate"
 msgstr "Arduvaz"
 
-#: src/features/trades/workflows/transaction-modal/use-transaction-form.ts:160
+#: src/features/trades/workflows/trade-modal/use-trade-form.ts:165
 msgid "Sold {quantity} units of {symbol} at {formattedPrice}."
 msgstr "{quantity} adet {symbol}, {formattedPrice} fiyattan satıldı."
 
@@ -1638,7 +1636,7 @@ msgstr "Pozisyonları sırala"
 msgid "Status"
 msgstr "Durum"
 
-#: src/features/onboarding/pages/onboarding-page.tsx:54
+#: src/features/onboarding/pages/onboarding-page.tsx:53
 msgid "Step {step} of {totalSteps}"
 msgstr "Adım {step}/{totalSteps}"
 
@@ -1646,7 +1644,7 @@ msgstr "Adım {step}/{totalSteps}"
 msgid "Switch between light and dark mode, and use the interface in English or Turkish."
 msgstr "Açık ve koyu tema arasında geçiş yapın, arayüzü Türkçe veya İngilizce kullanın."
 
-#: src/features/trades/workflows/transaction-modal/transaction-modal.tsx:167
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:170
 msgid "Switch to buy"
 msgstr "Alıma geç"
 
@@ -1660,7 +1658,7 @@ msgstr "Koyu temaya geç"
 msgid "Switch to light mode"
 msgstr "Açık temaya geç"
 
-#: src/features/trades/workflows/transaction-modal/transaction-modal.tsx:167
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:170
 msgid "Switch to sell"
 msgstr "Satışa geç"
 
@@ -1690,7 +1688,7 @@ msgstr "Uygulama aktif olarak geliştirilmektedir. Özellikler, erişilebilirlik
 msgid "The service responded with an error. Please try again in a moment."
 msgstr "Sunucu bir hata döndürdü. Lütfen biraz sonra tekrar deneyin."
 
-#: src/features/onboarding/components/portfolio-step.tsx:86
+#: src/features/onboarding/components/portfolio-step.tsx:85
 msgid "Theme color"
 msgstr "Tema rengi"
 
@@ -1706,11 +1704,11 @@ msgstr "Bu ay"
 msgid "This request could not be completed. You can retry or return to the dashboard."
 msgstr "Bu istek tamamlanamadı. Tekrar deneyebilir veya özete dönebilirsiniz."
 
-#: src/features/trades/workflows/undo-trade-form.tsx:88
+#: src/features/trades/workflows/undo-trade-form.tsx:72
 msgid "This will permanently remove this trade record. This action cannot be reversed."
 msgstr "Bu işlem kaydı kalıcı olarak silinecektir. Bu işlem geri alınamaz."
 
-#: src/features/trades/workflows/transaction-modal/date-picker-row.tsx:22
+#: src/features/trades/workflows/trade-modal/date-picker-row.tsx:22
 msgid "Today, {time}"
 msgstr "Bugün, {time}"
 
@@ -1724,15 +1722,15 @@ msgstr "Şifre görünürlüğünü değiştir"
 msgid "Top positions"
 msgstr "Öne Çıkan Pozisyonlar"
 
-#: src/features/trades/workflows/undo-trade-form.tsx:80
+#: src/features/trades/workflows/undo-trade-form.tsx:64
 msgid "Total"
 msgstr "Toplam"
 
-#: src/features/trades/workflows/transaction-modal/transaction-modal.tsx:257
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:260
 msgid "Total <bold>{formattedTotal}</bold>"
 msgstr "Toplam <bold>{formattedTotal}</bold>"
 
-#: src/features/trades/components/trades-list/trade-details.tsx:79
+#: src/features/trades/components/trades-list/trade-details.tsx:69
 msgid "Total amount"
 msgstr "Toplam tutar"
 
@@ -1749,12 +1747,12 @@ msgstr "Toplam değer"
 msgid "Track open positions with average cost, current market value, portfolio weight, and unrealized return."
 msgstr "Açık pozisyonlarınızı ortalama maliyet, güncel piyasa değeri, portföy ağırlığı ve gerçekleşmemiş getiriyle takip edin."
 
-#: src/features/trades/components/trades-list/trade-details.tsx:45
-#: src/features/trades/components/trades-list/trade-details.tsx:50
+#: src/features/trades/components/trades-list/trade-details.tsx:35
+#: src/features/trades/components/trades-list/trade-details.tsx:40
 msgid "Trade details"
 msgstr "İşlem detayı"
 
-#: src/features/trades/components/trades-list/trades-list.tsx:422
+#: src/features/trades/components/trades-list/trades-list.tsx:416
 msgid "Trade details for {symbol}"
 msgstr "{symbol} işlem detayı"
 
@@ -1763,11 +1761,11 @@ msgstr "{symbol} işlem detayı"
 msgid "Trade filters"
 msgstr "İşlem filtreleri"
 
-#: src/features/trades/workflows/transaction-modal/use-transaction-form.ts:157
+#: src/features/trades/workflows/trade-modal/use-trade-form.ts:162
 msgid "Trade recorded."
 msgstr "İşlem kaydedildi."
 
-#: src/features/trades/workflows/undo-trade-form.tsx:72
+#: src/features/trades/workflows/undo-trade-form.tsx:56
 msgid "Trade Summary"
 msgstr "İşlem Özeti"
 
@@ -1776,7 +1774,7 @@ msgstr "İşlem Özeti"
 msgid "Trade type"
 msgstr "İşlem türü"
 
-#: src/features/trades/workflows/undo-trade-form.tsx:38
+#: src/features/trades/workflows/undo-trade-form.tsx:35
 msgid "Trade undone for {symbol}."
 msgstr "{symbol} işlemi geri alındı."
 
@@ -1800,7 +1798,7 @@ msgstr "İşlem sayfaları"
 msgid "Trades per page"
 msgstr "Sayfa başına işlem"
 
-#: src/features/dashboard/components/transactions-chart.tsx:85
+#: src/features/dashboard/components/trade-performance-chart.tsx:91
 #: src/features/dashboard/pages/dashboard-page.tsx:49
 #: src/features/portfolios/components/earnings-overview/earnings-overview.tsx:37
 #: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:31
@@ -1815,7 +1813,7 @@ msgid "Try another search or choose a different portfolio."
 msgstr "Arama kelimesini veya seçili portföyü değiştirmeyi deneyin."
 
 #. ARCHIVE is a literal confirmation code. Keep that word unchanged.
-#: src/features/portfolios/components/archive-portfolio/archive-portfolio.tsx:50
+#: src/features/portfolios/components/archive-portfolio/archive-portfolio.tsx:51
 msgid "Type ARCHIVE to confirm"
 msgstr "Onaylamak için ARCHIVE yazın"
 
@@ -1828,34 +1826,34 @@ msgstr "Bu görünüm yüklenemedi"
 msgid "Unavailable"
 msgstr "Kullanılamıyor"
 
-#: src/features/trades/components/trades-list/trades-list.tsx:478
+#: src/features/trades/components/trades-list/trades-list.tsx:462
 msgid "Undo {symbol} purchase"
 msgstr "{symbol} alışını geri al"
 
-#: src/features/trades/components/trades-list/trades-list.tsx:478
+#: src/features/trades/components/trades-list/trades-list.tsx:462
 msgid "Undo {symbol} sale"
 msgstr "{symbol} satışını geri al"
 
-#: src/features/trades/components/trades-list/trade-details.tsx:118
+#: src/features/trades/components/trades-list/trade-details.tsx:108
 msgid "Undo this trade"
 msgstr "Bu işlemi geri al"
 
-#: src/features/trades/components/trades-list/trades-list.tsx:474
-#: src/features/trades/workflows/undo-trade-modal.tsx:29
+#: src/features/trades/components/trades-list/trades-list.tsx:458
+#: src/features/trades/workflows/undo-trade-modal.tsx:27
 msgid "Undo trade"
 msgstr "İşlemi geri al"
 
-#. placeholder {0}: trade.symbol
-#: src/features/trades/workflows/undo-trade-form.tsx:64
-msgid "Undo trade for <bold>{0}</bold>"
-msgstr "<bold>{0}</bold> işlemini geri al"
+#. The symbol is the ticker for the selected recorded trade
+#: src/features/trades/workflows/undo-trade-form.tsx:48
+msgid "Undo trade for <bold>{symbol}</bold>"
+msgstr "<bold>{symbol}</bold> işlemini geri al"
 
-#: src/features/trades/components/trades-list/trade-details.tsx:78
+#: src/features/trades/components/trades-list/trade-details.tsx:68
 msgid "Unit price"
 msgstr "Birim fiyat"
 
 #. Unit label next to the giant quantity input
-#: src/features/trades/workflows/transaction-modal/transaction-modal.tsx:210
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:213
 msgid "units"
 msgstr "adet"
 
@@ -1875,7 +1873,7 @@ msgstr "Gerçekleşmemiş K/Z"
 msgid "Unrealized return on open positions"
 msgstr "Açık pozisyonların gerçekleşmemiş getirisi"
 
-#: src/features/dashboard/components/transactions-chart.tsx:137
+#: src/features/dashboard/components/trade-performance-chart.tsx:143
 msgid "Use the left and right arrow keys to browse chart values."
 msgstr "Grafik değerleri arasında sol ve sağ ok tuşlarıyla gezinin."
 
@@ -1884,20 +1882,20 @@ msgstr "Grafik değerleri arasında sol ve sağ ok tuşlarıyla gezinin."
 msgid "Value"
 msgstr "Değer"
 
-#: src/features/onboarding/components/portfolio-step.tsx:89
+#: src/features/onboarding/components/portfolio-step.tsx:88
 msgid "Visual Identity"
 msgstr "Görünüm"
 
 #. Heading before explaining the permanent removal of a recorded trade
-#: src/features/trades/workflows/undo-trade-form.tsx:85
+#: src/features/trades/workflows/undo-trade-form.tsx:69
 msgid "Warning"
 msgstr "Uyarı"
 
-#: src/features/dashboard/components/transactions-chart.tsx:242
+#: src/features/dashboard/components/trade-performance-chart.tsx:248
 msgid "Week of {date}"
 msgstr "{date} haftası"
 
-#: src/features/dashboard/components/transactions-chart.tsx:26
+#: src/features/dashboard/components/trade-performance-chart.tsx:26
 #: src/features/portfolios/components/earnings-overview/earnings-overview.tsx:135
 msgid "Weekly"
 msgstr "Haftalık"
@@ -1928,7 +1926,7 @@ msgstr "Kayıt olduğunuzda veya Google ile giriş yaptığınızda hesabınız�
 msgid "Win rate"
 msgstr "Kazanma Oranı"
 
-#: src/features/trades/workflows/transaction-modal/date-picker-row.tsx:23
+#: src/features/trades/workflows/trade-modal/date-picker-row.tsx:23
 msgid "Yesterday, {time}"
 msgstr "Dün, {time}"
 

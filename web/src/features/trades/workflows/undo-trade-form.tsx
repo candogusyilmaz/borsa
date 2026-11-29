@@ -1,13 +1,13 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { Alert, Button, Checkbox, Group, Stack, Text } from '@mantine/core';
 import { useQueryClient } from '@tanstack/react-query';
-import { useParams } from '@tanstack/react-router';
 import { useState } from 'react';
 import { parseApiError } from '~/api/errors';
 import { $api } from '~/api/openapi';
+import type { components } from '~/api/schema';
 import { alerts } from '~/shared/feedback/alerts';
 import { useFormat } from '~/shared/format/use-format';
-import { useUndoTradeModalStore } from './undo-trade-modal';
+import { invalidateInvestmentQueries } from '../invalidate-investment-queries';
 
 function DetailLine({ label, value, color }: { label: string; value: React.ReactNode; color?: string }) {
   return (
@@ -22,47 +22,31 @@ function DetailLine({ label, value, color }: { label: string; value: React.React
   );
 }
 
-export function UndoTradeForm() {
+export function UndoTradeForm({ trade, onClose }: { trade: components['schemas']['TradeResponse']; onClose: () => void }) {
   const { t } = useLingui();
   const format = useFormat();
-  const { portfolioId: routePortfolioId } = useParams({ strict: false });
   const client = useQueryClient();
-  const { trade, close, portfolioId: selectedPortfolioId, currencyCode } = useUndoTradeModalStore();
-  const portfolioId = selectedPortfolioId ?? routePortfolioId;
+  const { assetSymbol: symbol, currencyCode, portfolio } = trade.position;
   const [hasConfirmed, setHasConfirmed] = useState(false);
 
-  const mutation = $api.useMutation('post', '/api/portfolios/{portfolioId}/trades/undo/{holdingId}', {
+  const mutation = $api.useMutation('post', '/api/portfolios/{portfolioId}/trades/{tradeId}/undo', {
     onSuccess: () => {
-      close();
-      const { symbol } = trade;
+      onClose();
       alerts.success(t`Trade undone for ${symbol}.`);
-      client.invalidateQueries();
+      return invalidateInvestmentQueries(client);
     },
     onError: (error) => alerts.error(parseApiError(error).detail ?? t`Could not undo the trade. Try again.`)
   });
 
   const handleFormSubmit = () => {
-    if (!portfolioId) {
-      alerts.error(t`Portfolio ID is required to perform this action.`);
-      return;
-    }
-
-    mutation.mutate({
-      params: {
-        path: {
-          portfolioId: Number(portfolioId),
-          holdingId: Number(trade.holdingId)
-        },
-        query: { tradeId: trade.id }
-      }
-    });
+    mutation.mutate({ params: { path: { portfolioId: Number(portfolio.id), tradeId: trade.id } } });
   };
 
   return (
     <Stack>
       <Text size="lg" fw={500}>
-        <Trans>
-          Undo trade for <strong>{trade.symbol}</strong>
+        <Trans comment="The symbol is the ticker for the selected recorded trade">
+          Undo trade for <strong>{symbol}</strong>
         </Trans>
       </Text>
 
@@ -71,13 +55,13 @@ export function UndoTradeForm() {
           <Text size="sm" fw={500}>
             <Trans>Trade Summary</Trans>
           </Text>
-          <DetailLine label={t`Date`} value={format.toFullDateTime(new Date(trade.date))} />
+          <DetailLine label={t`Date`} value={format.toFullDateTime(new Date(trade.executedAt))} />
           <DetailLine label={t`Quantity`} value={format.number(trade.quantity)} />
           <DetailLine
-            label={t({ comment: 'Unit price of a financial instrument', message: 'Price' })}
+            label={t({ comment: 'Unit price of a financial asset', message: 'Price' })}
             value={format.toCurrency(trade.price, false, currencyCode)}
           />
-          <DetailLine label={t`Total`} value={format.toCurrency(trade.total, false, currencyCode)} />
+          <DetailLine label={t`Total`} value={format.toCurrency(trade.grossAmount, false, currencyCode)} />
         </Stack>
       </div>
 
@@ -93,7 +77,7 @@ export function UndoTradeForm() {
       </Group>
 
       <Group justify="flex-end">
-        <Button variant="subtle" color="gray" onClick={close} disabled={mutation.isPending}>
+        <Button variant="subtle" color="gray" onClick={onClose} disabled={mutation.isPending}>
           <Trans>Cancel</Trans>
         </Button>
 

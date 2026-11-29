@@ -3,7 +3,6 @@ export type OnboardingRequest = {
     name: string;
     currency: string;
     color: string;
-    trades: [];
   };
   dashboard: {
     name: string;

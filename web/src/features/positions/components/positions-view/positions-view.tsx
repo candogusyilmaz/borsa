@@ -94,7 +94,7 @@ export function PositionTable({ positions, select, showPortfolio, allocations, h
       data-portfolios={hasPortfolioColumn || undefined}
       aria-label={t`Active positions`}>
       <colgroup>
-        <col className={styles.instrumentColumn} />
+        <col className={styles.assetColumn} />
         {hasPortfolioColumn && <col className={styles.portfolioColumn} />}
         <col className={styles.quantityColumn} />
         <col className={styles.priceColumn} />
@@ -119,7 +119,7 @@ export function PositionTable({ positions, select, showPortfolio, allocations, h
             )}
           </th>
           <th scope="col">
-            <Trans comment="Unit price of a financial instrument">Price</Trans>
+            <Trans comment="Unit price of a financial asset">Price</Trans>
           </th>
           <th scope="col">
             {market ? <Trans comment="Positions table column for current market value">Value</Trans> : <Trans>Total Value</Trans>}
@@ -139,7 +139,7 @@ export function PositionTable({ positions, select, showPortfolio, allocations, h
             <tr key={position.id} data-selected={isSelected || undefined} {...getPositionHighlightProps(position.id, highlight)}>
               <th scope="row">
                 <div className={styles.symbolIdentity}>
-                  <TickerAvatar symbol={position.instrument.symbol} size="md" />
+                  <TickerAvatar symbol={position.asset.symbol} size="md" />
                   <div>
                     <div className={styles.symbolLabel}>
                       <button
@@ -148,12 +148,12 @@ export function PositionTable({ positions, select, showPortfolio, allocations, h
                         aria-haspopup={market?.inlineDetails ? undefined : 'dialog'}
                         aria-expanded={market?.inlineDetails ? isSelected : undefined}
                         onClick={() => select(position)}>
-                        {position.instrument.symbol}
+                        {position.asset.symbol}
                       </button>
                       {allocation && <span className={styles.dot} data-asset-color={allocation.colorIndex} aria-hidden="true" />}
                       {market && showPortfolio && <small className={styles.portfolioName}>{position.portfolio.name}</small>}
                     </div>
-                    <small className={styles.instrumentName}>{position.instrument.name}</small>
+                    <small className={styles.assetName}>{position.asset.name}</small>
                   </div>
                 </div>
               </th>
@@ -225,10 +225,10 @@ export function MobilePositionList({ positions, select, showPortfolio, allocatio
               onClick={() => select(position)}
               {...getPositionHighlightProps(position.id, highlight)}>
               <span className={styles.symbolIdentity}>
-                <TickerAvatar symbol={position.instrument.symbol} size="md" />
+                <TickerAvatar symbol={position.asset.symbol} size="md" />
                 <span>
                   <span className={styles.symbolLabel}>
-                    <strong>{position.instrument.symbol}</strong>
+                    <strong>{position.asset.symbol}</strong>
                     {market && showPortfolio && <small className={styles.portfolioName}>{position.portfolio.name}</small>}
                     {allocation && <span className={styles.dot} data-asset-color={allocation.colorIndex} aria-hidden="true" />}
                   </span>
@@ -328,7 +328,7 @@ function PositionPagination({ model }: { model: PositionsModel }) {
 function Quantity({ position, compact, market }: { position: Position; compact?: boolean; market?: boolean }) {
   const format = useFormat();
   const quantity = format.number(position.quantity, { maximumFractionDigits: 20 });
-  const average = format.currency(position.avgCost, {
+  const average = format.currency(position.averageCost, {
     ...getPositionCurrencyOptions(position.currencyCode, market),
     minimumFractionDigits: 2,
     maximumFractionDigits: 2
@@ -355,8 +355,8 @@ function Quantity({ position, compact, market }: { position: Position; compact?:
 
 function PriceChange({ percentage, position }: { percentage: number; position: Position }) {
   const format = useFormat();
-  const { updatedAt } = position.instrument;
-  const stale = isDataStale(updatedAt);
+  const { quotedAt } = position.asset;
+  const stale = isDataStale(quotedAt);
   const change = format.toLocalePercentage(percentage, 2, { signDisplay: 'exceptZero' });
   const tone = stale ? undefined : getFinanceTone(percentage);
   return (
@@ -387,7 +387,7 @@ function QuoteValue({ value, position, market }: { value?: number; position: Pos
     maximumFractionDigits: 2
   });
   return (
-    <span className={styles.quote} title={formatted} data-stale={isDataStale(position.instrument.updatedAt) || undefined}>
+    <span className={styles.quote} title={formatted} data-stale={isDataStale(position.asset.quotedAt) || undefined}>
       {formatted}
     </span>
   );
@@ -405,7 +405,7 @@ function PositionReturn({ position, compact, market }: { position: Position; com
     );
   const value = format.currency(profit, { ...getPositionCurrencyOptions(position.currencyCode, market), signDisplay: 'exceptZero' });
   const percentage = returnPercentage == null ? null : format.toLocalePercentage(returnPercentage, 2, { signDisplay: 'exceptZero' });
-  const stale = !market && isDataStale(position.instrument.updatedAt);
+  const stale = !market && isDataStale(position.asset.quotedAt);
   const tone = stale ? undefined : getFinanceTone(profit);
   if (compact)
     return (

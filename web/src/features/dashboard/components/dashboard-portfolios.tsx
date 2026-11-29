@@ -106,9 +106,9 @@ export function DashboardPortfolios({
                       aria-haspopup="dialog"
                       onClick={() => selectPosition(row.position.id)}>
                       <span className={styles.positionName}>
-                        <TickerAvatar symbol={row.position.instrument.symbol} size="md" />
+                        <TickerAvatar symbol={row.position.asset.symbol} size="md" />
                         <span className={styles.positionIdentity}>
-                          <strong>{row.position.instrument.symbol}</strong>
+                          <strong>{row.position.asset.symbol}</strong>
                           <small>
                             {row.company} · {row.position.portfolio.name}
                           </small>

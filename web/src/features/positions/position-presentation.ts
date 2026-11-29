@@ -4,12 +4,12 @@ export function getPositionCurrencyOptions(currency: string, _market?: boolean):
   return { currency };
 }
 
-export function getPositionMetrics({ instrument, quantity, avgCost }: components['schemas']['PositionInfo']) {
-  const price = instrument.last ?? undefined;
+export function getPositionMetrics({ asset, quantity, averageCost }: components['schemas']['PositionResponse']) {
+  const price = asset.price ?? undefined;
   const value = price == null ? undefined : price * quantity;
-  const profit = price == null ? undefined : (price - avgCost) * quantity;
-  const returnPercentage = price != null && avgCost > 0 ? ((price - avgCost) / avgCost) * 100 : undefined;
-  const dailyChange = instrument.dailyChange ?? undefined;
+  const profit = price == null ? undefined : (price - averageCost) * quantity;
+  const returnPercentage = price != null && averageCost > 0 ? ((price - averageCost) / averageCost) * 100 : undefined;
+  const dailyChange = asset.marketChange ?? undefined;
   const previousClose = price != null && dailyChange != null ? price - dailyChange : undefined;
   const marketChangePercentage =
     previousClose != null && previousClose > 0 && dailyChange != null ? (dailyChange / previousClose) * 100 : undefined;

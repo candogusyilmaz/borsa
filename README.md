@@ -22,7 +22,7 @@ Set the datasource variables in the terminal or IDE that starts Spring.
 | `DB_USERNAME` | Local database owner, for example `stocks_app` |
 | `DB_PASSWORD` | Local database password |
 
-Starting Spring applies `B14__baseline.sql` and later versioned migrations to an empty database. Flyway records them in `public.flyway_schema_history`, then Hibernate validates the schema. The baseline loads countries, currencies, and markets, including the BIST/TRY relationship. The forex job updates the initial V4 rates, and market discovery populates instruments. Keep B14 and V2–V14 intact. For existing V14 data, follow the [investment migration preflight](docs/engineering/investment-core.md) before deploying V15.
+Starting Spring applies `B14__baseline.sql` and later versioned migrations to an empty database. Flyway records them in `public.flyway_schema_history`, then Hibernate validates the schema. The baseline loads countries, currencies, and markets, including the BIST/TRY relationship. The forex job updates the initial V4 rates, and market discovery populates assets. Preserve existing migration files. The [investment rollout guide](docs/engineering/investment-core.md) covers V15 preflight and the V16–V17 upgrade for existing data.
 
 ### Start the application
 
@@ -93,7 +93,7 @@ Cloudflare Pages serves the frontend. The repository builds it with `npm ci` and
 
 Dokploy runs the backend image. The root [Dockerfile](Dockerfile) builds the Spring Boot jar and exposes port 8080. Build it locally with `docker build -t borsa .` from the repository root. The deployed backend uses `SPRING_PROFILES_ACTIVE=prod` and deployment-provided datasource settings and secrets.
 
-Before rollout, confirm the deployed datasource still targets the existing database, Flyway is enabled, and the application role can access `public.flyway_schema_history` and apply future migrations. An existing database with successful V1–V14 history is expected to validate its applied migrations and skip B14. Verify that path against a restored copy if available. Automatic baselining of nonempty databases and Flyway clean are disabled.
+Before rollout, confirm the deployed datasource still targets the existing database, Flyway is enabled, and the application role can access `public.flyway_schema_history` and apply future migrations. A database with successful V1–V14 history validates its applied migrations and skips B14. Before deploying V16–V17 to existing data, verify the migration on a restored copy and coordinate the backend and frontend rollout. Automatic baselining of nonempty databases and Flyway clean are disabled.
 
 For a local jar that also serves the frontend, build `web/` first and then run `./mvnw clean package` from `server/`. Maven copies the existing `web/dist` into the jar's static resources.
 

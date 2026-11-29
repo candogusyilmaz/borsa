@@ -9,29 +9,27 @@ import ch.qos.logback.classic.Level;
 import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
-import com.querydsl.jpa.impl.JPAQueryFactory;
-import dev.canverse.stocks.domain.entity.account.User;
-import dev.canverse.stocks.domain.entity.instrument.Instrument;
-import dev.canverse.stocks.domain.entity.instrument.Market;
-import dev.canverse.stocks.domain.entity.portfolio.Dashboard;
-import dev.canverse.stocks.domain.entity.portfolio.Portfolio;
-import dev.canverse.stocks.domain.entity.portfolio.Position;
-import dev.canverse.stocks.domain.entity.portfolio.Transaction;
-import dev.canverse.stocks.integration.forex.ForexRate;
-import dev.canverse.stocks.integration.forex.ForexWebClient;
-import dev.canverse.stocks.repository.CurrencyRepository;
-import dev.canverse.stocks.repository.DashboardRepository;
-import dev.canverse.stocks.repository.InstrumentRepository;
-import dev.canverse.stocks.repository.MarketCurrencyRepository;
-import dev.canverse.stocks.repository.PortfolioRepository;
-import dev.canverse.stocks.repository.PositionRepository;
-import dev.canverse.stocks.repository.TradeMapper;
-import dev.canverse.stocks.repository.TradeRepository;
-import dev.canverse.stocks.service.common.CurrencyService;
-import dev.canverse.stocks.service.portfolio.PortfolioAccessValidator;
-import dev.canverse.stocks.service.portfolio.PortfolioService;
-import dev.canverse.stocks.service.portfolio.TradeService;
-import dev.canverse.stocks.service.portfolio.model.TradeRequest;
+import dev.canverse.stocks.account.user.User;
+import dev.canverse.stocks.currency.CurrencyRepository;
+import dev.canverse.stocks.currency.CurrencyService;
+import dev.canverse.stocks.currency.ForexRate;
+import dev.canverse.stocks.currency.ForexWebClient;
+import dev.canverse.stocks.investment.dashboard.Dashboard;
+import dev.canverse.stocks.investment.dashboard.DashboardRepository;
+import dev.canverse.stocks.investment.portfolio.Portfolio;
+import dev.canverse.stocks.investment.portfolio.PortfolioAccess;
+import dev.canverse.stocks.investment.portfolio.PortfolioRepository;
+import dev.canverse.stocks.investment.portfolio.PortfolioService;
+import dev.canverse.stocks.investment.position.Position;
+import dev.canverse.stocks.investment.position.PositionRepository;
+import dev.canverse.stocks.investment.trade.CreateTradeRequest;
+import dev.canverse.stocks.investment.trade.Trade;
+import dev.canverse.stocks.investment.trade.TradeRepository;
+import dev.canverse.stocks.investment.trade.TradeService;
+import dev.canverse.stocks.market.Market;
+import dev.canverse.stocks.market.MarketCurrencyRepository;
+import dev.canverse.stocks.market.asset.Asset;
+import dev.canverse.stocks.market.asset.AssetRepository;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.LinkedHashMap;
@@ -91,8 +89,7 @@ class StructuredEventLoggingTests {
     void portfolioCreatedLogsOnlyAfterTransactionCommitAndNotOnRollback() {
         var portfolioRepo = mock(PortfolioRepository.class);
         var dashboardRepo = mock(DashboardRepository.class);
-        var validator = mock(PortfolioAccessValidator.class);
-        var queryFactory = mock(JPAQueryFactory.class);
+        var validator = mock(PortfolioAccess.class);
 
         var dashboard = mock(Dashboard.class);
         when(dashboardRepo.findDefaultByUserId(42L)).thenReturn(dashboard);
@@ -102,7 +99,7 @@ class StructuredEventLoggingTests {
             return p;
         });
 
-        var service = new PortfolioService(portfolioRepo, dashboardRepo, validator, queryFactory);
+        var service = new PortfolioService(portfolioRepo, dashboardRepo, validator);
 
         // Simulate active Spring transaction that rolls back
         TransactionSynchronizationManager.initSynchronization();
@@ -139,18 +136,17 @@ class StructuredEventLoggingTests {
 
     @Test
     void tradeCreatedLogsSafeFieldsOnlyAndExcludesPriceQuantityAndNotes() {
-        var instrumentRepo = mock(InstrumentRepository.class);
+        var instrumentRepo = mock(AssetRepository.class);
         var currencyRepo = mock(CurrencyRepository.class);
         var positionRepo = mock(PositionRepository.class);
         var tradeRepo = mock(TradeRepository.class);
         var portfolioRepo = mock(PortfolioRepository.class);
-        var validator = new PortfolioAccessValidator(portfolioRepo);
+        var validator = new PortfolioAccess(portfolioRepo);
         var marketCurrencyRepo = mock(MarketCurrencyRepository.class);
-        var tradeMapper = mock(TradeMapper.class);
 
         var market = mock(Market.class);
         when(market.getId()).thenReturn(1L);
-        var instrument = mock(Instrument.class);
+        var instrument = mock(Asset.class);
         when(instrument.getMarket()).thenReturn(market);
 
         var portfolio = mock(Portfolio.class);
@@ -163,16 +159,16 @@ class StructuredEventLoggingTests {
         when(instrumentRepo.findById(99L)).thenReturn(Optional.of(instrument));
         when(currencyRepo.existsByCode("TRY")).thenReturn(true);
         when(marketCurrencyRepo.existsById(any())).thenReturn(true);
-        when(positionRepo.findBy(42L, 15L, 99L, "TRY")).thenReturn(Optional.of(position));
+        when(positionRepo.findByPortfolioIdAndAssetIdAndCurrencyCode(15L, 99L, "TRY")).thenReturn(Optional.of(position));
 
-        var service = new TradeService(instrumentRepo, currencyRepo, positionRepo, tradeRepo, validator, marketCurrencyRepo, tradeMapper);
+        var service = new TradeService(instrumentRepo, currencyRepo, positionRepo, tradeRepo, validator, marketCurrencyRepo);
 
-        var req = new TradeRequest(99L, "TRY", new BigDecimal("1234.56"), new BigDecimal("987.65"), BigDecimal.ZERO, Instant.now(),
-            "Private trade note about bonus", List.of("secret-tag"));
+        var req = new CreateTradeRequest(Trade.Type.BUY, 99L, "TRY", new BigDecimal("1234.56"), new BigDecimal("987.65"), BigDecimal.ZERO,
+            Instant.now(), "Private trade note about bonus", List.of("secret-tag"));
 
         TransactionSynchronizationManager.initSynchronization();
         TransactionSynchronizationManager.setActualTransactionActive(true);
-        service.recordTrade(15L, Transaction.Type.BUY, req);
+        service.recordTrade(15L, req);
         assertThat(tradeAppender.list).isEmpty();
         for (var sync : TransactionSynchronizationManager.getSynchronizations()) {
             sync.afterCompletion(TransactionSynchronization.STATUS_COMMITTED);
@@ -186,7 +182,7 @@ class StructuredEventLoggingTests {
         assertThat(kv).containsEntry("event", "trade_created")
             .containsEntry("tradeType", "BUY")
             .containsEntry("portfolioId", 15L)
-            .containsEntry("instrumentId", 99L)
+            .containsEntry("assetId", 99L)
             .containsEntry("currencyCode", "TRY")
             .doesNotContainKeys("price", "quantity", "commission", "total", "notes", "tags");
         assertThat(event.getFormattedMessage()).doesNotContain("1234.56").doesNotContain("987.65").doesNotContain("Private trade note");

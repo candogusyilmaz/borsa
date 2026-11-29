@@ -38,9 +38,9 @@ export function getPositionsPageData(
   const term = searchable(search.trim());
   const visible = positions
     .filter(
-      ({ instrument, portfolio }) =>
+      ({ asset, portfolio }) =>
         (!portfolioId || portfolio.id === portfolioId) &&
-        (!term || [instrument.symbol, instrument.name, portfolio.name].some((item) => searchable(item).includes(term)))
+        (!term || [asset.symbol, asset.name, portfolio.name].some((item) => searchable(item).includes(term)))
     )
     .map((position) => ({ position, ...getPositionMetrics(position) }));
 
@@ -50,7 +50,7 @@ export function getPositionsPageData(
     const balance = balances.get(currency) ?? { currency, value: 0, cost: 0, profit: 0, quoted: 0, missing: 0 };
     if (value != null && profit != null) {
       balance.value += value;
-      balance.cost += position.quantity * position.avgCost;
+      balance.cost += position.quantity * position.averageCost;
       balance.profit += profit;
       balance.quoted++;
     } else {
@@ -74,7 +74,7 @@ export function getPositionsPageData(
     }
     return (
       byMetric ||
-      collator.compare(a.position.instrument.symbol, b.position.instrument.symbol) ||
+      collator.compare(a.position.asset.symbol, b.position.asset.symbol) ||
       collator.compare(a.position.portfolio.name, b.position.portfolio.name)
     );
   });

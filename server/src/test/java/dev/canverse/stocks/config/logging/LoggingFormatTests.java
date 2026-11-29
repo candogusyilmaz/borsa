@@ -60,7 +60,7 @@ class LoggingFormatTests {
             assertThat(renderedHttp).matches(
                 "^\\d{2}:\\d{2}:\\d{2}\\.\\d{3} INFO  \\[a83f2b91] HTTP - GET /api/portfolios 200 42ms event=http_request_completed method=GET route=/api/portfolios status=200 durationMs=42$");
 
-            Logger updaterLogger = context.getLogger("dev.canverse.stocks.service.marketupdater.MarketQuoteFetcher");
+            Logger updaterLogger = context.getLogger("dev.canverse.stocks.market.quote.MarketQuoteFetcher");
             LoggingEvent warnEvent = new LoggingEvent(Logger.FQCN, updaterLogger, Level.WARN, "Provider timeout", null, null);
             warnEvent.setMDCPropertyMap(Map.of());
             warnEvent.addKeyValuePair(new KeyValuePair("provider", "TradingView"));
@@ -135,7 +135,7 @@ class LoggingFormatTests {
         assertThat(node.path("durationMs").asLong()).isEqualTo(62L);
         assertThat(node.path("ecs").path("version").asText()).isNotBlank();
 
-        LoggingEvent errorEvent = new LoggingEvent(Logger.FQCN, context.getLogger("dev.canverse.stocks.rest.ExceptionHandlerAdvice"),
+        LoggingEvent errorEvent = new LoggingEvent(Logger.FQCN, context.getLogger("dev.canverse.stocks.common.ExceptionHandlerAdvice"),
             Level.ERROR, "Unhandled server exception", new IllegalStateException("Unexpected failure"), null);
         errorEvent.setMDCPropertyMap(Map.of("requestId", "c91d2a13", "userId", "42"));
         errorEvent.addKeyValuePair(new KeyValuePair("event", "unhandled_exception"));

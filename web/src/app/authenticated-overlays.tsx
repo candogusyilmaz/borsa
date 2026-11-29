@@ -1,10 +1,10 @@
 import { CreateNewDashboardModal } from '~/features/dashboard';
-import { TransactionModal, UndoTradeModal } from '~/features/trades';
+import { TradeModal, UndoTradeModal } from '~/features/trades';
 
 export function AuthenticatedOverlays() {
   return (
     <>
-      <TransactionModal />
+      <TradeModal />
       <UndoTradeModal />
       <CreateNewDashboardModal />
     </>

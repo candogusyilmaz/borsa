@@ -3,13 +3,13 @@ import { ActionIcon, Button } from '@mantine/core';
 import { IconPlus } from '@tabler/icons-react';
 import { useParams } from '@tanstack/react-router';
 import clsx from 'clsx';
-import { useTransactionModalStore } from '~/features/trades/workflows/transaction-modal';
+import { useTradeModalStore } from '~/features/trades/workflows/trade-modal';
 import styles from './add-trade-button.module.css';
 
 export function AddTradeButton({ compact, className }: { compact?: boolean; className?: string }) {
   const { t } = useLingui();
   const { portfolioId } = useParams({ strict: false });
-  const open = useTransactionModalStore((state) => state.open);
+  const open = useTradeModalStore((state) => state.open);
 
   function start() {
     open('Buy', undefined, portfolioId);
@@ -28,7 +28,7 @@ export function AddTradeButton({ compact, className }: { compact?: boolean; clas
 
   return (
     <Button className={clsx(styles.addTrade, className)} radius={8} leftSection={<IconPlus size={15} />} onClick={start}>
-      <Trans comment="Primary action to record a new buy or sell transaction">Add Trade</Trans>
+      <Trans comment="Primary action to record a new buy or sell trade">Add Trade</Trans>
     </Button>
   );
 }

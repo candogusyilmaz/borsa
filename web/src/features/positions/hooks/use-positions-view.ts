@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { components } from '~/api/schema';
 import { usePositions } from './use-positions';
 
-export type Position = components['schemas']['PositionInfo'];
+export type Position = components['schemas']['PositionResponse'];
 const pageSize = 10;
 
 export function usePositionsView(portfolioId: number | undefined, onOpenPosition?: (position: Position) => void) {
@@ -13,10 +13,8 @@ export function usePositionsView(portfolioId: number | undefined, onOpenPosition
   const allPositions = query.data ?? [];
   const term = search.trim().toLowerCase();
   const filtered = allPositions
-    .filter(({ instrument, portfolio }) =>
-      [instrument.symbol, instrument.name, portfolio.name].some((value) => value.toLowerCase().includes(term))
-    )
-    .sort((a, b) => a.instrument.symbol.localeCompare(b.instrument.symbol));
+    .filter(({ asset, portfolio }) => [asset.symbol, asset.name, portfolio.name].some((value) => value.toLowerCase().includes(term)))
+    .sort((a, b) => a.asset.symbol.localeCompare(b.asset.symbol));
   const pages = Math.ceil(filtered.length / pageSize);
   const currentPage = Math.max(1, Math.min(page, pages));
 

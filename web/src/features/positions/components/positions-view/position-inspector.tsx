@@ -5,7 +5,7 @@ import { useId } from 'react';
 import type { Position } from '~/features/positions/hooks/use-positions-view';
 import { getPositionCurrencyOptions, getPositionMetrics, isDataStale } from '~/features/positions/position-presentation';
 import { TradesList } from '~/features/trades/components/trades-list/trades-list';
-import { useTransactionModalStore } from '~/features/trades/workflows/transaction-modal';
+import { useTradeModalStore } from '~/features/trades/workflows/trade-modal';
 import { FinanceBadge } from '~/shared/components/finance-badge/finance-badge';
 import { ResponsiveOverlay } from '~/shared/components/responsive-overlay/responsive-overlay';
 import { TickerAvatar } from '~/shared/components/ticker-avatar/ticker-avatar';
@@ -71,26 +71,26 @@ export function InlinePositionInspector(props: InspectorProps) {
 function InspectorIdentity({ position, market }: { position: Position; market?: boolean }) {
   return (
     <span className={styles.identity}>
-      <TickerAvatar symbol={position.instrument.symbol} size="md" />
-      <span className={styles.instrument}>
+      <TickerAvatar symbol={position.asset.symbol} size="md" />
+      <span className={styles.asset}>
         <span className={styles.titleLine}>
-          <strong>{position.instrument.symbol}</strong>
+          <strong>{position.asset.symbol}</strong>
           <span className={styles.portfolio} data-market={market || undefined}>
             {position.portfolio.name}
           </span>
         </span>
-        <span className={styles.instrumentName}>{position.instrument.name}</span>
+        <span className={styles.assetName}>{position.asset.name}</span>
       </span>
     </span>
   );
 }
 
 function InspectorBody({ position, onClose, weight, market }: InspectorProps) {
-  const openTrade = useTransactionModalStore((state) => state.open);
+  const openTrade = useTradeModalStore((state) => state.open);
 
   function startTrade(type: 'Buy' | 'Sell') {
     onClose();
-    openTrade(type, position.instrument.id, position.portfolio.id);
+    openTrade(type, position.asset.id, position.portfolio.id, position.currencyCode);
   }
 
   return (
@@ -123,7 +123,7 @@ function PositionMetrics({ position, weight, market }: { position: Position; wei
   const quantity = format.number(position.quantity, { maximumFractionDigits: 20 });
   const metrics = [
     { label: t`Quantity`, value: t({ comment: 'Number of units held in the position', message: `${quantity} units` }) },
-    { label: t`Average cost`, value: money(position.avgCost) },
+    { label: t`Average cost`, value: money(position.averageCost) },
     { label: t`Current price`, value: price == null ? (market ? t`No price` : undefined) : money(price) },
     {
       label: t({ comment: 'Change in the quoted asset price versus the previous close', message: 'Market move' }),
@@ -134,7 +134,7 @@ function PositionMetrics({ position, weight, market }: { position: Position; wei
           </FinanceBadge>
         ) : undefined
     },
-    { label: t`Cost basis`, value: money(position.total) },
+    { label: t`Cost basis`, value: money(position.costBasis) },
     {
       label: market
         ? t({ comment: 'Position share of the market value shown in the filtered positions list', message: 'Weight in view' })
@@ -187,9 +187,9 @@ function PositionMetrics({ position, weight, market }: { position: Position; wei
             )
         )}
       </dl>
-      {isDataStale(position.instrument.updatedAt) && position.instrument.updatedAt && (
+      {isDataStale(position.asset.quotedAt) && position.asset.quotedAt && (
         <p className={styles.stale}>
-          <Trans>Price as of {format.toShortDateTime(new Date(position.instrument.updatedAt))}</Trans>
+          <Trans>Price as of {format.toShortDateTime(new Date(position.asset.quotedAt))}</Trans>
         </p>
       )}
     </>

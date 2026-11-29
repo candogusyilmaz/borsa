@@ -13,7 +13,7 @@ import { useFormat } from '~/shared/format/use-format';
 import { useIsMobile } from '~/shared/hooks/use-is-mobile';
 import { TradeBadge, TradeDetails } from './trade-details';
 import styles from './trades-list.module.css';
-import { type TradeRow, type TradesListModel, type TradesScope, type UndoTrade, useTradesList } from './use-trades-list';
+import { type TradeRow, type TradesListModel, type TradesScope, useTradesList } from './use-trades-list';
 
 export function TradesList(scope: TradesScope & { onUndo?: () => void; headingId?: string }) {
   const model = useTradesList(scope);
@@ -292,9 +292,8 @@ function PositionTradeHistory({ model, onUndo }: { model: TradesListModel; onUnd
       <TradeRowsState model={model}>
         <ol className={styles.historyRows}>
           {model.visible.map((trade) => {
-            const { actionDate, price, quantity, position, type } = trade;
+            const { executedAt, price, quantity, position, type } = trade;
             const currency = position.currencyCode;
-            const history = model.undo.get(trade.id);
             const units = format.number(quantity, { maximumFractionDigits: 20 });
             const unitPrice = format.toCurrency(price, false, currency);
             return (
@@ -308,7 +307,7 @@ function PositionTradeHistory({ model, onUndo }: { model: TradesListModel; onUnd
                       <Trans comment="Trade history entry for a sale">Sale</Trans>
                     )}
                     {' · '}
-                    <time dateTime={actionDate}>{format.toShortDate(new Date(actionDate))}</time>
+                    <time dateTime={executedAt}>{format.toShortDate(new Date(executedAt))}</time>
                   </div>
                   <small>
                     <Trans comment="The number of units and price of one trade">
@@ -316,8 +315,8 @@ function PositionTradeHistory({ model, onUndo }: { model: TradesListModel; onUnd
                     </Trans>
                   </small>
                 </div>
-                <strong className={styles.historyAmount}>{format.toCurrency(history?.total ?? quantity * price, false, currency)}</strong>
-                {history?.latest && <TradeUndoButton trade={trade} history={history} historyRow onUndo={onUndo} />}
+                <strong className={styles.historyAmount}>{format.toCurrency(trade.grossAmount, false, currency)}</strong>
+                {trade.latestRecorded && <TradeUndoButton trade={trade} historyRow onUndo={onUndo} />}
               </li>
             );
           })}
@@ -348,7 +347,6 @@ function TradeRows({
           <TradeListRow
             key={trade.id}
             trade={trade}
-            history={model.undo.get(trade.id)}
             showPortfolio={showPortfolio}
             compact={compact}
             inlineUndo={!details || !compact}
@@ -360,7 +358,6 @@ function TradeRows({
         <TradeDetails
           opened={!!selection?.opened}
           trade={selected}
-          history={selected ? model.undo.get(selected.id) : undefined}
           onClose={() => {
             if (selection) setSelection({ ...selection, opened: false });
           }}
@@ -372,14 +369,12 @@ function TradeRows({
 
 function TradeListRow({
   trade,
-  history,
   showPortfolio,
   compact,
   inlineUndo,
   onOpen
 }: {
   trade: TradeRow;
-  history?: UndoTrade;
   showPortfolio?: boolean;
   compact?: boolean;
   inlineUndo: boolean;
@@ -387,17 +382,16 @@ function TradeListRow({
 }) {
   const { t } = useLingui();
   const format = useFormat();
-  const { type, actionDate, position, quantity: units, price, profit } = trade;
+  const { type, executedAt, position, quantity: units, price, grossAmount } = trade;
   const currency = position.currencyCode;
-  const date = new Date(actionDate);
-  const { instrumentSymbol: symbol } = position;
+  const date = new Date(executedAt);
+  const { assetSymbol: symbol } = position;
   const quantity = format.number(units, { maximumFractionDigits: 20 });
   const unitPrice = format.toCurrency(price, false, currency);
-  const total = history?.total ?? units * price;
-  const exactTotal = format.toCurrency(total, false, currency);
-  const compactTotal = format.toCurrency(total, Math.abs(total) >= 1000, currency);
-  const realizedProfit = type === 'SELL' ? (profit ?? history?.profit) : undefined;
-  const returnRate = type === 'SELL' ? history?.returnPercentage : undefined;
+  const exactTotal = format.toCurrency(grossAmount, false, currency);
+  const compactTotal = format.toCurrency(grossAmount, Math.abs(grossAmount) >= 1000, currency);
+  const realizedProfit = type === 'SELL' ? trade.realizedProfit : undefined;
+  const returnRate = type === 'SELL' ? trade.realizedReturnPercentage : undefined;
   const percentage = returnRate == null ? undefined : format.toLocalePercentage(returnRate, 2, { signDisplay: 'exceptZero' });
   const realized =
     realizedProfit == null
@@ -430,7 +424,7 @@ function TradeListRow({
         <TradeBadge type={type} />
       </div>
       <div className={styles.timestamp}>
-        <time dateTime={actionDate}>{format.toFullDateTime(date)}</time>
+        <time dateTime={executedAt}>{format.toFullDateTime(date)}</time>
         {showPortfolio && <small>{position.portfolio.name}</small>}
       </div>
       <div className={styles.execution}>
@@ -450,26 +444,16 @@ function TradeListRow({
         )}
         {!compact && type === 'BUY' && compactTotal !== exactTotal && <small>{exactTotal}</small>}
       </div>
-      {history?.latest && inlineUndo && <TradeUndoButton trade={trade} history={history} />}
+      {trade.latestRecorded && inlineUndo && <TradeUndoButton trade={trade} />}
     </li>
   );
 }
 
-function TradeUndoButton({
-  trade,
-  history,
-  historyRow,
-  onUndo
-}: {
-  trade: TradeRow;
-  history: UndoTrade;
-  historyRow?: boolean;
-  onUndo?: () => void;
-}) {
+function TradeUndoButton({ trade, historyRow, onUndo }: { trade: TradeRow; historyRow?: boolean; onUndo?: () => void }) {
   const { t } = useLingui();
   const openUndo = useUndoTradeModalStore((state) => state.open);
   const { type, position } = trade;
-  const { instrumentSymbol: symbol } = position;
+  const { assetSymbol: symbol } = position;
   return (
     <Tooltip label={t`Undo trade`}>
       <ActionIcon
@@ -478,7 +462,7 @@ function TradeUndoButton({
         aria-label={type === 'BUY' ? t`Undo ${symbol} purchase` : t`Undo ${symbol} sale`}
         onClick={() => {
           onUndo?.();
-          openUndo(history, position.portfolio.id, position.currencyCode);
+          openUndo(trade);
         }}>
         <IconArrowBackUp size={historyRow ? 14 : 17} />
       </ActionIcon>

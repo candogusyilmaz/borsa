@@ -155,7 +155,7 @@ function Allocation({
       </div>
       <fieldset className={styles.allocationBar} aria-label={t`${currency} allocation by quoted value`}>
         {entries.map(({ position, value, colorIndex, weight, money }) => {
-          const label = `${position.instrument.symbol} · ${weight} · ${money}`;
+          const label = `${position.asset.symbol} · ${weight} · ${money}`;
           return (
             <Tooltip key={position.id} label={label} events={{ hover: true, focus: true, touch: false }}>
               <button
@@ -182,7 +182,7 @@ function Allocation({
               {...getPositionHighlightProps(position.id, highlight)}>
               <span className={styles.legendIdentity}>
                 <span className={styles.dot} aria-hidden="true" />
-                <strong>{position.instrument.symbol}</strong>
+                <strong>{position.asset.symbol}</strong>
                 <small>{weight}</small>
               </span>
               <span className={styles.legendValue}>
