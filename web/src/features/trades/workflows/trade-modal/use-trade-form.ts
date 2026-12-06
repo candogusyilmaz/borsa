@@ -1,39 +1,19 @@
 import { useLingui } from '@lingui/react/macro';
 import { useQueryClient } from '@tanstack/react-query';
 import { useParams } from '@tanstack/react-router';
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { parseApiError } from '~/api/errors';
 import { $api } from '~/api/openapi';
 import { usePositions } from '~/features/positions';
 import { alerts } from '~/shared/feedback/alerts';
 import { getCurrencySymbol } from '~/shared/format/currency';
-import { getNumberFormat, getNumberSeparators } from '~/shared/format/format';
+import { getNumberSeparators } from '~/shared/format/format';
 import { useFormat } from '~/shared/format/use-format';
 import { useLocale } from '~/shared/i18n/locale-context';
 import { invalidateInvestmentQueries } from '../../invalidate-investment-queries';
 import type { SelectableAsset } from './asset-picker';
 import type { TradeSide } from './store';
-
-function toNumericString(value: number, options?: { minDecimals?: number; maxDecimals?: number }): string {
-  return getNumberFormat('en-US', {
-    useGrouping: false,
-    minimumFractionDigits: options?.minDecimals ?? 0,
-    maximumFractionDigits: options?.maxDecimals ?? 20
-  }).format(value);
-}
-
-function toPrefillPrice(price: number): string {
-  return toNumericString(price, { minDecimals: 2, maxDecimals: price < 1 ? 8 : 6 });
-}
-
-function executionDecimal(value: string) {
-  const normalized = value
-    .replace(/^0+(?=\d)/, '')
-    .replace(/^\./, '0.')
-    .replace(/\.$/, '');
-  if (!/^\d{1,20}(?:\.\d{1,18})?$/.test(normalized) || !/[1-9]/.test(normalized)) return null;
-  return normalized;
-}
+import { enterTradePrice, executionDecimal, executionPrice, updateTradePrice } from './trade-price';
 
 function decimalUnits(value: string) {
   const [whole, fraction = ''] = value.split('.');
@@ -86,8 +66,7 @@ export function useTradeForm({
   const [selectedAssetId, setSelectedAssetId] = useState<string | undefined>(initialAssetId);
   const [currencyOverride, setCurrencyOverride] = useState(initialCurrency);
   const [qtyValue, setQtyValue] = useState('');
-  const [priceValue, setPriceValue] = useState('');
-  const [priceTouched, setPriceTouched] = useState(false);
+  const [storedPrice, setStoredPrice] = useState<ReturnType<typeof updateTradePrice>>();
   const [executedAt, setExecutedAt] = useState<Date>(() => new Date());
   const [note, setNote] = useState('');
 
@@ -111,6 +90,8 @@ export function useTradeForm({
             id: asset.id,
             symbol: asset.symbol,
             name: asset.name,
+            marketCode: asset.marketCode,
+            type: asset.type,
             supportedCurrencies,
             lastPrice: quote?.price,
             heldQuantity: quantity,
@@ -122,38 +103,36 @@ export function useTradeForm({
     }
 
     return assets.map((asset) => {
-      const defaultCurrency = asset.supportedCurrencies[0] ?? 'TRY';
-      const currencyCode =
-        asset.id === selectedAssetId && currencyOverride && asset.supportedCurrencies.includes(currencyOverride)
-          ? currencyOverride
-          : defaultCurrency;
+      const currencyCode = asset.quoteCurrencyCode;
       const held = portfolioPositions.find((position) => position.asset.id === asset.id && position.currencyCode === currencyCode);
       const quoted = allPositions.find((position) => position.asset.id === asset.id && position.currencyCode === currencyCode);
       return {
         id: asset.id,
         symbol: asset.symbol,
         name: asset.name,
-        supportedCurrencies: asset.supportedCurrencies,
+        marketCode: asset.marketCode,
+        type: asset.type,
+        supportedCurrencies: [currencyCode],
         lastPrice: (held ?? quoted)?.quote?.price,
         heldQuantity: held?.quantity,
         currencyCode
       };
     });
-  }, [allPositions, assets, currencyOverride, portfolioPositions, selectedAssetId, side]);
+  }, [allPositions, assets, currencyOverride, portfolioPositions, side]);
 
   const selectedAsset = selectableAssets.find((asset) => asset.id === selectedAssetId);
-  const currencyCode = selectedAsset?.currencyCode ?? 'TRY';
+  const currencyCode = selectedAsset?.currencyCode;
   const heldPosition = portfolioPositions.find(
     (position) => position.asset.id === selectedAssetId && position.currencyCode === currencyCode
   );
 
-  useEffect(() => {
-    if (priceTouched || priceValue !== '' || !selectedAsset?.lastPrice) return;
-    setPriceValue(toPrefillPrice(selectedAsset.lastPrice));
-  }, [priceTouched, priceValue, selectedAsset?.lastPrice]);
-
+  // Reconcile the price in the same render as the execution currency, before it can be submitted.
+  const tradePrice = updateTradePrice(selectedAsset, storedPrice);
+  if (tradePrice !== storedPrice) setStoredPrice(tradePrice);
+  const priceValue = tradePrice?.value ?? '';
   const quantityInput = executionDecimal(qtyValue);
-  const priceInput = executionDecimal(priceValue);
+  const submittedPrice = executionPrice(selectedAsset, tradePrice);
+  const priceInput = submittedPrice?.price;
   const qty = quantityInput == null ? 0 : Number(quantityInput);
   const price = priceInput == null ? 0 : Number(priceInput);
   const total = qty * price;
@@ -197,17 +176,13 @@ export function useTradeForm({
   function selectAsset(asset: SelectableAsset) {
     setSelectedAssetId(asset.id);
     setCurrencyOverride(asset.currencyCode);
-    setPriceValue(asset.lastPrice != null ? toPrefillPrice(asset.lastPrice) : '');
-    setPriceTouched(false);
   }
 
   function flipSide() {
     const next: TradeSide = side === 'Buy' ? 'Sell' : 'Buy';
     setSide(next);
-    if (next === 'Sell' && selectedAssetId && !heldPosition) {
-      if (!portfolioPositions.some((position) => position.asset.id === selectedAssetId)) setSelectedAssetId(undefined);
-      setPriceValue('');
-      setPriceTouched(false);
+    if (next === 'Sell' && selectedAssetId && !portfolioPositions.some((position) => position.asset.id === selectedAssetId)) {
+      setSelectedAssetId(undefined);
     }
   }
 
@@ -215,39 +190,23 @@ export function useTradeForm({
     setChosenPortfolioId(nextPortfolioId);
     if (side === 'Sell' && selectedAssetId) {
       const stillHeld = allPositions.some((p) => p.portfolio.id === nextPortfolioId && p.asset.id === selectedAssetId && p.quantity > 0);
-      if (!stillHeld) {
-        setSelectedAssetId(undefined);
-        setPriceValue('');
-        setPriceTouched(false);
-      } else if (
-        !allPositions.some(
-          (position) =>
-            position.portfolio.id === nextPortfolioId && position.asset.id === selectedAssetId && position.currencyCode === currencyCode
-        )
-      ) {
-        setPriceValue('');
-        setPriceTouched(false);
-      }
+      if (!stillHeld) setSelectedAssetId(undefined);
     }
   }
 
   function cycleCurrency() {
     if (!selectedAsset || selectedAsset.supportedCurrencies.length <= 1) return;
-    const idx = selectedAsset.supportedCurrencies.indexOf(currencyCode);
+    const idx = selectedAsset.supportedCurrencies.indexOf(selectedAsset.currencyCode);
     setCurrencyOverride(selectedAsset.supportedCurrencies[(idx + 1) % selectedAsset.supportedCurrencies.length]);
-    setPriceValue('');
-    setPriceTouched(false);
   }
 
   function submit() {
-    if (!canSubmit || !activePortfolioId || !selectedAsset || !quantityInput || !priceInput) return;
+    if (!canSubmit || !activePortfolioId || !quantityInput || !submittedPrice) return;
     mutation.mutate({
       params: { path: { portfolioId: activePortfolioId } },
       body: {
         type: side === 'Buy' ? 'BUY' : 'SELL',
-        assetId: selectedAsset.id,
-        currencyCode,
-        price: priceInput,
+        ...submittedPrice,
         quantity: quantityInput,
         executedAt: executedAt.toISOString(),
         notes: note.trim()
@@ -267,7 +226,7 @@ export function useTradeForm({
     executedAt,
     note,
     currencyCode,
-    currencySymbol: getCurrencySymbol(currencyCode, formatLocale),
+    currencySymbol: currencyCode ? getCurrencySymbol(currencyCode, formatLocale) : '',
     canCycleCurrency: (selectedAsset?.supportedCurrencies.length ?? 0) > 1,
     numberSeparators,
     total,
@@ -278,8 +237,7 @@ export function useTradeForm({
     canSubmit,
     setQtyValue,
     setPriceValue: (value: string) => {
-      setPriceValue(value);
-      setPriceTouched(true);
+      if (selectedAsset) setStoredPrice(enterTradePrice(selectedAsset, value));
     },
     fillMaxHeld: () => {
       if (heldPosition) setQtyValue(heldPosition.availableQuantity);

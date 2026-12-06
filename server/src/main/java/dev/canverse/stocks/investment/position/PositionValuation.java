@@ -13,7 +13,7 @@ public record PositionValuation(BigDecimal marketValue, BigDecimal averageAcquis
         return new PositionValuation(value, average, profit, DecimalMath.percent(profit, basis));
     }
 
-    static BigDecimal mark(BigDecimal quantity, BigDecimal price) {
+    public static BigDecimal mark(BigDecimal quantity, BigDecimal price) {
         if (quantity.signum() == 0) {
             return BigDecimal.ZERO;
         }

@@ -119,10 +119,6 @@ public class QuoteSyncService {
         }
     }
 
-    public void evictAssetCache(String marketCode) {
-        assetCache.invalidate(marketCode.toUpperCase(Locale.ROOT));
-    }
-
     private Map<String, Long> fetchAssetIds(String marketCode) {
         return jdbcTemplate.query("""
                 SELECT i.symbol, i.id
@@ -175,15 +171,15 @@ public class QuoteSyncService {
                     daily_change = EXCLUDED.daily_change,
                     daily_change_percent = EXCLUDED.daily_change_percent,
                     updated_at = EXCLUDED.updated_at
-                WHERE EXCLUDED.updated_at > market.asset_quotes.updated_at
-                   OR (
+                WHERE market.asset_quotes.observation_kind IS NULL AND (
+                   EXCLUDED.updated_at > market.asset_quotes.updated_at OR (
                        EXCLUDED.updated_at = market.asset_quotes.updated_at
                        AND (
                            market.asset_quotes.last IS DISTINCT FROM EXCLUDED.last
                            OR market.asset_quotes.previous_close
                                IS DISTINCT FROM EXCLUDED.previous_close
                        )
-                   )
+                   ))
             """, args);
     }
 }

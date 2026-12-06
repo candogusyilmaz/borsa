@@ -10,10 +10,7 @@ import ch.qos.logback.classic.Logger;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 import ch.qos.logback.core.read.ListAppender;
 import dev.canverse.stocks.account.user.User;
-import dev.canverse.stocks.currency.CurrencyRepository;
-import dev.canverse.stocks.currency.CurrencyService;
-import dev.canverse.stocks.currency.ForexRate;
-import dev.canverse.stocks.currency.ForexWebClient;
+import dev.canverse.stocks.investment.action.CorporateActionRepository;
 import dev.canverse.stocks.investment.dashboard.Dashboard;
 import dev.canverse.stocks.investment.dashboard.DashboardRepository;
 import dev.canverse.stocks.investment.portfolio.Portfolio;
@@ -27,7 +24,6 @@ import dev.canverse.stocks.investment.trade.Trade;
 import dev.canverse.stocks.investment.trade.TradeRepository;
 import dev.canverse.stocks.investment.trade.TradeService;
 import dev.canverse.stocks.market.Market;
-import dev.canverse.stocks.market.MarketCurrencyRepository;
 import dev.canverse.stocks.market.asset.Asset;
 import dev.canverse.stocks.market.asset.AssetRepository;
 import java.math.BigDecimal;
@@ -50,21 +46,17 @@ class StructuredEventLoggingTests {
 
     private ListAppender<ILoggingEvent> portfolioAppender;
     private ListAppender<ILoggingEvent> tradeAppender;
-    private ListAppender<ILoggingEvent> currencyAppender;
 
     private Logger portfolioLogger;
     private Logger tradeLogger;
-    private Logger currencyLogger;
 
     @BeforeEach
     void setUp() {
         portfolioLogger = (Logger) LoggerFactory.getLogger(PortfolioService.class);
         tradeLogger = (Logger) LoggerFactory.getLogger(TradeService.class);
-        currencyLogger = (Logger) LoggerFactory.getLogger(CurrencyService.class);
 
         portfolioAppender = attachAppender(portfolioLogger);
         tradeAppender = attachAppender(tradeLogger);
-        currencyAppender = attachAppender(currencyLogger);
 
         var user = new User("sensitive-user@example.com", "secret-hash");
         user.setId(42L);
@@ -76,7 +68,6 @@ class StructuredEventLoggingTests {
     void tearDown() {
         portfolioLogger.detachAppender(portfolioAppender);
         tradeLogger.detachAppender(tradeAppender);
-        currencyLogger.detachAppender(currencyAppender);
 
         if (TransactionSynchronizationManager.isSynchronizationActive()) {
             TransactionSynchronizationManager.clearSynchronization();
@@ -137,17 +128,21 @@ class StructuredEventLoggingTests {
     @Test
     void tradeCreatedLogsSafeFieldsOnlyAndExcludesPriceQuantityAndNotes() {
         var instrumentRepo = mock(AssetRepository.class);
-        var currencyRepo = mock(CurrencyRepository.class);
         var positionRepo = mock(PositionRepository.class);
         var tradeRepo = mock(TradeRepository.class);
         var portfolioRepo = mock(PortfolioRepository.class);
         var validator = new PortfolioAccess(portfolioRepo);
-        var marketCurrencyRepo = mock(MarketCurrencyRepository.class);
 
         var market = mock(Market.class);
         when(market.getId()).thenReturn(1L);
+        when(market.getTimezone()).thenReturn("UTC");
+        when(market.isActive()).thenReturn(true);
         var instrument = mock(Asset.class);
+        when(instrument.getId()).thenReturn(99L);
         when(instrument.getMarket()).thenReturn(market);
+        when(instrument.getNewEntryEnabled()).thenReturn(true);
+        when(instrument.getQuoteCurrencyCode()).thenReturn("TRY");
+        when(instrument.isActive()).thenReturn(true);
 
         var portfolio = mock(Portfolio.class);
         when(portfolio.getUser()).thenReturn((User) SecurityContextHolder.getContext().getAuthentication().getPrincipal());
@@ -157,11 +152,9 @@ class StructuredEventLoggingTests {
         ReflectionTestUtils.setField(position, "id", 1L);
         when(portfolioRepo.findOwnedForUpdate(15L, 42L)).thenReturn(Optional.of(portfolio));
         when(instrumentRepo.findById(99L)).thenReturn(Optional.of(instrument));
-        when(currencyRepo.existsByCode("TRY")).thenReturn(true);
-        when(marketCurrencyRepo.existsById(any())).thenReturn(true);
         when(positionRepo.findByPortfolioIdAndAssetIdAndCurrencyCode(15L, 99L, "TRY")).thenReturn(Optional.of(position));
 
-        var service = new TradeService(instrumentRepo, currencyRepo, positionRepo, tradeRepo, validator, marketCurrencyRepo);
+        var service = new TradeService(instrumentRepo, positionRepo, tradeRepo, mock(CorporateActionRepository.class), validator);
 
         var req = new CreateTradeRequest(Trade.Type.BUY, "99", "TRY", "1234.56", "987.65", BigDecimal.ZERO, Instant.now(),
             "Private trade note about bonus", List.of("secret-tag"));
@@ -186,31 +179,6 @@ class StructuredEventLoggingTests {
             .containsEntry("currencyCode", "TRY")
             .doesNotContainKeys("price", "quantity", "commission", "total", "notes", "tags");
         assertThat(event.getFormattedMessage()).doesNotContain("1234.56").doesNotContain("987.65").doesNotContain("Private trade note");
-    }
-
-    @Test
-    void currencySyncFailureDoesNotLeakExternalErrorMessageAndLogsStructuredEvent() throws Exception {
-        var forexClient = mock(ForexWebClient.class);
-        var currencyRepo = mock(CurrencyRepository.class);
-        when(forexClient.getForexRates())
-            .thenReturn(new ForexRate(false, new ForexRate.Error(101, "Invalid API key sk_live_secret_12345"), "USD", null, null));
-
-        var service = new CurrencyService(forexClient, currencyRepo);
-        var method = CurrencyService.class.getDeclaredMethod("updateCurrencyRates");
-        method.setAccessible(true);
-        method.invoke(service);
-
-        assertThat(currencyAppender.list).hasSize(1);
-        var event = currencyAppender.list.getFirst();
-        assertThat(event.getLevel()).isEqualTo(Level.ERROR);
-        var kv = toMap(event);
-        assertThat(kv).containsEntry("event", "scheduled_job_failed")
-            .containsEntry("job", "currency_rate_sync")
-            .containsEntry("provider", "forex_rate_api")
-            .containsEntry("errorCode", 101)
-            .containsEntry("outcome", "failed");
-        assertThat(event.getFormattedMessage()).doesNotContain("sk_live_secret_12345");
-        assertThat(kv.values().toString()).doesNotContain("sk_live_secret_12345");
     }
 
     private static ListAppender<ILoggingEvent> attachAppender(Logger logger) {

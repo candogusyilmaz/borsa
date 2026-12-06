@@ -60,3 +60,9 @@ node/
 
 downloaded/
 .tanstack/
+/market-data-local/
+/.env
+/server/.env
+/web/.env
+/web/.env.production
+/server/src/main/resources/certs/private.pem

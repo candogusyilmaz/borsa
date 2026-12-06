@@ -6,6 +6,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 
 public record PortfolioReport(@NotNull String id, @NotNull String name, @NotNull List<Valuation> valuations,
@@ -14,7 +15,7 @@ public record PortfolioReport(@NotNull String id, @NotNull String name, @NotNull
     public record Valuation(@NotNull String currencyCode, @Schema(nullable = true) BigDecimal pricedMarketValue,
         @Schema(nullable = true) BigDecimal remainingCostBasis, @Schema(nullable = true) BigDecimal unrealizedProfit,
         @Schema(nullable = true) BigDecimal unrealizedReturnPercentage, @NotNull int openPositionCount, @NotNull int valuedPositionCount,
-        Instant oldestQuoteAt, Instant oldestFxRateAt, @NotNull List<Weight> allocation) {}
+        Instant oldestQuoteAt, @Schema(nullable = true) LocalDate fxRateDate, @NotNull List<Weight> allocation) {}
 
     public record Weight(@NotNull String positionId, @NotNull BigDecimal weightPercentage) {}
 

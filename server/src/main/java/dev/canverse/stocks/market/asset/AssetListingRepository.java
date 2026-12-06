@@ -1,6 +1,5 @@
 package dev.canverse.stocks.market.asset;
 
-import java.util.Arrays;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -13,15 +12,16 @@ public class AssetListingRepository {
 
     public List<AssetListing> listActiveAssets() {
         return jdbc.sql("""
-            SELECT a.id, a.symbol, a.name, array_agg(mc.currency_code ORDER BY mc.currency_code) AS supported_currencies
+            SELECT a.id, a.symbol, a.name, a.type, m.code AS market_code, a.quote_currency_code
             FROM market.assets a
-            JOIN market.market_currencies mc ON mc.market_id = a.market_id
-            WHERE a.is_active
-            GROUP BY a.id
+            JOIN market.markets m ON m.id = a.market_id
+            WHERE a.is_active AND m.is_active AND a.new_entry_enabled IS TRUE AND a.quote_currency_code IS NOT NULL
+              AND (a.listed_from IS NULL OR a.listed_from <= (now() AT TIME ZONE m.timezone)::date)
+              AND (a.listed_until IS NULL OR a.listed_until > (now() AT TIME ZONE m.timezone)::date)
             ORDER BY a.symbol, a.id
             """)
             .query((row, index) -> new AssetListing(row.getString("id"), row.getString("symbol"), row.getString("name"),
-                Arrays.asList((String[]) row.getArray("supported_currencies").getArray())))
+                row.getString("market_code"), Asset.AssetType.valueOf(row.getString("type")), row.getString("quote_currency_code")))
             .list();
     }
 }

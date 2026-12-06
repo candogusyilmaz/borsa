@@ -9,11 +9,13 @@ import dev.canverse.stocks.investment.portfolio.PortfolioReportingService;
 import dev.canverse.stocks.investment.portfolio.PortfolioReportingService.MarkedPosition;
 import dev.canverse.stocks.investment.portfolio.PortfolioRepository;
 import dev.canverse.stocks.investment.portfolio.PortfolioSummary;
-import dev.canverse.stocks.investment.position.PositionViewRepository;
 import dev.canverse.stocks.investment.trade.RealizedProfitRepository.CurrencyTotals;
 import dev.canverse.stocks.investment.trade.RealizedProfitSeries;
+import dev.canverse.stocks.investment.valuation.HistoricalValuationSeries;
+import dev.canverse.stocks.investment.valuation.HistoricalValuationService;
 import java.math.BigDecimal;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -27,7 +29,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class DashboardService {
     private final CurrencyRepository currencies;
     private final PortfolioReportingService reports;
-    private final PositionViewRepository positions;
+    private final HistoricalValuationService historicalValuation;
     private final PortfolioRepository portfolios;
     private final DashboardRepository dashboards;
 
@@ -66,7 +68,7 @@ public class DashboardService {
         var members = dashboards.listActiveMembership(dashboardId, userId);
         var ids = members.stream().map(PortfolioSummary::id).map(Long::valueOf).toList();
         var now = Instant.now();
-        var rows = positions.listOpenPositions(userId, ids, now);
+        var rows = reports.currentPositions(userId, ids, now);
         var nativeReport = reports.nativeReport(userId, ids, rows, now);
         var marks = reports.dashboardMarks(rows, currency, now);
         var valuation = PortfolioReportingService.summarize(currency, marks, false);
@@ -108,6 +110,15 @@ public class DashboardService {
         requireOwnedDashboard(dashboardId, userId);
         var ids = dashboards.listActiveMembership(dashboardId, userId).stream().map(PortfolioSummary::id).map(Long::valueOf).toList();
         return reports.series(userId, ids, currency, range, null, grouping);
+    }
+
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public HistoricalValuationSeries historicalValuation(long dashboardId, LocalDate from, LocalDate to, String currency) {
+        var userId = AuthenticationProvider.getUser().getId();
+        var dashboard = requireOwnedDashboard(dashboardId, userId);
+        var targetCurrency = currency == null || currency.isBlank() ? dashboard.getCurrency().getCode() : currency;
+        var ids = dashboards.listActiveMembership(dashboardId, userId).stream().map(PortfolioSummary::id).map(Long::valueOf).toList();
+        return historicalValuation.evaluate(userId, ids, from, to, targetCurrency);
     }
 
     private Dashboard requireOwnedDashboard(long dashboardId, long userId) {

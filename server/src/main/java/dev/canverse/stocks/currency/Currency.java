@@ -1,7 +1,6 @@
 package dev.canverse.stocks.currency;
 
 import jakarta.persistence.*;
-import java.math.BigDecimal;
 import java.time.Instant;
 import lombok.Getter;
 import org.hibernate.annotations.CreationTimestamp;
@@ -27,13 +26,6 @@ public class Currency {
     @Column(nullable = false)
     private int decimals;
 
-    // Exchange rate to USD (USD = 1.0)
-    @Column(nullable = false, precision = 38, scale = 18)
-    private BigDecimal exchangeRate;
-
-    @Column(nullable = false)
-    private Instant exchangeRateUpdatedAt;
-
     @Column(nullable = false)
     private boolean isActive = true;
 
@@ -47,8 +39,4 @@ public class Currency {
 
     protected Currency() {}
 
-    public void updateExchangeRate(BigDecimal exchangeRate, Instant updatedAt) {
-        this.exchangeRate = exchangeRate;
-        this.exchangeRateUpdatedAt = updatedAt;
-    }
 }

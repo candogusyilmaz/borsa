@@ -9,13 +9,13 @@ msgstr ""
 
 #. Number of sales used for the dashboard win rate
 #. placeholder {0}: model.winRate.saleCount
-#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:107
+#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:102
 msgid "{0, plural, one {(# sale)} other {(# sales)}}"
 msgstr "{0, plural, one {(# sale)} other {(# sales)}}"
 
 #. placeholder {0}: member.openPositionCount
 #. placeholder {0}: model.openPositionCount
-#: src/features/dashboard/components/dashboard-portfolios/linked-portfolios.tsx:49
+#: src/features/dashboard/components/dashboard-portfolios/linked-portfolios.tsx:51
 #: src/features/portfolios/components/portfolio-sections/portfolio-sections.desktop.tsx:18
 msgid "{0, plural, one {# open position} other {# open positions}}"
 msgstr "{0, plural, one {# open position} other {# open positions}}"
@@ -46,7 +46,7 @@ msgstr "{0, plural, one {Show # trade} other {Show # trades}}"
 #. Number of profitable sales out of the total number of recorded sales
 #. placeholder {0}: model.winRate.profitableSaleCount
 #. placeholder {1}: model.winRate.saleCount
-#: src/features/dashboard/components/dashboard-summary/dashboard-summary.desktop.tsx:102
+#: src/features/dashboard/components/dashboard-summary/dashboard-summary.desktop.tsx:97
 msgid "{0} / {1} profitable sales"
 msgstr "{0} / {1} profitable sales"
 
@@ -54,8 +54,8 @@ msgstr "{0} / {1} profitable sales"
 #. Open positions covered by the displayed subtotal
 #. placeholder {0}: model.valuedPositionCount
 #. placeholder {1}: model.openPositionCount
-#: src/features/dashboard/components/dashboard-summary/dashboard-summary.desktop.tsx:43
-#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:64
+#: src/features/dashboard/components/dashboard-summary/dashboard-summary.desktop.tsx:37
+#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:58
 msgid "{0} of {1} positions valued"
 msgstr "{0} of {1} positions valued"
 
@@ -70,10 +70,10 @@ msgstr "{0} of {1} positions valued"
 #. placeholder {1}: entry.saleCount
 #. placeholder {1}: model.winRate.saleCount
 #. placeholder {1}: profit.lifetimeRealized.saleCount
-#: src/features/dashboard/components/dashboard-summary/dashboard-summary.desktop.tsx:81
-#: src/features/dashboard/components/dashboard-summary/dashboard-summary.desktop.tsx:109
-#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:90
-#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:118
+#: src/features/dashboard/components/dashboard-summary/dashboard-summary.desktop.tsx:76
+#: src/features/dashboard/components/dashboard-summary/dashboard-summary.desktop.tsx:104
+#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:85
+#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:113
 #: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:122
 msgid "{0} of {1} sales covered"
 msgstr "{0} of {1} sales covered"
@@ -96,7 +96,7 @@ msgstr "{0} remaining cost basis"
 
 #. Portfolio share of the total dashboard value
 #. placeholder {0}: format.toLocalePercentage(weightPercentage, 2)
-#: src/features/dashboard/components/dashboard-portfolios/linked-portfolios.tsx:54
+#: src/features/dashboard/components/dashboard-portfolios/linked-portfolios.tsx:56
 msgid "{0} weight"
 msgstr "{0} weight"
 
@@ -216,7 +216,7 @@ msgid "All portfolios"
 msgstr "All portfolios"
 
 #. Toggle from the all-time realized result to this month
-#: src/features/dashboard/components/dashboard-summary/use-dashboard-summary.ts:54
+#: src/features/dashboard/components/dashboard-summary/use-dashboard-summary.ts:56
 msgid "All time · see this month"
 msgstr "All time · see this month"
 
@@ -265,7 +265,7 @@ msgid "Archiving this portfolio hides it from active portfolios and keeps its tr
 msgstr "Archiving this portfolio hides it from active portfolios and keeps its trades."
 
 #: src/features/positions/components/positions-view/position-table.tsx:36
-#: src/features/trades/workflows/trade-modal/asset-picker.tsx:149
+#: src/features/trades/workflows/trade-modal/asset-picker.tsx:153
 msgid "Asset"
 msgstr "Asset"
 
@@ -337,7 +337,7 @@ msgid "Buy"
 msgstr "Buy"
 
 #. Short trade side toggle label for a buy trade
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:137
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:139
 msgctxt "trade side toggle"
 msgid "Buy"
 msgstr "Buy"
@@ -409,7 +409,7 @@ msgstr "Clear selection"
 msgid "Click a row for details"
 msgstr "Click a row for details"
 
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:116
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:118
 #: src/shared/components/responsive-overlay/responsive-overlay.tsx:21
 msgid "Close"
 msgstr "Close"
@@ -418,8 +418,8 @@ msgstr "Close"
 msgid "Close position details"
 msgstr "Close position details"
 
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:105
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:108
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:107
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:110
 msgid "Coming soon"
 msgstr "Coming soon"
 
@@ -584,7 +584,7 @@ msgid "Cumulative total"
 msgstr "Cumulative total"
 
 #: src/features/dashboard/workflows/create-dashboard-modal.tsx:111
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:190
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:192
 msgid "Currency"
 msgstr "Currency"
 
@@ -601,7 +601,7 @@ msgid "Current price"
 msgstr "Current price"
 
 #. Change in the user's own investments during a verified market session
-#: src/features/dashboard/components/dashboard-summary/dashboard-summary.desktop.tsx:52
+#: src/features/dashboard/components/dashboard-summary/dashboard-summary.desktop.tsx:47
 #: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:36
 msgid "Daily change"
 msgstr "Daily change"
@@ -702,6 +702,11 @@ msgstr "Earnings currency"
 msgid "Earnings period"
 msgstr "Earnings period"
 
+#. ECB reference exchange rate and its calendar date
+#: src/features/dashboard/hooks/use-fx-reference-label.ts:13
+msgid "ECB reference FX · {fixingDate}"
+msgstr "ECB reference FX · {fixingDate}"
+
 #: src/features/auth/pages/login-page.tsx:47
 #: src/features/auth/pages/register-page.tsx:65
 msgid "Email"
@@ -719,7 +724,7 @@ msgstr "Emerald"
 msgid "Enter dashboard name"
 msgstr "Enter dashboard name"
 
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:235
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:237
 msgid "Enter positive amounts with up to 20 whole digits and 18 decimal places."
 msgstr "Enter positive amounts with up to 20 whole digits and 18 decimal places."
 
@@ -735,7 +740,7 @@ msgstr "Enter your email address"
 msgid "Enter your password"
 msgstr "Enter your password"
 
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:104
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:106
 msgid "Entry type"
 msgstr "Entry type"
 
@@ -747,12 +752,17 @@ msgstr "Error while creating account"
 msgid "Error while logging in"
 msgstr "Error while logging in"
 
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:228
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:230
 msgid "Estimated total <bold>{formattedTotal}</bold>"
 msgstr "Estimated total <bold>{formattedTotal}</bold>"
 
+#. Exchange-traded fund in the asset picker
+#: src/features/trades/workflows/trade-modal/asset-picker.tsx:206
+msgid "ETF"
+msgstr "ETF"
+
 #. Disabled cashflow tab in the add entry modal
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:106
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:108
 msgid "Expense"
 msgstr "Expense"
 
@@ -854,7 +864,7 @@ msgid "If you have questions about this notice, email <link>{LEGAL_CONTACT_EMAIL
 msgstr "If you have questions about this notice, email <link>{LEGAL_CONTACT_EMAIL}</link>."
 
 #. Disabled cashflow tab in the add entry modal
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:109
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:111
 msgid "Income"
 msgstr "Income"
 
@@ -873,7 +883,7 @@ msgid "Invested asset value"
 msgstr "Invested asset value"
 
 #. Active investment tab in the add entry modal
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:112
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:114
 msgid "Investment"
 msgstr "Investment"
 
@@ -917,7 +927,7 @@ msgstr "Lifetime investment P&L"
 msgid "Lifetime realized P&L"
 msgstr "Lifetime realized P&L"
 
-#: src/features/dashboard/components/dashboard-portfolios/linked-portfolios.tsx:30
+#: src/features/dashboard/components/dashboard-portfolios/linked-portfolios.tsx:32
 msgid "Linked portfolios"
 msgstr "Linked portfolios"
 
@@ -1016,7 +1026,7 @@ msgid "Name must be at least 3 characters"
 msgstr "Name must be at least 3 characters"
 
 #. Short label for the button to create a portfolio
-#: src/features/dashboard/components/dashboard-portfolios/linked-portfolios.tsx:37
+#: src/features/dashboard/components/dashboard-portfolios/linked-portfolios.tsx:39
 msgid "New"
 msgstr "New"
 
@@ -1026,8 +1036,8 @@ msgstr "New"
 msgid "New dashboard"
 msgstr "New dashboard"
 
-#: src/features/dashboard/components/dashboard-portfolios/linked-portfolios.tsx:35
 #: src/features/dashboard/components/dashboard-portfolios/linked-portfolios.tsx:37
+#: src/features/dashboard/components/dashboard-portfolios/linked-portfolios.tsx:39
 msgid "New portfolio"
 msgstr "New portfolio"
 
@@ -1056,15 +1066,15 @@ msgstr "Next period"
 msgid "Next year"
 msgstr "Next year"
 
-#: src/features/trades/workflows/trade-modal/asset-picker.tsx:156
+#: src/features/trades/workflows/trade-modal/asset-picker.tsx:160
 msgid "No holdings to sell in this portfolio"
 msgstr "No holdings to sell in this portfolio"
 
-#: src/features/dashboard/components/dashboard-portfolios/linked-portfolios.tsx:91
+#: src/features/dashboard/components/dashboard-portfolios/linked-portfolios.tsx:93
 msgid "No linked active portfolios."
 msgstr "No linked active portfolios."
 
-#: src/features/trades/workflows/trade-modal/asset-picker.tsx:158
+#: src/features/trades/workflows/trade-modal/asset-picker.tsx:162
 msgid "No matches found"
 msgstr "No matches found"
 
@@ -1112,7 +1122,7 @@ msgstr "No trades match these filters."
 msgid "No trades yet."
 msgstr "No trades yet."
 
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:254
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:256
 msgid "Note"
 msgstr "Note"
 
@@ -1132,12 +1142,12 @@ msgstr "Oldest included quote · <0>{0}</0>"
 
 #. The gain or loss on investments the user still holds
 #. The gain or loss on investments the user still holds
-#: src/features/dashboard/components/dashboard-summary/dashboard-summary.desktop.tsx:37
-#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:56
+#: src/features/dashboard/components/dashboard-summary/dashboard-summary.desktop.tsx:32
+#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:51
 msgid "On open positions"
 msgstr "On open positions"
 
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:241
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:243
 msgid "Only {availableFormatted} units available"
 msgstr "Only {availableFormatted} units available"
 
@@ -1150,18 +1160,11 @@ msgstr "Open dashboard"
 msgid "Open positions"
 msgstr "Open positions"
 
-#. The gain or loss on open investments at the latest available exchange rates
-#. The gain or loss on open investments at the latest available exchange rates
-#: src/features/dashboard/components/dashboard-summary/dashboard-summary.desktop.tsx:33
-#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:52
-msgid "Open positions · latest FX"
-msgstr "Open positions · latest FX"
-
 #: src/features/trades/components/trades-list/position-trade-history.tsx:16
 msgid "Open trade history"
 msgstr "Open trade history"
 
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:261
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:263
 msgid "Optional…"
 msgstr "Optional…"
 
@@ -1344,7 +1347,7 @@ msgstr "Previous year"
 #. Unit price of a financial asset
 #. Unit price of a financial asset
 #: src/features/positions/components/positions-view/position-table.tsx:51
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:216
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:218
 #: src/features/trades/workflows/undo-trade-form.tsx:61
 msgid "Price"
 msgstr "Price"
@@ -1365,8 +1368,8 @@ msgstr "price change"
 msgid "Price change as of {0}"
 msgstr "Price change as of {0}"
 
-#: src/features/dashboard/components/dashboard-portfolios/linked-portfolios.tsx:73
-#: src/features/dashboard/components/dashboard-summary/use-dashboard-summary.ts:60
+#: src/features/dashboard/components/dashboard-portfolios/linked-portfolios.tsx:75
+#: src/features/dashboard/components/dashboard-summary/use-dashboard-summary.ts:62
 #: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:89
 msgid "Priced subtotal"
 msgstr "Priced subtotal"
@@ -1404,7 +1407,7 @@ msgstr "Qty / Cost"
 
 #: src/features/positions/components/positions-view/position-inspector.tsx:127
 #: src/features/trades/components/trades-list/trade-details.tsx:67
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:167
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:169
 #: src/features/trades/workflows/undo-trade-form.tsx:59
 msgid "Quantity"
 msgstr "Quantity"
@@ -1418,17 +1421,17 @@ msgid "Re-enter your password"
 msgstr "Re-enter your password"
 
 #. Mobile metric for gains or losses on all investments sold
-#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:77
+#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:72
 msgid "Realized (All time)"
 msgstr "Realized (All time)"
 
 #. Mobile metric for gains or losses on investments sold this month
-#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:75
+#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:70
 msgid "Realized (This month)"
 msgstr "Realized (This month)"
 
 #. Profit or loss from investments the user has already sold
-#: src/features/dashboard/components/dashboard-summary/dashboard-summary.desktop.tsx:68
+#: src/features/dashboard/components/dashboard-summary/dashboard-summary.desktop.tsx:63
 msgid "Realized gain/loss"
 msgstr "Realized gain/loss"
 
@@ -1477,13 +1480,9 @@ msgstr "Remaining cost basis"
 msgid "Reporting Currency"
 msgstr "Reporting Currency"
 
-#: src/features/dashboard/components/dashboard-portfolios/linked-portfolios.tsx:79
+#: src/features/dashboard/components/dashboard-portfolios/linked-portfolios.tsx:81
 msgid "Return on open positions"
 msgstr "Return on open positions"
-
-#: src/features/dashboard/components/dashboard-portfolios/linked-portfolios.tsx:79
-msgid "Return on open positions at latest FX"
-msgstr "Return on open positions at latest FX"
 
 #: src/features/onboarding/components/portfolio-step.tsx:20
 msgid "Rose"
@@ -1498,22 +1497,22 @@ msgid "Sale"
 msgstr "Sale"
 
 #. Primary CTA button to save a buy trade for a selected asset
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:86
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:88
 msgid "Save {symbol} buy"
 msgstr "Save {symbol} buy"
 
 #. Primary CTA button to save a sell trade for a selected asset
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:87
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:89
 msgid "Save {symbol} sell"
 msgstr "Save {symbol} sell"
 
 #. Primary CTA button to save a buy trade before selecting an asset
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:89
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:91
 msgid "Save buy"
 msgstr "Save buy"
 
 #. Primary CTA button to save a sell trade before selecting an asset
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:90
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:92
 msgid "Save sell"
 msgstr "Save sell"
 
@@ -1543,7 +1542,7 @@ msgstr "Search stocks or portfolios…"
 msgid "Search stocks…"
 msgstr "Search stocks…"
 
-#: src/features/trades/workflows/trade-modal/asset-picker.tsx:148
+#: src/features/trades/workflows/trade-modal/asset-picker.tsx:152
 msgid "Search symbol or name…"
 msgstr "Search symbol or name…"
 
@@ -1560,7 +1559,7 @@ msgstr "Search trades"
 msgid "Seconds"
 msgstr "Seconds"
 
-#: src/features/trades/workflows/trade-modal/asset-picker.tsx:134
+#: src/features/trades/workflows/trade-modal/asset-picker.tsx:138
 msgid "Select asset"
 msgstr "Select asset"
 
@@ -1576,7 +1575,7 @@ msgid "Sell"
 msgstr "Sell"
 
 #. Short trade side toggle label for a sell trade
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:141
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:143
 msgctxt "trade side toggle"
 msgid "Sell"
 msgstr "Sell"
@@ -1587,7 +1586,7 @@ msgid "SELL"
 msgstr "SELL"
 
 #. Trade form action fills the exact available quantity for a full liquidation
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:243
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:245
 msgid "Sell all"
 msgstr "Sell all"
 
@@ -1700,7 +1699,7 @@ msgstr "Step {step} of {totalSteps}"
 msgid "Switch between light and dark mode, and use the interface in English or Turkish."
 msgstr "Switch between light and dark mode, and use the interface in English or Turkish."
 
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:133
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:135
 msgid "Switch to buy"
 msgstr "Switch to buy"
 
@@ -1714,7 +1713,7 @@ msgstr "Switch to dark mode"
 msgid "Switch to light mode"
 msgstr "Switch to light mode"
 
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:133
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:135
 msgid "Switch to sell"
 msgstr "Switch to sell"
 
@@ -1753,7 +1752,7 @@ msgid "Themes and languages"
 msgstr "Themes and languages"
 
 #. Toggle from this month’s realized result to all time
-#: src/features/dashboard/components/dashboard-summary/use-dashboard-summary.ts:53
+#: src/features/dashboard/components/dashboard-summary/use-dashboard-summary.ts:55
 msgid "This month · see all time"
 msgstr "This month · see all time"
 
@@ -1788,7 +1787,7 @@ msgid "Total amount"
 msgstr "Total amount"
 
 #. Dashboard headline for the total value of open investments
-#: src/features/dashboard/components/dashboard-summary/use-dashboard-summary.ts:61
+#: src/features/dashboard/components/dashboard-summary/use-dashboard-summary.ts:63
 msgid "Total balance"
 msgstr "Total balance"
 
@@ -1920,7 +1919,7 @@ msgid "Unit price"
 msgstr "Unit price"
 
 #. Unit label next to the giant quantity input
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:179
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:181
 msgid "units"
 msgstr "units"
 
@@ -1992,8 +1991,8 @@ msgstr "When you register or sign in with Google, we store your name and email a
 
 #. The share of recorded sales that made a profit
 #. The share of recorded sales that made a profit
-#: src/features/dashboard/components/dashboard-summary/dashboard-summary.desktop.tsx:97
-#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:101
+#: src/features/dashboard/components/dashboard-summary/dashboard-summary.desktop.tsx:92
+#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:96
 msgid "Win rate"
 msgstr "Win rate"
 

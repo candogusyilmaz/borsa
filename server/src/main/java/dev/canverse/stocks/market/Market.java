@@ -25,6 +25,9 @@ public class Market implements Serializable {
     @Column(nullable = false, unique = true)
     private String code;
 
+    @Column(length = 4)
+    private String mic;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private MarketType type;

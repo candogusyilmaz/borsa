@@ -6,6 +6,7 @@ import type { components } from '~/api/schema';
 import { getFinanceTone } from '~/shared/format/finance-tone';
 import { useFormat } from '~/shared/format/use-format';
 import { useIsMobile } from '~/shared/hooks/use-is-mobile';
+import { useFxReferenceLabel } from '../../hooks/use-fx-reference-label';
 import styles from './dashboard-portfolios.module.css';
 
 type DashboardView = components['schemas']['DashboardView'];
@@ -20,6 +21,7 @@ interface LinkedPortfoliosProps {
 export function LinkedPortfolios({ linkedPortfolios, currency, canCreatePortfolio, onCreatePortfolio }: LinkedPortfoliosProps) {
   const { t } = useLingui();
   const format = useFormat();
+  const formatFxReference = useFxReferenceLabel();
   const isMobile = useIsMobile();
 
   return (
@@ -76,7 +78,7 @@ export function LinkedPortfolios({ linkedPortfolios, currency, canCreatePortfoli
                   {member.unrealizedReturnPercentage != null && member.openPositionCount > 0 && (
                     <small
                       data-tone={getFinanceTone(member.unrealizedReturnPercentage)}
-                      title={member.oldestFxRateAt ? t`Return on open positions at latest FX` : t`Return on open positions`}>
+                      title={formatFxReference(member) ?? t`Return on open positions`}>
                       {format.toLocalePercentage(member.unrealizedReturnPercentage, 2, { signDisplay: 'exceptZero' })}
                     </small>
                   )}

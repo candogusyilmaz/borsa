@@ -1,6 +1,6 @@
 rsa:
-  private-key: classpath:certs/private.pem # TODO: need to move to env in production
-  public-key: classpath:certs/public.pem
+  private-key: ${RSA_PRIVATE_KEY}
+  public-key: ${RSA_PUBLIC_KEY}
 
 google:
   oauth:
@@ -11,9 +11,9 @@ google:
 app:
   reporting:
     timezone: ${REPORTING_TIMEZONE:Europe/Istanbul}
-  forex-rate-api:
-    base-url: 'https://api.forexrateapi.com'
-    api-key: ${FOREX_RATE_API_KEY:your_api_key_here}
+  fx:
+    ecb-recent-url: ${ECB_FX_RECENT_URL:https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist-90d.xml}
+    ecb-cron: ${ECB_FX_SYNC_CRON:0 10 17,18 * * MON-FRI}
 
 market-updater:
   providers:
@@ -25,7 +25,6 @@ market-updater:
     bist:
       enabled: true
       cron: "0 */5 10-18 * * MON-FRI"
-      discovery-cron: "0 30 9 * * MON-FRI"
       timezone: "Europe/Istanbul"
       min-quotes: 100
 

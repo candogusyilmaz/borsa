@@ -14,6 +14,8 @@ export interface SelectableAsset {
   id: string;
   symbol: string;
   name: string;
+  marketCode: string;
+  type: string;
   supportedCurrencies: string[];
   lastPrice?: number;
   heldQuantity?: number;
@@ -53,7 +55,9 @@ export function AssetPicker({
     for (const item of assets) {
       const sym = item.symbol.toLowerCase();
       if (sym.startsWith(query)) startsWith.push(item);
-      else if (sym.includes(query) || item.name.toLowerCase().includes(query)) contains.push(item);
+      else if (sym.includes(query) || item.name.toLowerCase().includes(query) || item.marketCode.toLowerCase().includes(query)) {
+        contains.push(item);
+      }
     }
     return [...startsWith, ...contains];
   }, [assets, search]);
@@ -197,7 +201,10 @@ export function AssetPicker({
                       }}>
                       <span className={styles.assetOptionIdentity}>
                         <span className={styles.assetOptionSymbol}>{item.symbol}</span>
-                        <span className={styles.assetOptionName}>{item.name}</span>
+                        <span className={styles.assetOptionName}>
+                          {item.name} · {item.marketCode}
+                          {item.type === 'ETF' && <> · {t({ comment: 'Exchange-traded fund in the asset picker', message: 'ETF' })}</>}
+                        </span>
                       </span>
                       {metaText && <span className={styles.assetOptionMeta}>{metaText}</span>}
                     </Combobox.Option>

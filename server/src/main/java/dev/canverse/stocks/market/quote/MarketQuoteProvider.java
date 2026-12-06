@@ -9,7 +9,4 @@ public interface MarketQuoteProvider {
 
     List<MarketQuote> fetchQuotes();
 
-    default boolean supportsDiscovery() {
-        return false;
-    }
 }

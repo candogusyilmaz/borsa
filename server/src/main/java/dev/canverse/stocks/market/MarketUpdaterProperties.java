@@ -16,7 +16,6 @@ public class MarketUpdaterProperties {
     public static class MarketConfig {
         private boolean enabled;
         private String cron;
-        private String discoveryCron;
         private String timezone;
         private int minQuotes = 1;
     }

@@ -29,13 +29,7 @@ export function DashboardSummaryDesktop({ model }: { model: DashboardSummaryMode
               </FinanceBadge>
             )}
             <strong data-tone={model.openReturnTone}>{model.formattedOpenReturn ?? unavailable}</strong>
-            {model.hasFxRate ? (
-              <Trans comment="The gain or loss on open investments at the latest available exchange rates">
-                Open positions · latest FX
-              </Trans>
-            ) : (
-              <Trans comment="The gain or loss on investments the user still holds">On open positions</Trans>
-            )}
+            <Trans comment="The gain or loss on investments the user still holds">On open positions</Trans>
           </dd>
         )}
         {model.partial && (
@@ -45,6 +39,7 @@ export function DashboardSummaryDesktop({ model }: { model: DashboardSummaryMode
             </Trans>
           </dd>
         )}
+        {model.fxReference && <dd className={clsx(styles.balanceChange, desktopStyles.balanceChange)}>{model.fxReference}</dd>}
       </div>
 
       <div className={desktopStyles.daily}>

@@ -4,6 +4,22 @@
  */
 
 export interface paths {
+    "/api/positions/{positionId}/split-adjustments/{actionId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["confirmSplitAdjustment"];
+        delete: operations["removeSplitAdjustment"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/portfolios": {
         parameters: {
             query?: never;
@@ -212,6 +228,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/positions/{positionId}/split-adjustments/{actionId}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["previewSplitAdjustment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/positions/{positionId}/active-trades": {
         parameters: {
             query?: never;
@@ -260,6 +292,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/portfolios/{portfolioId}/historical-valuation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["historicalPortfolioValuation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/onboarding/status": {
         parameters: {
             query?: never;
@@ -300,6 +348,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["realizedDashboardProfit"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/dashboards/{dashboardId}/historical-valuation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["historicalDashboardValuation"];
         put?: never;
         post?: never;
         delete?: never;
@@ -360,6 +424,9 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        ConfirmSplitAdjustmentRequest: {
+            confirmationRef: string;
+        };
         CreatePortfolioRequest: {
             name: string;
         };
@@ -443,6 +510,9 @@ export interface components {
             id: string;
             name: string;
             symbol: string;
+            marketCode: string;
+            /** @enum {string} */
+            type: "STOCK" | "CRYPTOCURRENCY" | "CURRENCY_PAIR" | "COMMODITY" | "INDEX" | "ETF";
         };
         PositionResponse: {
             id: string;
@@ -490,8 +560,8 @@ export interface components {
             valuedPositionCount: number;
             /** Format: date-time */
             oldestQuoteAt?: string;
-            /** Format: date-time */
-            oldestFxRateAt?: string;
+            /** Format: date */
+            fxRateDate?: string;
             allocation: components["schemas"]["Weight"][];
         };
         Weight: {
@@ -506,6 +576,23 @@ export interface components {
             startExclusive?: string;
             /** Format: date-time */
             endInclusive?: string;
+        };
+        SplitAdjustmentPreviewResponse: {
+            /** @enum {string} */
+            kind: "SPLIT" | "REVERSE_SPLIT" | "UNSUPPORTED";
+            /** Format: date */
+            tradingDate: string;
+            /** Format: date-time */
+            effectiveAt?: string;
+            oldUnits?: string;
+            newUnits?: string;
+            /** @enum {string} */
+            status: "ELIGIBLE" | "ALREADY_APPLIED" | "ZERO_EXPOSURE" | "ARCHIVED_PORTFOLIO" | "UNSUPPORTED_ACTION" | "UNREPRESENTABLE_ENTITLEMENT" | "AMBIGUOUS_ORDERING" | "INCONSISTENT";
+            detail?: string;
+            quantityBefore?: string;
+            quantityAfter?: string;
+            costBasisBefore?: string;
+            costBasisAfter?: string;
         };
         Amount: {
             profit?: number;
@@ -551,6 +638,29 @@ export interface components {
             total: components["schemas"]["Amount"];
             points: components["schemas"]["Point"][];
         };
+        HistoricalValuationSeries: {
+            currencyCode: string;
+            /** Format: date */
+            from: string;
+            /** Format: date */
+            to: string;
+            points: components["schemas"]["ValuationPoint"][];
+        };
+        ValuationPoint: {
+            /** Format: date */
+            date: string;
+            marketValue?: number;
+            pricedMarketValue?: number;
+            /** Format: int32 */
+            positionsInScope: number;
+            /** Format: int32 */
+            positionsValued: number;
+            /** Format: date */
+            oldestPriceDate?: string;
+            /** Format: date */
+            fxRateDate?: string;
+            missingReasons: string[];
+        };
         DashboardSummary: {
             id?: string;
             name?: string;
@@ -594,7 +704,10 @@ export interface components {
             id: string;
             symbol: string;
             name: string;
-            supportedCurrencies: string[];
+            marketCode: string;
+            /** @enum {string} */
+            type: "STOCK" | "CRYPTOCURRENCY" | "CURRENCY_PAIR" | "COMMODITY" | "INDEX" | "ETF";
+            quoteCurrencyCode: string;
         };
         UserView: {
             /** Format: int64 */
@@ -617,6 +730,52 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    confirmSplitAdjustment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                positionId: string;
+                actionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ConfirmSplitAdjustmentRequest"];
+            };
+        };
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    removeSplitAdjustment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                positionId: string;
+                actionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     listPortfolios: {
         parameters: {
             query?: never;
@@ -944,6 +1103,29 @@ export interface operations {
             };
         };
     };
+    previewSplitAdjustment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                positionId: string;
+                actionId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["SplitAdjustmentPreviewResponse"];
+                };
+            };
+        };
+    };
     listActiveTrades: {
         parameters: {
             query?: never;
@@ -1010,6 +1192,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["RealizedProfitSeries"];
+                };
+            };
+        };
+    };
+    historicalPortfolioValuation: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                currency: string;
+            };
+            header?: never;
+            path: {
+                portfolioId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["HistoricalValuationSeries"];
                 };
             };
         };
@@ -1098,6 +1306,32 @@ export interface operations {
                 };
                 content: {
                     "*/*": components["schemas"]["RealizedProfitSeries"];
+                };
+            };
+        };
+    };
+    historicalDashboardValuation: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                currency?: string;
+            };
+            header?: never;
+            path: {
+                dashboardId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "*/*": components["schemas"]["HistoricalValuationSeries"];
                 };
             };
         };

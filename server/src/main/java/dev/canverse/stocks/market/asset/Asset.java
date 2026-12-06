@@ -4,6 +4,7 @@ import dev.canverse.stocks.market.Market;
 
 import jakarta.persistence.*;
 import java.time.Instant;
+import java.time.LocalDate;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.CreationTimestamp;
@@ -47,10 +48,17 @@ public class Asset {
     @Column(length = 12)
     private String isin;
 
+    @Column(length = 3)
+    private String quoteCurrencyCode;
+
+    private Boolean newEntryEnabled;
+    private LocalDate listedFrom;
+    private LocalDate listedUntil;
+
     protected Asset() {}
 
     public enum AssetType {
-        STOCK, CRYPTOCURRENCY, CURRENCY_PAIR, COMMODITY, INDEX
+        STOCK, CRYPTOCURRENCY, CURRENCY_PAIR, COMMODITY, INDEX, ETF
     }
 
     public Asset(String name, String symbol, AssetType type, Market market) {

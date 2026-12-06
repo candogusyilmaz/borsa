@@ -46,11 +46,6 @@ public class TradingViewBistQuoteProvider implements MarketQuoteProvider {
     }
 
     @Override
-    public boolean supportsDiscovery() {
-        return true;
-    }
-
-    @Override
     public List<MarketQuote> fetchQuotes() {
         var request = Map.of("filter", List.of(Map.of("left", "type", "operation", "in_range", "right", List.of("stock", "fund"))),
             "options", Map.of("lang", "tr"), "columns", List.of("name", "description", "close", "change_abs", "time|1"), "sort",

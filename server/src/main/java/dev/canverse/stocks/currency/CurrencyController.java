@@ -10,10 +10,13 @@ import org.springframework.web.bind.annotation.RestController;
 @RequiredArgsConstructor
 @RequestMapping("/api/currencies")
 public class CurrencyController {
-    private final CurrencyService currencyService;
+    private final CurrencyRepository currencies;
 
     @GetMapping
     public List<SelectItem> getAllCurrencies() {
-        return currencyService.getAllCurrencies();
+        return currencies.findAll()
+            .stream()
+            .map(currency -> new SelectItem(currency.getId().toString(), currency.getCode() + " - " + currency.getName()))
+            .toList();
     }
 }

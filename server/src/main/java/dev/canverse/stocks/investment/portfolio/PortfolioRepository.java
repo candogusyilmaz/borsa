@@ -12,6 +12,10 @@ public interface PortfolioRepository extends JpaRepository<Portfolio, Long> {
     @Query("select p from Portfolio p where p.id = :portfolioId and p.user.id = :userId")
     Optional<Portfolio> findOwnedForUpdate(long portfolioId, long userId);
 
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select p from Portfolio p where p.id = :portfolioId")
+    Optional<Portfolio> findByIdForUpdate(long portfolioId);
+
     List<Portfolio> findByUserIdAndArchivedFalseOrderById(long userId);
 
     Optional<Portfolio> findByIdAndUserId(long portfolioId, long userId);

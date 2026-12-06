@@ -1,15 +1,15 @@
 package dev.canverse.stocks.common;
 
-import java.io.Serializable;
 import lombok.Getter;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ProblemDetail;
 
 @Getter
-public abstract class ApiException extends RuntimeException implements Serializable {
+public abstract class ApiException extends RuntimeException {
     protected final ProblemDetail body;
 
     protected ApiException(String message) {
+        super(message);
         this.body = ProblemDetail.forStatusAndDetail(this.getHttpStatusCode(), message);
     }
 

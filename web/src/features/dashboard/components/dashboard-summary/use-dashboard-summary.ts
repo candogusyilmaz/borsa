@@ -3,12 +3,14 @@ import { useState } from 'react';
 import type { components } from '~/api/schema';
 import { getFinanceTone } from '~/shared/format/finance-tone';
 import { useFormat } from '~/shared/format/use-format';
+import { useFxReferenceLabel } from '../../hooks/use-fx-reference-label';
 
 export type DashboardView = components['schemas']['DashboardView'];
 
 export function useDashboardSummary(dashboard: DashboardView) {
   const { t } = useLingui();
   const format = useFormat();
+  const formatFxReference = useFxReferenceLabel();
   const [thisMonth, setThisMonth] = useState(false);
   const { reportingCurrency, valuation, profitByCurrency, sales } = dashboard;
   const partial = valuation.valuedPositionCount < valuation.openPositionCount;
@@ -67,7 +69,7 @@ export function useDashboardSummary(dashboard: DashboardView) {
     formattedOpenReturn: valuation.unrealizedProfit == null ? null : formatSigned(valuation.unrealizedProfit, reportingCurrency),
     formattedOpenReturnPercent:
       valuation.unrealizedReturnPercentage == null ? null : formatSignedPercent(valuation.unrealizedReturnPercentage),
-    hasFxRate: Boolean(valuation.oldestFxRateAt),
+    fxReference: formatFxReference(valuation),
     dailyChanges,
     thisMonth,
     togglePeriod: () => setThisMonth((current) => !current),

@@ -1,7 +1,9 @@
 package dev.canverse.stocks.investment.dashboard;
 
 import dev.canverse.stocks.investment.trade.RealizedProfitSeries;
+import dev.canverse.stocks.investment.valuation.HistoricalValuationSeries;
 import jakarta.validation.Valid;
+import java.time.LocalDate;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -34,6 +36,12 @@ public class DashboardController {
         @RequestParam(defaultValue = "SIX_MONTHS") RealizedProfitSeries.Range range,
         @RequestParam(defaultValue = "MONTH") RealizedProfitSeries.Grouping grouping) {
         return dashboardService.realizedSeries(Long.parseLong(dashboardId), currency, range, grouping);
+    }
+
+    @GetMapping("/{dashboardId}/historical-valuation")
+    public HistoricalValuationSeries historicalDashboardValuation(@PathVariable String dashboardId, @RequestParam LocalDate from,
+        @RequestParam LocalDate to, @RequestParam(required = false) String currency) {
+        return dashboardService.historicalValuation(Long.parseLong(dashboardId), from, to, currency);
     }
 
     @DeleteMapping("/{dashboardId}")

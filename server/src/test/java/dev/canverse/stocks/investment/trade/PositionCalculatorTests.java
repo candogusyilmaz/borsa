@@ -56,6 +56,57 @@ class PositionCalculatorTests {
         assertThatIllegalArgumentException().isThrownBy(() -> PositionCalculator.apply(empty, BUY, decimal("1e10"), decimal("1e10")));
     }
 
+    @Test
+    void pureSplitsBonusMultipliersAndReverseSplitsPreserveBasisAndDownstreamSales() {
+        var initial = PositionCalculator.apply(PositionCalculator.Balance.EMPTY, BUY, decimal("10"), decimal("100")).balance();
+
+        var twoForOne = PositionCalculator.adjustQuantity(initial, 1, 2);
+        assertThat(twoForOne.quantity()).isEqualByComparingTo("20");
+        assertThat(twoForOne.costBasis()).isEqualByComparingTo("1000");
+        var avgAfterTwoForOne = dev.canverse.stocks.investment.position.PositionValuation.calculate(twoForOne.quantity(),
+            twoForOne.costBasis(), decimal("55"));
+        assertThat(avgAfterTwoForOne.averageAcquisitionPrice()).isEqualByComparingTo("50");
+
+        var partialSale = PositionCalculator.apply(twoForOne, SELL, decimal("5"), decimal("55"));
+        assertThat(partialSale.realizedProfit()).isEqualByComparingTo("25");
+        assertThat(partialSale.balance().quantity()).isEqualByComparingTo("15");
+        assertThat(partialSale.balance().costBasis()).isEqualByComparingTo("750");
+
+        var fourForOne = PositionCalculator.adjustQuantity(partialSale.balance(), 1, 4);
+        assertThat(fourForOne.quantity()).isEqualByComparingTo("60");
+        assertThat(fourForOne.costBasis()).isEqualByComparingTo("750");
+
+        var eightForOneBonus = PositionCalculator.adjustQuantity(fourForOne, 1, 8);
+        assertThat(eightForOneBonus.quantity()).isEqualByComparingTo("480");
+        assertThat(eightForOneBonus.costBasis()).isEqualByComparingTo("750");
+
+        var oneForTenReverse = PositionCalculator.adjustQuantity(eightForOneBonus, 10, 1);
+        assertThat(oneForTenReverse.quantity()).isEqualByComparingTo("48");
+        assertThat(oneForTenReverse.costBasis()).isEqualByComparingTo("750");
+
+        var closed = PositionCalculator.apply(oneForTenReverse, SELL, decimal("48"), decimal("20"));
+        assertThat(closed.balance()).isEqualTo(PositionCalculator.Balance.EMPTY);
+        assertThat(closed.realizedProfit()).isEqualByComparingTo("210");
+
+        var reopened = PositionCalculator.apply(closed.balance(), BUY, decimal("0.125"), decimal("80")).balance();
+        var fractionalReverse = PositionCalculator.adjustQuantity(reopened, 10, 1);
+        assertThat(fractionalReverse.quantity()).isEqualByComparingTo("0.0125");
+        assertThat(fractionalReverse.costBasis()).isEqualByComparingTo("10");
+    }
+
+    @Test
+    void rejectsUnrepresentableOrInvalidQuantityAdjustmentsWithoutRounding() {
+        var oneShare = new PositionCalculator.Balance(BigDecimal.ONE, decimal("100"));
+        assertThatIllegalArgumentException().isThrownBy(() -> PositionCalculator.adjustQuantity(oneShare, 3, 1));
+        assertThatIllegalArgumentException()
+            .isThrownBy(() -> PositionCalculator.adjustQuantity(new PositionCalculator.Balance(decimal("1e-18"), BigDecimal.ONE), 2, 1));
+        assertThatIllegalArgumentException().isThrownBy(
+            () -> PositionCalculator.adjustQuantity(new PositionCalculator.Balance(decimal("99999999999999999999"), BigDecimal.ONE), 1, 2));
+        assertThatIllegalArgumentException().isThrownBy(() -> PositionCalculator.adjustQuantity(PositionCalculator.Balance.EMPTY, 1, 2));
+        assertThatIllegalArgumentException().isThrownBy(() -> PositionCalculator.adjustQuantity(oneShare, 2, 2));
+        assertThatIllegalArgumentException().isThrownBy(() -> PositionCalculator.adjustQuantity(oneShare, 0, 2));
+    }
+
     private static BigDecimal decimal(String value) {
         return new BigDecimal(value);
     }

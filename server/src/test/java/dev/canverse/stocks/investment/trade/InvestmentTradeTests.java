@@ -12,7 +12,7 @@ import dev.canverse.stocks.investment.dashboard.DashboardService;
 import dev.canverse.stocks.investment.portfolio.PortfolioReportingService;
 import dev.canverse.stocks.investment.portfolio.PortfolioService;
 import dev.canverse.stocks.investment.position.SessionProfit;
-import dev.canverse.stocks.investment.position.SessionProfitRepository;
+import dev.canverse.stocks.investment.position.SessionProfitReader;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -54,7 +54,7 @@ class InvestmentTradeTests {
     @Autowired
     private PortfolioReportingService reports;
     @Autowired
-    private SessionProfitRepository sessionProfit;
+    private SessionProfitReader sessionProfit;
     @Autowired
     private TransactionTemplate transaction;
 
@@ -75,11 +75,12 @@ class InvestmentTradeTests {
                 insert into market.markets (name, code, type, timezone, is_active, created_at, updated_at)
                 values (?, ?, 'STOCK_EXCHANGE', 'UTC', true, now(), now()) returning id
                 """, Long.class, symbol, symbol);
-            jdbc.update("insert into market.market_currencies (market_id, currency_code) values (?, 'TRY')", marketId);
-            assetId = jdbc.queryForObject("""
-                insert into market.assets (name, symbol, type, market_id, is_active, created_at, updated_at)
-                values (?, ?, 'STOCK', ?, true, now(), now()) returning id
-                """, Long.class, symbol, symbol, marketId);
+            assetId = jdbc.queryForObject(
+                """
+                    insert into market.assets (name, symbol, type, market_id, is_active, quote_currency_code, new_entry_enabled, created_at, updated_at)
+                    values (?, ?, 'STOCK', ?, true, 'TRY', true, now(), now()) returning id
+                    """,
+                Long.class, symbol, symbol, marketId);
         });
         authenticate(owner);
     }
@@ -151,7 +152,6 @@ class InvestmentTradeTests {
         long empty = createPortfolio(owner);
         assertThat(reports.getPortfolio(owner, empty).valuations()).isEmpty();
         transaction.executeWithoutResult(status -> {
-            jdbc.update("insert into market.market_currencies (market_id, currency_code) values (?, 'USD')", marketId);
             jdbc.update("""
                 insert into market.asset_quotes(asset_id, currency_code, last, updated_at)
                 values (?, 'TRY', 120, now()), (?, 'USD', 25, now())
@@ -159,10 +159,11 @@ class InvestmentTradeTests {
         });
         trade(BUY, "2", "100", JAN_05);
         trade(SELL, "1", "110", JAN_10);
-        trades.recordTrade(portfolioId, request(BUY, "3", "15", JAN_10, "USD", BigDecimal.ZERO));
+        seedLegacyUsdPosition();
         var summary = reports.getPortfolio(owner, portfolioId);
         assertThat(summary.valuations()).extracting(v -> v.currencyCode()).containsExactly("TRY", "USD");
         assertThat(summary.valuations().getFirst().pricedMarketValue()).isEqualByComparingTo("120");
+        assertThat(summary.valuations().getLast().pricedMarketValue()).isEqualByComparingTo("75");
         assertThat(summary.profitByCurrency().getFirst().lifetimeInvestmentProfit()).isEqualByComparingTo("30");
         var tryCurrency = jdbc.queryForObject("select id from public.currencies where code='TRY'", String.class);
         dashboards.create(new CreateDashboardRequest("Coverage", tryCurrency, List.of(Long.toString(portfolioId), Long.toString(empty))));
@@ -180,13 +181,24 @@ class InvestmentTradeTests {
         assertThat(dashboard.topPositions()).isEmpty();
         transaction.executeWithoutResult(status -> {
             jdbc.update("""
-                update public.currencies set exchange_rate=case code when 'USD' then 1 else 40 end,
-                    exchange_rate_updated_at=now() where code in ('USD','TRY')
+                with batch as (
+                    insert into market.data_import_batches
+                        (dataset, source, source_scope, source_ref, source_sha256, retrieved_at, first_date, last_date, mapping_revision)
+                    values ('FX_FIXINGS', 'ECB', 'EUR', 'test', repeat('0',64), now(), current_date - 7, current_date + 1, 'test')
+                    returning id
+                ), fixings as (
+                    insert into public.fx_daily_fixings (fixing_date, import_batch_id)
+                    select current_date + offset_days, id from batch cross join generate_series(-7,1) offsets(offset_days)
+                    returning fixing_date
+                )
+                insert into public.fx_daily_rates (fixing_date, currency_code, rate_per_eur)
+                select fixing_date, code, rate from fixings cross join (values ('USD',1.25),('TRY',50)) as pair(code,rate)
                 """);
             var converted = dashboards.getDashboard(dashboardId);
             assertThat(converted.valuation().pricedMarketValue()).isEqualByComparingTo("3120");
             assertThat(converted.valuation().remainingCostBasis()).isEqualByComparingTo("1900");
             assertThat(converted.valuation().unrealizedProfit()).isEqualByComparingTo("1220");
+            assertThat(converted.valuation().fxRateDate()).isNotNull();
             assertThat(converted.topPositions()).hasSize(2);
             status.setRollbackOnly();
         });
@@ -223,7 +235,7 @@ class InvestmentTradeTests {
         var window = new SessionProfit.Window(market, LocalDate.parse("2024-01-20"), JAN_05, JAN_20);
         trade(BUY, "10", "96.41", JAN_05);
         trade(SELL, "10", "101", JAN_20);
-        var openingOnly = Map.of(assetId.toString(), new SessionProfitRepository.Marks(new BigDecimal("100"), null, null));
+        var openingOnly = Map.of(assetId.toString(), new SessionProfitReader.Marks(new BigDecimal("100"), null, null));
         var closed = sessionProfit.read(owner, List.of(portfolioId), "TRY", window, openingOnly);
         assertThat(closed.values()).singleElement().satisfies(profit -> {
             assertThat(profit.sessionProfit()).isEqualByComparingTo("10");
@@ -231,9 +243,9 @@ class InvestmentTradeTests {
         });
         trade(BUY, "5", "101", JAN_20);
         var olderMark = Map.of(assetId.toString(),
-            new SessionProfitRepository.Marks(new BigDecimal("100"), new BigDecimal("102"), JAN_20.minusSeconds(1)));
+            new SessionProfitReader.Marks(new BigDecimal("100"), new BigDecimal("102"), JAN_20.minusSeconds(1)));
         assertThat(sessionProfit.read(owner, List.of(portfolioId), "TRY", window, olderMark).get(Long.toString(positionId()))).isNull();
-        var endMark = Map.of(assetId.toString(), new SessionProfitRepository.Marks(new BigDecimal("100"), new BigDecimal("102"), JAN_20));
+        var endMark = Map.of(assetId.toString(), new SessionProfitReader.Marks(new BigDecimal("100"), new BigDecimal("102"), JAN_20));
         var reopened = sessionProfit.read(owner, List.of(portfolioId), "TRY", window, endMark);
         assertThat(reopened.values()).singleElement().satisfies(profit -> assertThat(profit.sessionProfit()).isEqualByComparingTo("15"));
         assertThat(sessionProfit.read(createUser(), List.of(portfolioId), "TRY", window, endMark)).isEmpty();
@@ -276,16 +288,38 @@ class InvestmentTradeTests {
     }
 
     @Test
-    void sameInstrumentInTwoSupportedCurrenciesReplaysIndependently() {
-        transaction.executeWithoutResult(
-            status -> jdbc.update("insert into market.market_currencies (market_id, currency_code) values (?, 'USD')", marketId));
+    void aLegacyExecutionCurrencyRemainsSellableAfterCatalogCutover() {
         trade(BUY, "2", "100", JAN_05);
-        trades.recordTrade(portfolioId, request(BUY, "3", "15", JAN_10, "USD", BigDecimal.ZERO));
+        seedLegacyUsdPosition();
+        transaction.executeWithoutResult(status -> jdbc.update("""
+            insert into market.asset_quotes(asset_id, currency_code, last, updated_at)
+            values (?, 'TRY', 120, current_timestamp at time zone 'UTC')
+            """, assetId));
+        var groups = reports.getPortfolio(owner, portfolioId).valuations();
+        assertThat(groups.getFirst().pricedMarketValue()).isEqualByComparingTo("240");
+        assertThat(groups.getLast().currencyCode()).isEqualTo("USD");
+        assertThat(groups.getLast().pricedMarketValue()).isNull();
+        assertThatThrownBy(() -> trades.recordTrade(portfolioId, request(BUY, "1", "15", JAN_20, "USD", BigDecimal.ZERO)))
+            .isInstanceOf(BadRequestException.class);
         trades.recordTrade(portfolioId, request(SELL, "1", "20", JAN_20, "USD", BigDecimal.ZERO));
         assertThat(jdbc.queryForList("""
             select currency_code || ':' || trim_scale(quantity) || ':' || trim_scale(cost_basis)
             from investment.positions where portfolio_id = ? order by currency_code
             """, String.class, portfolioId)).containsExactly("TRY:2:200", "USD:2:30");
+    }
+
+    private void seedLegacyUsdPosition() {
+        transaction.executeWithoutResult(status -> {
+            var legacyPosition = jdbc.queryForObject("""
+                insert into investment.positions (portfolio_id, asset_id, currency_code, quantity, cost_basis, created_at, updated_at)
+                values (?, ?, 'USD', 3, 45, now(), now()) returning id
+                """, Long.class, portfolioId, assetId);
+            jdbc.update("""
+                insert into investment.trades (position_id, type, quantity, price, commission, executed_at, updated_at,
+                                                post_trade_quantity, post_trade_cost_basis)
+                values (?, 'BUY', 3, 15, 0, ?::timestamptz, now(), 3, 45)
+                """, legacyPosition, JAN_10.toString());
+        });
     }
 
     @Test

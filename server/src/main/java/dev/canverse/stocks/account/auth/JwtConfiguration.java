@@ -3,6 +3,9 @@ package dev.canverse.stocks.account.auth;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
+import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
+import java.security.Signature;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
@@ -44,9 +47,32 @@ public class JwtConfiguration {
 
     @Bean
     public JwtEncoder encoder() {
+        if (rsaKeys.getPublicKey().getModulus().bitLength() < 2048) {
+            throw new IllegalStateException("RSA JWT keys must be at least 2048 bits.");
+        }
+        verifySigningPair();
         var jwk = new RSAKey.Builder(rsaKeys.getPublicKey()).privateKey(rsaKeys.getPrivateKey()).build();
         var jwks = new ImmutableJWKSet<>(new JWKSet(jwk));
 
         return new NimbusJwtEncoder(jwks);
+    }
+
+    private void verifySigningPair() {
+        // Equal moduli alone do not prove that the two keys sign and verify the same message.
+        var challenge = "finance-api JWT startup check".getBytes(StandardCharsets.UTF_8);
+        try {
+            var signature = Signature.getInstance("SHA256withRSA");
+            signature.initSign(rsaKeys.getPrivateKey());
+            signature.update(challenge);
+            var signed = signature.sign();
+            signature.initVerify(rsaKeys.getPublicKey());
+            signature.update(challenge);
+            if (signature.verify(signed)) {
+                return;
+            }
+        } catch (GeneralSecurityException ex) {
+            throw new IllegalStateException("Cannot sign and verify with the configured RSA JWT keys.", ex);
+        }
+        throw new IllegalStateException("RSA signing and verification keys must belong to the same key pair.");
     }
 }

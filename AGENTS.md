@@ -1,23 +1,12 @@
 # Repository instructions
 
-- Read [server/AGENTS.md](server/AGENTS.md) for Java and build integration, or [web/AGENTS.md](web/AGENTS.md) for frontend work.
-- Keep the server and web client aligned when changing API contracts. The root [README](README.md) describes the local and production builds.
-- Prefer `rg` for text and file searches. Narrow the directory and glob to match the task. Use language-aware tooling for symbol navigation.
-- For library, framework, SDK, CLI and cloud-service documentation, resolve the library in Context7 and query its official documentation by concept.
-- Run formatting and verification explicitly. Review the diff before staging, select only task-related changes, and preserve unrelated staged work. Never stage the entire working tree automatically.
+This is a solo-maintained personal finance tracker. Prefer simple, correct, secure and maintainable solutions that fit the product.
 
-## Engineering philosophy
+- Start by reading comparable code and follow the repository's established structure, naming and conventions. Change a pattern deliberately when it solves a concrete problem.
+- Read [server/AGENTS.md](server/AGENTS.md) for the Spring Boot API and [web/AGENTS.md](web/AGENTS.md) for the React client. Keep both aligned when the API contract changes. See the [README](README.md) for setup and builds.
+- Preserve authoritative financial records, stable IDs, ownership boundaries, applied migrations and verified backups. Exercise writes and migrations on dedicated local databases or restored copies.
+- Prefer scoped `rg` searches and use language-aware tools for symbol navigation. Use Context7 to resolve libraries and look up current official documentation by concept.
+- Run relevant formatting and verification explicitly. Test observable behavior and financial rules, and add permanent tests when they close a meaningful regression gap.
+- Review the diff and preserve unrelated changes and the existing Git index. Stage selectively when requested. Commit, push, connect to production or deploy only when authorized.
 
-This application is under active development, has no active users, and is unlikely to operate at significant production scale. These principles apply to frontend, backend, database design, testing, and infrastructure.
-
-- Favor simple, readable, maintainable code. Weigh realistic likelihood, user and data impact, implementation cost, and ongoing maintenance cost. Accept rare failures when prevention takes disproportionate effort. Preserve essential security, account isolation, and financial data integrity.
-- Prefer native APIs and existing framework capabilities. Delete unnecessary code before adding abstractions. Build infrastructure for concrete requirements.
-- Require backward compatibility only when explicitly requested. Breaking changes, session invalidation, and fresh logins are acceptable. Avoid compatibility layers, legacy readers, and transitional mechanisms.
-- In architecture reviews, classify findings as **Must fix**, **Worth fixing**, **Acceptable limitation**, or **Out of scope**. Use those classifications to decide which findings warrant implementation.
-
-## Testing
-
-- Verify every meaningful change using existing tools. Build checks, temporary scripts, smoke tests, API requests, browser interactions, and manual checks are all valid ways to verify a change.
-- Add a permanent test only when its regression value and the realistic risk justify its execution and maintenance costs.
-- Test observable behavior and business rules. Prefer parameterized tests when different inputs exercise the same behavior. Skip arbitrary coverage targets and exhaustive edge-case permutations.
-- Avoid brittle and low-value tests, and remove obsolete or redundant ones. Keep meaningful assertions intact when fixing failures.
+For investment changes, consult [accounting and database rollout](docs/engineering/investment-core.md) or [valuation and reporting](docs/engineering/dashboard-backend-requirements.md) as applicable. For historical imports and source handling, see the [market-data runbook](docs/engineering/market-data.md).

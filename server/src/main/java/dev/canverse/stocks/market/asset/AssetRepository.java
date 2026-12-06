@@ -1,10 +1,13 @@
 package dev.canverse.stocks.market.asset;
 
-import java.util.List;
+import java.util.Optional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
 public interface AssetRepository extends JpaRepository<Asset, Long> {
-    @Query("select a.symbol from Asset a where a.market.id = :marketId")
-    List<String> listSymbolsByMarketId(long marketId);
+    @Query("select a from Asset a join fetch a.market m where m.code = :marketCode and a.symbol = :symbol")
+    Optional<Asset> findByMarketCodeAndSymbol(String marketCode, String symbol);
+
+    @Query("select a from Asset a join fetch a.market where a.id = :assetId")
+    Optional<Asset> findWithMarketById(long assetId);
 }

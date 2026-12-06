@@ -22,7 +22,18 @@ Set the datasource variables in the terminal or IDE that starts Spring.
 | `DB_USERNAME` | Local database owner, for example `stocks_app` |
 | `DB_PASSWORD` | Local database password |
 
-Starting Spring applies `B14__baseline.sql` and later versioned migrations to an empty database. Flyway records them in `public.flyway_schema_history`, then Hibernate validates the schema. The baseline loads countries, currencies, and markets, including the BIST/TRY relationship. The forex job updates the initial V4 rates, and market discovery populates assets. Preserve existing migration files. The [investment rollout guide](docs/engineering/investment-core.md) covers V15 preflight and the V16–V17 upgrade for existing data.
+Starting Spring applies `B14__baseline.sql` and later versioned migrations to an empty database. Flyway records them in `public.flyway_schema_history`, then Hibernate validates the schema. The baseline loads countries, currencies, and markets. For a local database with BIST and ECB history, follow the [market-data recovery guide](docs/engineering/market-data.md#local-recovery). Use the [investment rollout guide](docs/engineering/investment-core.md) to preflight an existing database.
+
+### Signing keys
+
+Set `RSA_PRIVATE_KEY` and `RSA_PUBLIC_KEY` to the `file:` URLs of a matching RSA signing pair of at least 2048 bits in the terminal or IDE that starts Spring. Use a PKCS#8 private PEM and a public PEM. Startup verifies that the configured keys can sign and verify together. This example generates a pair in a private directory outside the repository.
+
+```sh
+openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out signing.pem
+openssl pkey -in signing.pem -pubout -out verification.pem
+```
+
+Use separate local development and test key pairs. The backend and database-backed tests require explicit key locations. Production requires deployment-provisioned files with access restricted to the application process. Confirm the deployed signing pair and coordinate any replacement before rollout.
 
 ### Start the application
 
@@ -57,7 +68,8 @@ Spring listens on `http://localhost:8080` and Vite on `http://localhost:5173`. U
 Email and password sign-in needs only the app and database. The hosted integrations are optional for ordinary local development.
 
 - Google sign-in uses `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` on the backend. The ID must match the frontend's Google OAuth provider.
-- The scheduled exchange-rate job uses `FOREX_RATE_API_KEY`. BIST market jobs contact public quote providers on their configured schedules. Set the Spring property `market-updater.markets.bist.enabled=false` to disable the BIST jobs locally.
+- The scheduled exchange-rate job uses ECB reference fixings. BIST quote jobs contact their configured providers. Set `market-updater.markets.bist.enabled=false` to disable BIST quote jobs locally.
+- New BIST positions require a reviewed catalog. Use the verified local market-data backup for clean development setup. [Market data setup](docs/engineering/market-data.md#local-recovery)
 
 Keep secrets in the server environment.
 
@@ -91,9 +103,9 @@ With Spring running the current backend code at `http://localhost:8080`, run `np
 
 Cloudflare Pages serves the frontend. The repository builds it with `npm ci` and `npm run build` in `web/`, produces `web/dist`, and supplies the SPA fallback in `web/public/_redirects`. Set the browser-visible `VITE_API_BASE_URL` at build time when the API uses a separate origin.
 
-Dokploy runs the backend image. The root [Dockerfile](Dockerfile) builds the Spring Boot jar and exposes port 8080. Build it locally with `docker build -t borsa .` from the repository root. The deployed backend uses `SPRING_PROFILES_ACTIVE=prod` and deployment-provided datasource settings and secrets.
+Dokploy runs the backend image. The root [Dockerfile](Dockerfile) builds the Spring Boot jar and exposes port 8080. Build it locally with `docker build -t borsa .` from the repository root. Supply `SPRING_PROFILES_ACTIVE=prod`, the datasource settings, and the [deployment signing-key locations](#signing-keys).
 
-Before rollout, confirm the deployed datasource still targets the existing database, Flyway is enabled, and the application role can access `public.flyway_schema_history` and apply future migrations. A database with successful V1–V14 history validates its applied migrations and skips B14. Before deploying V16–V17 to existing data, verify the migration on a restored copy and coordinate the backend and frontend rollout. Automatic baselining of nonempty databases and Flyway clean are disabled.
+Before rollout, confirm the deployed datasource still targets the existing database, Flyway is enabled, and the application role can access `public.flyway_schema_history` and apply migrations. Validate the existing history and run the applicable preflight on a restored copy before upgrading through V21. A database with successful V1–V14 history validates its applied migrations and skips B14. Automatic baselining of nonempty databases and Flyway clean are disabled. [Investment migration and preflight instructions](docs/engineering/investment-core.md).
 
 Build the Spring Boot JAR with `./mvnw clean package` from `server/`. The JAR is API-only. The frontend build is served independently.
 

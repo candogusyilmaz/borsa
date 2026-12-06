@@ -1,6 +1,7 @@
 package dev.canverse.stocks.market.asset;
 
+import dev.canverse.stocks.market.asset.Asset.AssetType;
 import jakarta.validation.constraints.NotNull;
-import java.util.List;
 
-public record AssetListing(@NotNull String id, @NotNull String symbol, @NotNull String name, @NotNull List<String> supportedCurrencies) {}
+public record AssetListing(@NotNull String id, @NotNull String symbol, @NotNull String name, @NotNull String marketCode,
+    @NotNull AssetType type, @NotNull String quoteCurrencyCode) {}

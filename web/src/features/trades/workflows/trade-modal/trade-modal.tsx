@@ -73,11 +73,13 @@ function TradeModalForm({
   const hero = getHeroLayout(form.qtyValue);
   const priceWidth = getPriceInputWidth(form.priceValue);
   const totalMaxDecimals = form.total > 0 && form.total < 0.01 ? 6 : 2;
-  const formattedTotal = format.currency(form.total, {
-    currency: form.currencyCode,
-    minimumFractionDigits: 2,
-    maximumFractionDigits: totalMaxDecimals
-  });
+  const formattedTotal = form.currencyCode
+    ? format.currency(form.total, {
+        currency: form.currencyCode,
+        minimumFractionDigits: 2,
+        maximumFractionDigits: totalMaxDecimals
+      })
+    : '—';
   const formattedCtaTotal = form.total > 0 ? formattedTotal : '';
 
   const symbol = form.selectedAsset?.symbol;

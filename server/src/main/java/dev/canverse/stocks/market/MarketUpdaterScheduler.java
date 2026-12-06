@@ -1,6 +1,5 @@
 package dev.canverse.stocks.market;
 
-import dev.canverse.stocks.market.asset.AssetDiscoveryService;
 import dev.canverse.stocks.market.quote.QuoteSyncService;
 
 import jakarta.annotation.PostConstruct;
@@ -20,7 +19,6 @@ public class MarketUpdaterScheduler {
     private final TaskScheduler taskScheduler;
     private final MarketUpdaterProperties marketUpdaterProperties;
     private final QuoteSyncService priceSyncService;
-    private final AssetDiscoveryService assetDiscoveryService;
 
     @PostConstruct
     public void scheduleAll() {
@@ -43,16 +41,6 @@ public class MarketUpdaterScheduler {
                     .log("Scheduled market price sync");
             }
 
-            if (config.getDiscoveryCron() != null && !config.getDiscoveryCron().isBlank()) {
-                taskScheduler.schedule(() -> assetDiscoveryService.sync(marketCode, minQuotes),
-                    getCron(config.getDiscoveryCron(), config.getTimezone()));
-                log.atInfo()
-                    .addKeyValue("job", "market_asset_discovery")
-                    .addKeyValue("market", marketCode)
-                    .addKeyValue("cron", config.getDiscoveryCron())
-                    .addKeyValue("timezone", config.getTimezone())
-                    .log("Scheduled market asset discovery");
-            }
         });
     }
 

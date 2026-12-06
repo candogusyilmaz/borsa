@@ -94,57 +94,6 @@ public class MarketQuoteFetcher {
         return List.copyOf(merged.values());
     }
 
-    public List<MarketQuote> fetchForDiscovery(String marketCode, int minQuotes) {
-        var code = normalize(marketCode);
-        var candidates = providersByMarket.getOrDefault(code, List.of()).stream().filter(MarketQuoteProvider::supportsDiscovery).toList();
-
-        if (candidates.isEmpty()) {
-            log.atWarn()
-                .addKeyValue("event", "market_providers_missing")
-                .addKeyValue("market", code)
-                .log("No discovery-capable quote providers registered");
-            return List.of();
-        }
-
-        for (var provider : candidates) {
-            long startNanos = System.nanoTime();
-            try {
-                var quotes = deduplicateBySymbol(provider.fetchQuotes());
-
-                if (quotes.size() >= minQuotes) {
-                    log.atDebug()
-                        .addKeyValue("event", "market_provider_fetched")
-                        .addKeyValue("market", code)
-                        .addKeyValue("provider", provider.getName())
-                        .addKeyValue("quoteCount", quotes.size())
-                        .addKeyValue("durationMs", elapsedMs(startNanos))
-                        .log("Discovery quotes fetched");
-                    return quotes;
-                }
-
-                log.atWarn()
-                    .addKeyValue("event", "market_provider_fallback")
-                    .addKeyValue("market", code)
-                    .addKeyValue("provider", provider.getName())
-                    .addKeyValue("quoteCount", quotes.size())
-                    .addKeyValue("minQuotes", minQuotes)
-                    .addKeyValue("durationMs", elapsedMs(startNanos))
-                    .log("Discovery provider returned insufficient quotes; trying fallback");
-            } catch (Exception ex) {
-                log.atWarn()
-                    .addKeyValue("event", "market_provider_failed")
-                    .addKeyValue("market", code)
-                    .addKeyValue("provider", provider.getName())
-                    .addKeyValue("exception", ex.getClass().getSimpleName())
-                    .addKeyValue("durationMs", elapsedMs(startNanos))
-                    .log("Discovery provider failed; trying next provider");
-            }
-        }
-
-        log.atWarn().addKeyValue("event", "market_providers_exhausted").addKeyValue("market", code).log("All discovery providers failed");
-        return List.of();
-    }
-
     private Set<String> findMissing(Set<String> requiredSymbols, Map<String, MarketQuote> merged) {
         if (requiredSymbols == null || requiredSymbols.isEmpty()) {
             return Set.of();
