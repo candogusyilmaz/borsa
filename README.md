@@ -6,6 +6,8 @@ A personal finance and investment tracker for recording trades, managing portfol
 
 Install JDK 21 and Node.js 24 with npm. The Maven wrapper downloads Maven on first use. If toolchain detection misses JDK 21, set `JAVA21_HOME` to its installation directory.
 
+The [market collector](market-collector/README.md) is an independent Python service for on-demand BIST daily bulletins. It can run locally with fixtures and has its own Docker image.
+
 ### Database setup
 
 Use PostgreSQL 15. The bootstrap was verified on PostgreSQL 15.19. Create an empty local database owned by a local application login. For example, with an existing `stocks_app` role, run this from a terminal with the PostgreSQL client installed.

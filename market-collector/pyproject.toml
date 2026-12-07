@@ -1,0 +1,24 @@
+[project]
+name = "market-collector"
+version = "0.1.0"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+    "fastapi>=0.165.2,<1",
+    "httpx>=0.28.1,<1",
+    "pydantic>=2.14.4,<3",
+    "uvicorn>=0.56.0,<1",
+]
+
+[dependency-groups]
+dev = ["pytest>=9,<10", "ruff>=0.13,<1"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP"]
+
