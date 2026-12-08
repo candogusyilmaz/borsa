@@ -71,6 +71,7 @@ Email and password sign-in needs only the app and database. The hosted integrati
 
 - Google sign-in uses `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` on the backend. The ID must match the frontend's Google OAuth provider.
 - The scheduled exchange-rate job uses ECB reference fixings. BIST quote jobs contact their configured providers. Set `market-updater.markets.bist.enabled=false` to disable BIST quote jobs locally.
+- Scheduled daily closing-price synchronization (`app.market-data.daily-sync`) consumes the independent [market collector](market-collector/README.md) separately from current quote jobs and is disabled by default (`MARKET_DAILY_SYNC_ENABLED=false`, `BIST_DAILY_SYNC_ENABLED=false`). Set `MARKET_COLLECTOR_BASE_URL` to point at the collector service (default `http://127.0.0.1:8081`).
 - New BIST positions require a reviewed catalog. Use the verified local market-data backup for clean development setup. [Market data setup](docs/engineering/market-data.md#local-recovery)
 
 Keep secrets in the server environment.

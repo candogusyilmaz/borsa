@@ -14,6 +14,25 @@ app:
   fx:
     ecb-recent-url: ${ECB_FX_RECENT_URL:https://www.ecb.europa.eu/stats/eurofxref/eurofxref-hist-90d.xml}
     ecb-cron: ${ECB_FX_SYNC_CRON:0 10 17,18 * * MON-FRI}
+  market-data:
+    daily-sync:
+      enabled: ${MARKET_DAILY_SYNC_ENABLED:false}
+      collector-base-url: ${MARKET_COLLECTOR_BASE_URL:http://127.0.0.1:8081}
+      connect-timeout: 3s
+      read-timeout: 12s
+      allow-fixtures: ${MARKET_DAILY_SYNC_ALLOW_FIXTURES:false}
+      markets:
+        bist:
+          enabled: ${BIST_DAILY_SYNC_ENABLED:false}
+          cron: ${BIST_DAILY_SYNC_CRON:0 30 18,19,20,21 * * MON-FRI}
+          available-after: "18:30"
+          provider: BIST_THB
+          collector-path: bist
+          asset-types:
+            - STOCK
+            - ETF
+          start-date: ${BIST_DAILY_SYNC_START_DATE:2015-11-30}
+          max-sessions-per-run: ${BIST_DAILY_SYNC_MAX_SESSIONS:10}
 
 market-updater:
   providers:
