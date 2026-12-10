@@ -31,17 +31,25 @@ export function PortfolioSelectorMobile({ model, children, className, active }: 
         {children}
       </button>
       <ResponsiveOverlay opened={model.opened} onClose={model.picker.close} title={t`Portfolios`}>
-        <PortfolioSelectorStatus pending={model.isPending} error={model.isError} empty={model.isEmpty} />
-        <ul className={styles.choices}>
-          {model.choices?.map(({ id, name }) => (
-            <li key={id}>
-              <Link to="/portfolios/$portfolioId" params={{ portfolioId: id }} className={styles.choice} onClick={model.picker.close}>
-                <PortfolioChoiceLabel name={name} selected={id === model.portfolioId} />
-              </Link>
-            </li>
-          ))}
-        </ul>
-        <Button variant="default" fullWidth leftSection={<IconPlus size={16} />} onClick={model.createPortfolio}>
+        <PortfolioSelectorStatus
+          pending={model.isPending}
+          error={model.isError}
+          empty={model.isEmpty}
+          isFetching={model.isFetching}
+          onRetry={() => void model.refetch()}
+        />
+        {(model.choices?.length ?? 0) > 0 && (
+          <ul className={styles.choices}>
+            {model.choices?.map(({ id, name }) => (
+              <li key={id}>
+                <Link to="/portfolios/$portfolioId" params={{ portfolioId: id }} className={styles.choice} onClick={model.picker.close}>
+                  <PortfolioChoiceLabel name={name} selected={id === model.portfolioId} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+        <Button variant="default" fullWidth leftSection={<IconPlus size={16} aria-hidden="true" />} onClick={model.createPortfolio}>
           <Trans>Create portfolio</Trans>
         </Button>
       </ResponsiveOverlay>

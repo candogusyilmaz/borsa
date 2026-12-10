@@ -1,29 +1,32 @@
 import { Trans } from '@lingui/react/macro';
-import { Container, Text } from '@mantine/core';
+import { Button, Container, Text } from '@mantine/core';
 import { Link } from '@tanstack/react-router';
+import { useAuthentication } from '~/features/auth/authentication-context';
 import { Illustration } from './illustration';
 import classes from './not-found.module.css';
 
 export function NotFound() {
+  const { isAuthenticated } = useAuthentication();
+
   return (
-    <Container className={classes.root}>
-      <div className={classes.inner}>
+    <main className={classes.root}>
+      <Container size="sm" className={classes.inner}>
         <Illustration className={classes.image} />
         <div className={classes.content}>
-          <div className={classes.title}>
+          <h1 className={classes.title}>
             <Trans>Nothing to see here</Trans>
-          </div>
+          </h1>
           <Text c="dimmed" size="md" ta="center" className={classes.description}>
             <Trans>
               Page you are trying to open does not exist. You may have mistyped the address, or the page has been moved to another URL. If
               you think this is an error contact support.
             </Trans>
           </Text>
-          <Link to="/dashboard" className={classes.button}>
+          <Button component={Link} to={isAuthenticated ? '/dashboard' : '/'} radius="md" size="md">
             <Trans>Take me back to home page</Trans>
-          </Link>
+          </Button>
         </div>
-      </div>
-    </Container>
+      </Container>
+    </main>
   );
 }

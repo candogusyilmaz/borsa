@@ -95,14 +95,23 @@
   width: 7rem;
 }
 
+.filterPageSize {
+  width: 8rem;
+}
+
 .pageControls {
   gap: 0.5rem;
 }
 
 .state {
+  display: block;
   margin: 0;
   padding-block: 1.25rem;
   color: var(--mantine-color-dimmed);
+}
+
+.errorState {
+  color: var(--mantine-color-error);
 }
 
 .listView > .state {
@@ -135,6 +144,10 @@
   .filters {
     display: grid;
     align-items: stretch;
+  }
+
+  .filterPageSize {
+    width: 100%;
   }
 }
 

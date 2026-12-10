@@ -13,13 +13,14 @@
 .skipLink {
   position: fixed;
   z-index: var(--app-layer-skip-link);
-  inset: 0.5rem auto auto 0.5rem;
+  inset: max(0.5rem, env(safe-area-inset-top)) auto auto max(0.5rem, env(safe-area-inset-left));
   padding: 0.5rem 0.75rem;
   border: 1px solid var(--app-border-subtle);
-  border-radius: 8px;
+  border-radius: var(--mantine-radius-sm);
   background: var(--mantine-color-default);
   color: var(--mantine-color-text);
   font-size: 0.875rem;
+  font-weight: 500;
   text-decoration: none;
   transform: translateY(-200%);
 }
@@ -52,9 +53,7 @@
   font-size: 0.875rem;
   font-weight: 500;
   text-decoration: none;
-  transition:
-    background-color 140ms var(--app-ease),
-    color 140ms var(--app-ease);
+  transition: background-color var(--app-motion-fast) var(--app-ease);
 }
 
 .homeLink:hover {
@@ -71,7 +70,7 @@
   display: grid;
   flex: 1;
   place-items: center;
-  padding: 1.5rem var(--auth-inset-end) 4rem var(--auth-inset-start);
+  padding: 1.5rem var(--auth-inset-end) calc(4rem + env(safe-area-inset-bottom)) var(--auth-inset-start);
 }
 
 .column {

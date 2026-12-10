@@ -8,7 +8,16 @@
   width: min(100%, 22rem);
 }
 
+.sheetSearch {
+  width: 100%;
+}
+
 .mobileSearch {
   justify-self: start;
   max-width: 100%;
+}
+
+.mobileSearchLabel {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }

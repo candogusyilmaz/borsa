@@ -35,7 +35,7 @@ export function TradeRowsMobile({ trades, showPortfolio, onOpen }: TradeRowsVari
                 <button
                   type="button"
                   className={styles.rowTrigger}
-                  aria-label={t`Trade details for ${symbol}`}
+                  aria-label={`${t`Trade details for ${symbol}`}, ${row.formattedDate}`}
                   aria-haspopup="dialog"
                   onClick={() => onOpen(trade)}>
                   {symbol}

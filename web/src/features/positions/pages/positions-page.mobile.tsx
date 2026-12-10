@@ -2,6 +2,8 @@ import { Trans, useLingui } from '@lingui/react/macro';
 import { useDisclosure } from '@mantine/hooks';
 import { IconAdjustmentsHorizontal, IconCheck, IconSearch } from '@tabler/icons-react';
 import { useId, useState } from 'react';
+import { AccountMenu } from '~/app/shell/account-menu/account-menu';
+import { AddTradeButton } from '~/features/trades/components/add-trade-button/add-trade-button';
 import { ResponsiveOverlay } from '~/shared/components/responsive-overlay/responsive-overlay';
 import { PortfolioFilters } from '../components/portfolio-filters/portfolio-filters';
 import { PositionSearch } from '../components/position-search/position-search';
@@ -19,6 +21,7 @@ export function PositionsPageMobile({ model }: { model: PositionsPageModel }) {
   const [searchOpen, setSearchOpen] = useState(false);
   const searchId = useId();
   const showSearch = searchOpen || !!model.search;
+  const showPortfolio = model.portfolios.length > 1 && model.portfolioId == null;
 
   return (
     <div className={styles.page}>
@@ -34,8 +37,9 @@ export function PositionsPageMobile({ model }: { model: PositionsPageModel }) {
             aria-expanded={showSearch}
             aria-controls={showSearch ? searchId : undefined}
             onClick={() => {
-              setSearchOpen(!showSearch);
-              if (showSearch) model.setSearch('');
+              const nextOpen = !showSearch;
+              setSearchOpen(nextOpen);
+              if (!nextOpen) model.setSearch('');
             }}>
             <IconSearch size={16} aria-hidden="true" />
           </button>
@@ -44,10 +48,14 @@ export function PositionsPageMobile({ model }: { model: PositionsPageModel }) {
             className={mobileStyles.iconButton}
             data-active={model.order !== 'value' || undefined}
             aria-label={t`Sort positions`}
+            aria-pressed={model.order !== 'value'}
             aria-haspopup="dialog"
+            aria-expanded={sortOpen}
             onClick={sort.open}>
             <IconAdjustmentsHorizontal size={16} aria-hidden="true" />
           </button>
+          <AddTradeButton compact />
+          <AccountMenu />
         </div>
       </header>
       {showSearch && (
@@ -55,7 +63,10 @@ export function PositionsPageMobile({ model }: { model: PositionsPageModel }) {
           <PositionSearch
             id={searchId}
             value={model.search}
-            onChange={model.setSearch}
+            onChange={(value) => {
+              setSearchOpen(true);
+              model.setSearch(value);
+            }}
             focus={searchOpen}
             rootClassName={mobileStyles.searchRoot}
             inputClassName={mobileStyles.searchInput}
@@ -69,11 +80,11 @@ export function PositionsPageMobile({ model }: { model: PositionsPageModel }) {
         onSelect={model.selectPortfolio}
         className={mobileStyles.filters}
       />
-      <PositionsState model={model} market>
+      <PositionsState model={model} market hasActiveFilters={model.hasActiveFilters} onClearFilters={model.clearFilters}>
         <PositionList
           positions={model.positions}
           select={model.selectPosition}
-          showPortfolio
+          showPortfolio={showPortfolio}
           market={{ weights: model.weights, selectedId: model.inlinePosition?.id, inlineDetails: model.inlineDetails }}
         />
       </PositionsState>
@@ -84,6 +95,7 @@ export function PositionsPageMobile({ model }: { model: PositionsPageModel }) {
         drawerClassNames={{
           content: mobileStyles.sortSheet,
           header: mobileStyles.sortHeader,
+          title: mobileStyles.sortTitle,
           body: mobileStyles.sortBody,
           overlay: mobileStyles.sortBackdrop
         }}>

@@ -11,8 +11,18 @@
   font-size: 0.8125rem;
 }
 
+.loadingState {
+  display: block;
+  min-inline-size: 0;
+}
+
 @media (max-width: $mantine-breakpoint-sm) {
   .page {
     gap: 0;
+  }
+
+  .loadingState,
+  .state {
+    margin-block-start: 0.75rem;
   }
 }

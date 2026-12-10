@@ -9,12 +9,6 @@
   gap: 0.75rem;
 }
 
-.symbolIdentity > :first-child {
-  inline-size: 2.25rem;
-  block-size: 2.25rem;
-  border-radius: 50%;
-}
-
 .symbolIdentity > :last-child {
   min-width: 0;
 }
@@ -26,14 +20,6 @@
 
 .marketIdentity {
   gap: clamp(0.5rem, 1vw, 0.75rem);
-}
-
-.marketIdentity > :first-child {
-  border-color: var(--app-border-subtle);
-  background: var(--app-surface-secondary);
-  color: var(--app-text);
-  font-family: inherit;
-  letter-spacing: -0.02em;
 }
 
 .dot {
@@ -71,21 +57,24 @@
 
 .muted,
 .stale[data-stale='true'] {
-  color: var(--mantine-color-dimmed);
-}
-
-.marketMuted,
-.marketStale[data-stale='true'] {
   color: var(--app-text-muted);
 }
 
 .state {
+  display: block;
   margin: 0;
   padding-block: 1.25rem;
-  color: var(--mantine-color-dimmed);
+  color: var(--app-text-muted);
+}
+
+.errorState {
+  color: var(--mantine-color-error);
 }
 
 .marketEmpty {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
   padding: 4rem 1.25rem;
   text-align: center;
   font-size: 0.875rem;

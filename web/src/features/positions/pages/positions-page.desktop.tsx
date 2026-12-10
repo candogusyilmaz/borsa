@@ -1,6 +1,6 @@
 import { useLingui } from '@lingui/react/macro';
 import { IconArrowsSort } from '@tabler/icons-react';
-import { useRef } from 'react';
+import { useId, useRef } from 'react';
 import { AddTradeButton } from '~/features/trades/components/add-trade-button/add-trade-button';
 import { PortfolioFilters } from '../components/portfolio-filters/portfolio-filters';
 import { PositionSearch } from '../components/position-search/position-search';
@@ -16,6 +16,8 @@ import styles from './positions-page.module.css';
 export function PositionsPageDesktop({ model }: { model: PositionsPageModel }) {
   const { t } = useLingui();
   const table = useRef<HTMLDivElement>(null);
+  const inspectorId = useId();
+  const showPortfolio = model.portfolios.length > 1 && model.portfolioId == null;
 
   function closeInline() {
     model.closeInline();
@@ -52,17 +54,25 @@ export function PositionsPageDesktop({ model }: { model: PositionsPageModel }) {
       </div>
       <div className={desktopStyles.masterDetail} data-inspector={!!model.inlinePosition || undefined}>
         <div className={desktopStyles.results} ref={table}>
-          <PositionsState model={model} market>
+          <PositionsState model={model} market hasActiveFilters={model.hasActiveFilters} onClearFilters={model.clearFilters}>
             <PositionTable
               positions={model.positions}
               select={model.selectPosition}
-              showPortfolio
-              market={{ weights: model.weights, selectedId: model.inlinePosition?.id, inlineDetails: model.inlineDetails }}
+              showPortfolio={showPortfolio}
+              market={{
+                weights: model.weights,
+                selectedId: model.inlinePosition?.id,
+                inlineDetails: model.inlineDetails,
+                inspectorId,
+                order: model.order,
+                onOrderChange: model.setOrder
+              }}
             />
           </PositionsState>
         </div>
         {model.inlinePosition && (
           <InlinePositionInspector
+            id={inspectorId}
             position={model.inlinePosition}
             onClose={closeInline}
             weight={model.weights.get(model.inlinePosition.id)}

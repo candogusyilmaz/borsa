@@ -1,9 +1,27 @@
+.trigger {
+  transition:
+    background-color var(--app-motion-fast) var(--app-ease),
+    transform var(--app-motion-fast) var(--app-ease);
+}
+
+.trigger:hover .avatar.avatar {
+  border-color: var(--app-border-strong);
+  background: var(--app-surface-hover);
+}
+
+.trigger:active {
+  transform: scale(0.96);
+}
+
 .avatar.avatar {
   border: 1px solid var(--app-border-subtle);
   background: var(--app-surface-elevated);
   color: var(--mantine-color-text);
-  font-size: 0.71875rem;
+  font-size: 0.75rem;
   font-weight: 600;
+  transition:
+    border-color var(--app-motion-fast) var(--app-ease),
+    background-color var(--app-motion-fast) var(--app-ease);
 }
 
 .accountLabel {
@@ -12,4 +30,14 @@
 
 .language {
   padding: 0.3rem 0.75rem;
+}
+
+.mobileLanguage {
+  padding: 0.25rem var(--mantine-spacing-md);
+}
+
+.mobileLanguage :global(label) {
+  color: var(--mantine-color-text);
+  font-size: 0.875rem;
+  font-weight: 500;
 }

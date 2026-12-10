@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { $api } from '~/api/openapi';
 import type { components } from '~/api/schema';
+import { normalizeSearchText } from '~/shared/utils/search';
 
 export type TradeRow = components['schemas']['TradeResponse'];
 export type TradesScope = { portfolioId?: string; positionId?: never } | { positionId: string; portfolioId?: never };
@@ -35,13 +36,13 @@ export function useTradesList({ portfolioId, positionId }: TradesScope) {
   );
   const result = positionId ? activeTrades : trades;
   const all = result.data ?? [];
-  const query = filters.query.trim().toLowerCase();
+  const query = normalizeSearchText(filters.query.trim());
   const filtered = all.filter((trade) => {
     const { assetSymbol, assetName, portfolio } = trade.position;
     return (
       (!filters.type || trade.type === filters.type) &&
       (!filters.portfolio || portfolio.id === filters.portfolio) &&
-      (!query || [assetSymbol, assetName, portfolio.name].some((value) => value?.toLowerCase().includes(query)))
+      (!query || [assetSymbol, assetName, portfolio.name].some((value) => value && normalizeSearchText(value).includes(query)))
     );
   });
   const pages = Math.ceil(filtered.length / filters.pageSize);
@@ -49,7 +50,7 @@ export function useTradesList({ portfolioId, positionId }: TradesScope) {
   const visible = positionId ? filtered : filtered.slice((currentPage - 1) * filters.pageSize, currentPage * filters.pageSize);
 
   function update(next: Partial<TradeFilters>) {
-    setFilters((filters) => ({ ...filters, ...next }));
+    setFilters((current) => ({ ...current, ...next }));
     setPage(1);
   }
 
@@ -65,9 +66,8 @@ export function useTradesList({ portfolioId, positionId }: TradesScope) {
       value: id,
       label: name
     })),
-    activeCount:
-      Number(!!query) + Number(!!filters.type) + Number(!!filters.portfolio) + Number(filters.pageSize !== initialFilters.pageSize),
-    reset: () => update(initialFilters),
+    activeCount: Number(!!query) + Number(!!filters.type) + Number(!!filters.portfolio),
+    reset: () => update({ query: '', type: null, portfolio: null }),
     filteredCount: filtered.length
   };
 }

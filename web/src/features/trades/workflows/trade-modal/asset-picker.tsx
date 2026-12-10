@@ -1,11 +1,12 @@
 import { Trans, useLingui } from '@lingui/react/macro';
-import { Combobox, ScrollArea, useVirtualizedCombobox } from '@mantine/core';
+import { Button, Combobox, ScrollArea, useVirtualizedCombobox } from '@mantine/core';
 import { IconChevronDown, IconSearch } from '@tabler/icons-react';
 import { useVirtualizer } from '@tanstack/react-virtual';
 import clsx from 'clsx';
 import type { ReactNode } from 'react';
 import { useMemo, useState } from 'react';
 import { useFormat } from '~/shared/format/use-format';
+import { normalizeSearchText } from '~/shared/utils/search';
 import { APP_LAYERS } from '~/theme/tokens';
 import type { TradeSide } from './store';
 import styles from './trade-modal.module.css';
@@ -28,6 +29,10 @@ export function AssetPicker({
   assets,
   selected,
   side,
+  loading,
+  error,
+  onRetry,
+  disabled,
   leading,
   onSelect,
   autoFocus
@@ -35,6 +40,10 @@ export function AssetPicker({
   assets: SelectableAsset[];
   selected?: SelectableAsset;
   side: TradeSide;
+  loading?: boolean;
+  error?: boolean;
+  onRetry?: () => void;
+  disabled?: boolean;
   leading?: ReactNode;
   onSelect: (asset: SelectableAsset) => void;
   autoFocus?: boolean;
@@ -47,15 +56,19 @@ export function AssetPicker({
   const [scrollParent, setScrollParent] = useState<HTMLDivElement | null>(null);
 
   const filtered = useMemo(() => {
-    const query = search.trim().toLowerCase();
+    const query = normalizeSearchText(search.trim());
     if (!query) return assets;
 
     const startsWith: SelectableAsset[] = [];
     const contains: SelectableAsset[] = [];
     for (const item of assets) {
-      const sym = item.symbol.toLowerCase();
+      const sym = normalizeSearchText(item.symbol);
       if (sym.startsWith(query)) startsWith.push(item);
-      else if (sym.includes(query) || item.name.toLowerCase().includes(query) || item.marketCode.toLowerCase().includes(query)) {
+      else if (
+        sym.includes(query) ||
+        normalizeSearchText(item.name).includes(query) ||
+        normalizeSearchText(item.marketCode).includes(query)
+      ) {
         contains.push(item);
       }
     }
@@ -74,12 +87,16 @@ export function AssetPicker({
     if (!item) return;
     onSelect(item);
     combobox.closeDropdown();
+    combobox.focusTarget();
   }
 
   const combobox = useVirtualizedCombobox({
     opened,
     onOpenedChange: setOpened,
-    onDropdownOpen: () => setSelectedOptionIndex(0),
+    onDropdownOpen: () => {
+      setSelectedOptionIndex(filtered.length > 0 ? 0 : -1);
+      combobox.focusSearchInput();
+    },
     onDropdownClose: () => {
       setSearch('');
       setSelectedOptionIndex(-1);
@@ -100,6 +117,7 @@ export function AssetPicker({
   return (
     <Combobox
       store={combobox}
+      disabled={disabled}
       resetSelectionOnOptionHover={false}
       withinPortal
       width={288}
@@ -120,6 +138,8 @@ export function AssetPicker({
             <button
               type="button"
               className={styles.assetPill}
+              disabled={disabled}
+              aria-label={selected ? `${t`Asset`}: ${selected.symbol}` : t`Select asset`}
               data-empty={!selected || undefined}
               data-autofocus={autoFocus || undefined}
               onClick={() => {
@@ -127,7 +147,6 @@ export function AssetPicker({
                   combobox.closeDropdown();
                 } else {
                   combobox.openDropdown();
-                  combobox.focusSearchInput();
                 }
               }}>
               {selected && (
@@ -136,7 +155,7 @@ export function AssetPicker({
                 </span>
               )}
               <span className={styles.ellipsis}>{selected ? selected.symbol : t`Select asset`}</span>
-              <IconChevronDown size={13} stroke={1.9} className={styles.chevron} aria-hidden="true" />
+              <IconChevronDown size={14} stroke={1.75} className={styles.chevron} aria-hidden="true" />
             </button>
           </Combobox.EventsTarget>
         </div>
@@ -146,15 +165,40 @@ export function AssetPicker({
         <Combobox.Search
           value={search}
           onChange={(event) => {
-            setSearch(event.currentTarget.value);
+            const nextValue = event.currentTarget.value;
+            setSearch(nextValue);
             setSelectedOptionIndex(0);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') {
+              event.stopPropagation();
+              combobox.closeDropdown();
+              combobox.focusTarget();
+            }
           }}
           placeholder={t`Search symbol or name…`}
           aria-label={t`Asset`}
-          leftSection={<IconSearch size={13} stroke={1.8} aria-hidden="true" />}
+          leftSection={<IconSearch size={14} stroke={1.75} aria-hidden="true" />}
         />
         <Combobox.Options>
-          {filtered.length === 0 ? (
+          {loading ? (
+            <Combobox.Empty>
+              <Trans>Loading…</Trans>
+            </Combobox.Empty>
+          ) : error ? (
+            <Combobox.Empty>
+              <div className={styles.dropdownError} role="alert">
+                <span>
+                  <Trans>Could not load assets.</Trans>
+                </span>
+                {onRetry && (
+                  <Button type="button" size="xs" variant="default" onClick={onRetry}>
+                    <Trans>Try again</Trans>
+                  </Button>
+                )}
+              </div>
+            </Combobox.Empty>
+          ) : filtered.length === 0 ? (
             <Combobox.Empty>
               {side === 'Sell' && assets.length === 0 ? (
                 <Trans>No holdings to sell in this portfolio</Trans>
@@ -173,16 +217,22 @@ export function AssetPicker({
                 {virtualizer.getVirtualItems().map((virtualItem) => {
                   const item = filtered[virtualItem.index];
                   if (!item) return null;
-                  const metaText =
+                  const formattedPrice =
                     item.lastPrice != null
                       ? format.currency(item.lastPrice, {
                           currency: item.currencyCode,
                           minimumFractionDigits: 2,
-                          maximumFractionDigits: 2
+                          maximumFractionDigits: item.lastPrice < 1 ? 6 : 2
                         })
-                      : item.heldQuantity != null
-                        ? format.number(item.heldQuantity, { maximumFractionDigits: 6 })
-                        : undefined;
+                      : undefined;
+                  const formattedHeld =
+                    item.heldQuantity != null ? format.number(item.heldQuantity, { maximumFractionDigits: 6 }) : undefined;
+                  const metaText =
+                    side === 'Sell' && formattedHeld != null
+                      ? formattedPrice
+                        ? `${formattedHeld} · ${formattedPrice}`
+                        : formattedHeld
+                      : (formattedPrice ?? formattedHeld);
 
                   return (
                     <Combobox.Option

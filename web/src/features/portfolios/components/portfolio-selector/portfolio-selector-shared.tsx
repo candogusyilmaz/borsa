@@ -1,8 +1,21 @@
-import { Trans, useLingui } from '@lingui/react/macro';
+import { Trans } from '@lingui/react/macro';
+import { Button } from '@mantine/core';
 import { IconCheck } from '@tabler/icons-react';
 import styles from './portfolio-selector.module.css';
 
-export function PortfolioSelectorStatus({ pending, error, empty }: { pending: boolean; error: boolean; empty: boolean }) {
+export function PortfolioSelectorStatus({
+  pending,
+  error,
+  empty,
+  isFetching,
+  onRetry
+}: {
+  pending: boolean;
+  error: boolean;
+  empty: boolean;
+  isFetching?: boolean;
+  onRetry?: () => void;
+}) {
   if (pending)
     return (
       <output className={styles.status}>
@@ -11,9 +24,16 @@ export function PortfolioSelectorStatus({ pending, error, empty }: { pending: bo
     );
   if (error)
     return (
-      <p className={styles.status} role="alert">
-        <Trans>Could not load portfolios.</Trans>
-      </p>
+      <div className={styles.statusError} role="alert">
+        <p>
+          <Trans>Could not load portfolios.</Trans>
+        </p>
+        {onRetry && (
+          <Button type="button" variant="default" size="xs" loading={isFetching} onClick={onRetry}>
+            <Trans>Try again</Trans>
+          </Button>
+        )}
+      </div>
     );
   if (empty)
     return (
@@ -25,13 +45,12 @@ export function PortfolioSelectorStatus({ pending, error, empty }: { pending: bo
 }
 
 export function PortfolioChoiceLabel({ name, selected }: { name: string; selected: boolean }) {
-  const { t } = useLingui();
   return (
     <span className={styles.choiceContent}>
-      <span className={styles.choiceName}>
-        <strong>{name}</strong>
-        {selected && <IconCheck size={15} aria-label={t`Current portfolio`} />}
+      <span className={styles.choiceName} data-selected={selected || undefined}>
+        {name}
       </span>
+      {selected && <IconCheck size={16} aria-hidden="true" />}
     </span>
   );
 }

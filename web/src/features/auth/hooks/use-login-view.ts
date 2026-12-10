@@ -1,7 +1,7 @@
 import { useLingui } from '@lingui/react/macro';
 import { useForm } from '@mantine/form';
 import { useNavigate } from '@tanstack/react-router';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { parseApiError } from '~/api/errors';
 import { useAuthentication } from '~/features/auth/authentication-context';
 import { consumeGoogleRedirectParams } from '~/features/auth/components/google-sign-in-button';
@@ -11,6 +11,7 @@ export function useLoginView() {
   const { t } = useLingui();
   const navigate = useNavigate();
   const { login } = useAuthentication();
+  const [pendingMethod, setPendingMethod] = useState<'password' | 'google' | null>(null);
 
   const form = useForm({
     initialValues: {
@@ -24,6 +25,7 @@ export function useLoginView() {
   });
 
   function handleGoogleCode(code: string, redirectUri?: string) {
+    setPendingMethod('google');
     login.mutate(
       { code, redirectUri },
       {
@@ -33,6 +35,9 @@ export function useLoginView() {
         onError: (error) => {
           const { detail, title } = parseApiError(error);
           alerts.error(detail ?? title ?? t`Could not sign in with Google. Please try again.`, t`Google sign-in failed`);
+        },
+        onSettled: () => {
+          setPendingMethod(null);
         }
       }
     );
@@ -56,22 +61,34 @@ export function useLoginView() {
   }, []);
 
   const handleSubmit = form.onSubmit((data) => {
-    login.mutate(data, {
-      onSuccess: () => {
-        navigate({ to: '/dashboard' });
+    setPendingMethod('password');
+    login.mutate(
+      {
+        username: data.username.trim(),
+        password: data.password
       },
-      onError: (error) => {
-        const { detail, title } = parseApiError(error);
-        alerts.error(detail ?? title ?? t`Invalid username or password`, t`Error while logging in`);
-        form.setFieldValue('password', '');
-        form.getInputNode('password')?.focus();
+      {
+        onSuccess: () => {
+          navigate({ to: '/dashboard' });
+        },
+        onError: (error) => {
+          const { detail, title } = parseApiError(error);
+          alerts.error(detail ?? title ?? t`Invalid username or password`, t`Error while logging in`);
+          form.setFieldValue('password', '');
+          form.getInputNode('password')?.focus();
+        },
+        onSettled: () => {
+          setPendingMethod(null);
+        }
       }
-    });
+    );
   });
 
   return {
     form,
     isPending: login.isPending,
+    isGooglePending: login.isPending && pendingMethod === 'google',
+    isPasswordPending: login.isPending && pendingMethod === 'password',
     handleSubmit,
     handleGoogleError
   };

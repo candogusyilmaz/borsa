@@ -19,6 +19,7 @@ export function MemberShell({ children }: { children: ReactNode }) {
 
     previousPathname.current = pathname;
     contentViewport.current?.scrollTo(0, 0);
+    window.scrollTo(0, 0);
   }, [pathname]);
 
   return (

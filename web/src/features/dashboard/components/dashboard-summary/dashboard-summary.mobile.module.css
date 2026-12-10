@@ -16,12 +16,6 @@
   border-block-end: 1px solid var(--app-border-subtle);
 }
 
-.balanceCurrency {
-  padding: 0;
-  background: transparent;
-  font: inherit;
-}
-
 .balanceCurrency::before {
   margin-inline-end: 0.375rem;
   content: '·';
@@ -36,8 +30,11 @@
   margin-block: 0.45rem 0;
 }
 
-.inlineDaily,
-.inlineWin {
+.balanceChange + .balanceChange {
+  margin-block-start: 0.25rem;
+}
+
+.inlineDaily {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: baseline;
@@ -46,6 +43,9 @@
 
 .inlineWin {
   display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.125rem 0.375rem;
 }
 
 .inlineWin .metricDetail {
@@ -69,7 +69,17 @@
   color: inherit;
   font: inherit;
   text-align: start;
+  text-decoration: underline;
+  text-decoration-color: var(--app-border-strong);
+  text-decoration-style: dotted;
+  text-underline-offset: 3px;
   cursor: pointer;
+  touch-action: manipulation;
+  transition: opacity var(--app-motion-fast) var(--app-ease);
+}
+
+.realized:active {
+  opacity: 0.72;
 }
 
 .realizedToggle::after {

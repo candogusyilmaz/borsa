@@ -58,8 +58,8 @@ export function TradeSearch({ model, compact = true }: { model: TradesListModel;
       aria-label={t`Search trades`}
       placeholder={compact ? t`Search symbol…` : t`Search trades`}
       size={compact ? 'xs' : undefined}
-      radius={8}
-      leftSection={<IconSearch size={15} />}
+      radius={compact ? 8 : 'sm'}
+      leftSection={<IconSearch size={15} aria-hidden="true" />}
       rightSection={
         filters.query ? (
           <CloseButton
@@ -84,7 +84,7 @@ export function TradePageSize({ model, compact }: { model: TradesListModel; comp
   return (
     <Select
       aria-label={t`Trades per page`}
-      className={compact ? styles.pageSize : undefined}
+      className={compact ? styles.pageSize : styles.filterPageSize}
       size={compact ? 'xs' : undefined}
       allowDeselect={false}
       data={[10, 20, 50].map((size) => ({ value: String(size), label: t`${size} per page` }))}
@@ -113,7 +113,7 @@ export function PortfolioTradePagination({ model }: { model: TradesListModel }) 
             aria-label={t`Previous page`}
             disabled={currentPage <= 1}
             onClick={() => setPage(currentPage - 1)}>
-            <IconChevronLeft size={15} />
+            <IconChevronLeft size={15} aria-hidden="true" />
           </ActionIcon>
           <output>
             {format.number(currentPage)} / {format.number(pages)}
@@ -124,7 +124,7 @@ export function PortfolioTradePagination({ model }: { model: TradesListModel }) 
             aria-label={t`Next page`}
             disabled={currentPage >= pages}
             onClick={() => setPage(currentPage + 1)}>
-            <IconChevronRight size={15} />
+            <IconChevronRight size={15} aria-hidden="true" />
           </ActionIcon>
         </nav>
       )}
@@ -152,10 +152,10 @@ export function TradeRowsState({ model, children }: { model: TradesListModel; ch
   if (model.result.isError) {
     return (
       <InlineState
-        className={styles.state}
+        className={`${styles.state} ${styles.errorState}`}
         error
         action={
-          <Button variant="default" onClick={() => void model.result.refetch()}>
+          <Button variant="default" loading={model.result.isFetching} onClick={() => void model.result.refetch()}>
             <Trans>Try again</Trans>
           </Button>
         }>

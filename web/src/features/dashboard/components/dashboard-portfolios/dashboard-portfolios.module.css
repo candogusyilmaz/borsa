@@ -42,7 +42,6 @@
 }
 
 .sectionHeading small,
-.sectionLink,
 .detailList small,
 .listNote {
   color: var(--mantine-color-dimmed);
@@ -59,9 +58,12 @@
   padding: 0;
   border: 0;
   background: transparent;
+  color: var(--mantine-color-dimmed);
   font: 500 0.75rem/1.3 var(--mantine-font-family);
   text-decoration: none;
   cursor: pointer;
+  touch-action: manipulation;
+  transition: color var(--app-motion-fast) var(--app-ease);
 }
 
 .sectionLink:hover {
@@ -72,7 +74,7 @@
 
 .detailList {
   list-style: none;
-  margin: 0;
+  margin: 0 -0.5rem;
   padding: 0;
 }
 
@@ -99,12 +101,17 @@
   font-variant-numeric: tabular-nums;
   text-align: start;
   text-decoration: none;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   cursor: pointer;
+  transition: background-color var(--app-motion-fast) var(--app-ease);
 }
 
 .detailRow:hover {
   background: var(--app-surface-hover);
+}
+
+.detailRow:active {
+  background: var(--app-surface-selected);
 }
 
 .portfolioRow {
@@ -123,12 +130,6 @@
   min-inline-size: 0;
 }
 
-.positionName > :first-child {
-  inline-size: 2rem;
-  block-size: 2rem;
-  border-radius: 50%;
-}
-
 .positionIdentity {
   min-inline-size: 0;
 }
@@ -140,12 +141,17 @@
 }
 
 .detailValue {
-  max-inline-size: 15ch;
+  flex: none;
   text-align: end;
+}
+
+.detailValue strong {
+  white-space: nowrap;
 }
 
 .detailValue small {
   font-weight: 500;
+  white-space: nowrap;
 }
 
 .rowChevron {
@@ -168,7 +174,7 @@
   display: block;
   block-size: 100%;
   border-radius: inherit;
-  background: var(--app-accent);
+  background: var(--app-weight-fill);
 }
 
 .listNote {
@@ -216,8 +222,11 @@
 
 @media (pointer: coarse) {
   .sectionLink {
-    display: flex;
+    display: inline-flex;
     min-block-size: 44px;
+    min-inline-size: 44px;
+    justify-content: flex-end;
     align-items: center;
+    padding-inline: 0.25rem;
   }
 }

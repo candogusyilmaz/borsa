@@ -7,15 +7,47 @@
 }
 
 .assetColumn {
-  width: 36%;
+  width: 34%;
 }
 
 .table[data-portfolios] .assetColumn {
-  width: 27%;
+  width: 24%;
 }
 
 .portfolioColumn {
+  width: 16%;
+}
+
+.quantityColumn {
+  width: 16%;
+}
+
+.priceColumn {
+  width: 15%;
+}
+
+.valueColumn {
   width: 17%;
+}
+
+.returnColumn {
+  width: 18%;
+}
+
+.table[data-portfolios] .quantityColumn {
+  width: 15%;
+}
+
+.table[data-portfolios] .priceColumn {
+  width: 15%;
+}
+
+.table[data-portfolios] .valueColumn {
+  width: 15%;
+}
+
+.table[data-portfolios] .returnColumn {
+  width: 15%;
 }
 
 .table th,
@@ -23,7 +55,7 @@
   padding-inline: 0.75rem;
   border-bottom: 1px solid var(--app-border-subtle);
   text-align: end;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .table tr > :first-child {
@@ -41,10 +73,33 @@
 
 .table thead th {
   padding-block: 0.75rem;
-  color: var(--mantine-color-dimmed);
+  color: var(--app-text-muted);
   font-size: 0.6875rem;
   font-weight: 500;
   line-height: 1rem;
+  white-space: nowrap;
+}
+
+.sortButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color var(--app-motion-fast) var(--app-ease);
+}
+
+.sortButton:hover {
+  color: var(--app-text);
+}
+
+.sortEnd {
+  justify-content: flex-end;
 }
 
 .table tbody tr {
@@ -52,23 +107,16 @@
 }
 
 .table tbody tr > * {
-  padding-block: 1rem;
+  padding-block: 0.9375rem;
   font-size: 0.875rem;
   font-weight: 400;
   line-height: 1.25rem;
-}
-
-.table tbody tr > :first-child {
-  border-radius: 12px 0 0 12px;
-}
-
-.table tbody tr > :last-child {
-  border-radius: 0 12px 12px 0;
+  transition: background-color var(--app-motion-fast) var(--app-ease);
 }
 
 .table tbody tr:hover > *,
 .table tbody tr:focus-within > * {
-  background: var(--mantine-color-default-hover);
+  background: var(--app-surface-hover);
 }
 
 .table tbody tr[data-highlighted] > * {
@@ -76,12 +124,14 @@
 }
 
 .rowTrigger {
+  flex: none;
   padding: 0;
   border: 0;
   background: transparent;
   color: inherit;
   font: inherit;
   font-weight: 600;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -93,28 +143,35 @@
 
 .table small {
   display: block;
-  color: var(--mantine-color-dimmed);
+  color: var(--app-text-muted);
   font-size: 0.6875rem;
   line-height: 1rem;
 }
 
-.assetName {
+.table .assetName {
   overflow: hidden;
   font-size: 0.75rem;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
+.marketTable thead th {
+  position: sticky;
+  z-index: 1;
+  top: 0;
+  background: var(--app-canvas);
+}
+
 .marketTable .assetColumn {
-  width: 30%;
+  width: 28%;
 }
 
 .marketTable .quantityColumn {
-  width: 16%;
+  width: 17%;
 }
 
 .marketTable .priceColumn {
-  width: 14%;
+  width: 15%;
 }
 
 .marketTable .valueColumn {
@@ -127,30 +184,17 @@
 
 .marketTable th,
 .marketTable td {
-  padding-inline: clamp(0.3125rem, 0.8vw, 0.75rem);
-  border-color: var(--app-border-subtle);
+  padding-inline: clamp(0.375rem, 0.8vw, 0.75rem);
 }
 
 .marketTable tbody tr > * {
   padding-block: 0.875rem;
 }
 
-.marketTable thead th,
-.marketTable small,
-.marketTable .assetName {
-  color: var(--app-text-muted);
-}
-
-.marketTable .rowTrigger {
-  flex: none;
-  white-space: nowrap;
-}
-
-.marketTable tbody tr:hover > *,
-.marketTable tbody tr:focus-within > * {
-  background: var(--app-surface-hover);
-}
-
 .marketTable tbody tr[data-selected] > * {
   background: var(--app-surface-selected);
+}
+
+.marketTable tbody tr[data-selected] > :first-child {
+  box-shadow: inset 2px 0 0 var(--mantine-color-brand-filled);
 }

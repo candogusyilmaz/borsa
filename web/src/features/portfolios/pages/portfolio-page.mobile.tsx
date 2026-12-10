@@ -17,13 +17,13 @@ export function PortfolioPageMobile({ model }: { model: PortfolioViewModel }) {
         <h1>
           <PortfolioSelector className={styles.titleButton}>
             {model.name || t`Portfolio`}
-            <IconChevronDown size={16} aria-hidden="true" />
+            <IconChevronDown size={16} stroke={1.75} aria-hidden="true" />
           </PortfolioSelector>
         </h1>
-        <PortfolioMenu portfolioId={model.portfolioId} />
+        <PortfolioMenu portfolioId={model.portfolioId} portfolioName={model.name} disabled={model.report.isError} />
       </div>
       <PortfolioOverview query={model.report} positions={model.positions} />
-      <PortfolioActions portfolioId={model.portfolioId} />
+      <PortfolioActions portfolioId={model.portfolioId} disabled={model.report.isError} />
       <PortfolioSectionsMobile model={model} />
     </div>
   );

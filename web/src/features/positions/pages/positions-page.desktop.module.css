@@ -17,10 +17,6 @@
   --button-height-sm: 2.25rem;
   --button-padding-x-sm: 1rem;
   --button-radius: 0.75rem;
-  --button-bg: var(--mantine-color-brand-filled);
-  --button-color: var(--app-on-primary);
-  --button-hover: var(--mantine-color-brand-filled-hover);
-  --button-hover-color: var(--app-on-primary);
   font-size: 0.75rem;
   font-weight: 600;
 }
@@ -37,6 +33,7 @@
 
 .controls {
   flex: 0 1 auto;
+  margin-inline-start: auto;
   gap: 0.625rem;
   min-inline-size: 0;
   max-inline-size: 100%;
@@ -66,7 +63,8 @@
 .select select {
   min-block-size: 1.875rem;
   max-inline-size: 100%;
-  padding: 0.25rem 0.625rem 0.25rem 1.875rem;
+  padding-block: 0.25rem;
+  padding-inline: 1.875rem 0.625rem;
   border: 1px solid var(--app-border-subtle);
   border-radius: 0.5rem;
   background: var(--app-surface-secondary);
@@ -74,10 +72,18 @@
   font-size: 0.75rem;
   font-weight: 500;
   cursor: pointer;
+  transition:
+    border-color var(--app-motion-fast) var(--app-ease),
+    background-color var(--app-motion-fast) var(--app-ease);
+}
+
+.select select:hover {
+  border-color: var(--app-border-strong);
+  background: var(--app-surface-hover);
 }
 
 .select select:focus {
-  border-color: var(--app-text-muted);
+  border-color: var(--app-accent);
 }
 
 .select option {
@@ -101,6 +107,7 @@
 
 @media (pointer: coarse) {
   .select select {
+    min-block-size: 44px;
     font-size: 1rem;
   }
 }

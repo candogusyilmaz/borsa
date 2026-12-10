@@ -100,9 +100,14 @@ html {
 
 body {
   margin: 0;
+  caret-color: var(--app-accent);
   font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
   font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
+}
+
+a {
+  text-underline-offset: 0.16em;
 }
 
 a,
@@ -156,11 +161,13 @@ input[inputmode='numeric'] {
 @media (pointer: coarse) {
   .mantine-Button-root,
   .mantine-ActionIcon-root,
+  .mantine-CloseButton-root,
   .mantine-Menu-item {
     min-height: 44px;
   }
 
-  .mantine-ActionIcon-root {
+  .mantine-ActionIcon-root,
+  .mantine-CloseButton-root {
     min-width: 44px;
   }
 
@@ -188,6 +195,11 @@ input[inputmode='numeric'] {
 .mantine-Notification-root {
   background: var(--app-surface-elevated);
   border-color: var(--app-border-subtle);
+}
+
+.mantine-Notifications-root {
+  padding-top: env(safe-area-inset-top);
+  padding-inline-end: env(safe-area-inset-right);
 }
 
 .mantine-Combobox-option[data-checked] {
@@ -239,6 +251,7 @@ input[inputmode='numeric'] {
 
 @media (prefers-reduced-motion: reduce) {
   :root {
+    --app-motion-fast: 1ms;
     --app-motion-slow: 1ms;
   }
 

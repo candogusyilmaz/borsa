@@ -3,7 +3,8 @@
   align-items: center;
   justify-content: center;
   min-height: 100dvh;
-  padding: 24px 16px;
+  padding: max(24px, env(safe-area-inset-top)) max(16px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
   background: var(--mantine-color-body);
   font-family: var(--mantine-font-family);
 }
@@ -94,27 +95,29 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
-  height: 36px;
+  min-block-size: 36px;
   padding: 0 14px;
   border-radius: 8px;
+  font-family: inherit;
   font-size: 0.8125rem;
   font-weight: 500;
   text-decoration: none;
   cursor: pointer;
+  touch-action: manipulation;
   transition:
-    background-color 140ms ease,
-    border-color 140ms ease,
-    opacity 140ms ease;
+    background-color var(--app-motion-fast) var(--app-ease),
+    border-color var(--app-motion-fast) var(--app-ease),
+    transform var(--app-motion-fast) var(--app-ease);
 }
 
 .primaryButton {
   border: 1px solid transparent;
-  background: var(--mantine-color-text);
-  color: var(--mantine-color-body);
+  background: var(--mantine-color-brand-filled);
+  color: var(--app-on-primary);
 }
 
 .primaryButton:hover {
-  opacity: 0.88;
+  background: var(--mantine-color-brand-filled-hover);
 }
 
 .secondaryButton {
@@ -126,6 +129,11 @@
 .secondaryButton:hover {
   background: var(--mantine-color-default-hover);
   border-color: var(--app-border-strong);
+}
+
+.primaryButton:active,
+.secondaryButton:active {
+  transform: scale(0.98);
 }
 
 .details {
@@ -154,6 +162,22 @@
 
 .summary:hover {
   color: var(--mantine-color-text);
+}
+
+.chevron {
+  transition: transform var(--app-motion-fast) var(--app-ease);
+}
+
+.details[open] .chevron {
+  transform: rotate(180deg);
+}
+
+@media (pointer: coarse) {
+  .primaryButton,
+  .secondaryButton,
+  .summary {
+    min-block-size: 44px;
+  }
 }
 
 .code {

@@ -68,9 +68,15 @@ export function LinkedPortfolios({ linkedPortfolios, currency, canCreatePortfoli
                 <span className={styles.detailValue}>
                   <strong
                     title={member.pricedMarketValue == null ? undefined : format.toCurrency(member.pricedMarketValue, false, currency)}>
-                    {member.pricedMarketValue == null ? '—' : format.toCurrency(member.pricedMarketValue, isMobile, currency)}
+                    {member.pricedMarketValue == null ? (
+                      <span role="img" aria-label={t`Unavailable`}>
+                        —
+                      </span>
+                    ) : (
+                      format.toCurrency(member.pricedMarketValue, isMobile, currency)
+                    )}
                   </strong>
-                  {member.valuedPositionCount !== member.openPositionCount && (
+                  {member.valuedPositionCount > 0 && member.valuedPositionCount !== member.openPositionCount && (
                     <small>
                       <Trans>Priced subtotal</Trans>
                     </small>

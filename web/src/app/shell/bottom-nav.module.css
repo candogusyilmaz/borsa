@@ -35,9 +35,16 @@
   text-align: center;
   text-decoration: none;
   cursor: pointer;
+  transition:
+    color var(--app-motion-fast) var(--app-ease),
+    opacity var(--app-motion-fast) var(--app-ease);
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;
+}
+
+.tab:active {
+  opacity: 0.7;
 }
 
 .tab svg {
@@ -56,7 +63,7 @@
 
 .tab:focus-visible {
   outline-offset: -2px;
-  border-radius: 8px;
+  border-radius: var(--mantine-radius-md);
 }
 
 @media (forced-colors: active) {

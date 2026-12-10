@@ -1,5 +1,6 @@
 import { msg } from '@lingui/core/macro';
 import { getCollator } from '~/shared/format/format';
+import { normalizeSearchText } from '~/shared/utils/search';
 import type { Position } from './hooks/use-positions-view';
 
 export type PositionOrder = 'value' | 'symbol' | 'profit' | 'return-high' | 'return-low';
@@ -12,14 +13,6 @@ export const POSITION_SORT_OPTIONS = [
   { value: 'return-low', label: msg({ message: 'Lowest return (%)', comment: 'Sort by unrealized percentage return, smallest first' }) }
 ] as const;
 
-function searchable(value: string) {
-  return value
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .replace(/\u0131/g, 'i');
-}
-
 function compareNumbers(a: number | null | undefined, b: number | null | undefined, direction: number) {
   if (a == null) return b == null ? 0 : 1;
   if (b == null) return -1;
@@ -27,10 +20,12 @@ function compareNumbers(a: number | null | undefined, b: number | null | undefin
 }
 
 export function getPositionsPageData(positions: Position[], search: string, order: PositionOrder, locale: string) {
-  const term = searchable(search.trim());
+  const term = normalizeSearchText(search.trim());
   const collator = getCollator(locale);
   return positions
-    .filter(({ asset, portfolio }) => !term || [asset.symbol, asset.name, portfolio.name].some((item) => searchable(item).includes(term)))
+    .filter(
+      ({ asset, portfolio }) => !term || [asset.symbol, asset.name, portfolio.name].some((item) => normalizeSearchText(item).includes(term))
+    )
     .sort((a, b) => {
       let byMetric = 0;
       switch (order) {

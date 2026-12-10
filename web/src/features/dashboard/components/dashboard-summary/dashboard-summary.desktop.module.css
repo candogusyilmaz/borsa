@@ -17,7 +17,11 @@
 }
 
 .balanceChange {
-  margin-block: 0.7rem 0;
+  margin-block: 0.625rem 0;
+}
+
+.balanceChange + .balanceChange {
+  margin-block-start: 0.25rem;
 }
 
 .daily,
@@ -37,7 +41,8 @@
 }
 
 .periodSwitch {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
   margin-block-start: 0.35rem;
   padding: 0;
   border: 0;
@@ -48,6 +53,8 @@
   letter-spacing: normal;
   text-align: start;
   cursor: pointer;
+  touch-action: manipulation;
+  transition: color var(--app-motion-fast) var(--app-ease);
 }
 
 .periodSwitch:hover {
@@ -56,12 +63,19 @@
   text-underline-offset: 2px;
 }
 
-@media (width < 58em) {
+@media (max-width: $mantine-breakpoint-md) {
   .summary {
     grid-template-columns: minmax(0, 1.55fr) repeat(3, minmax(0, 1fr));
   }
 
   .balanceValue {
     font-size: 1.875rem;
+  }
+}
+
+@media (pointer: coarse) {
+  .periodSwitch {
+    min-block-size: 44px;
+    margin-block-start: 0;
   }
 }

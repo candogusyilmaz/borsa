@@ -5,7 +5,14 @@ import { useFormat } from '~/shared/format/use-format';
 
 type Period = 'monthly' | 'weekly';
 
-export function useEarningsOverview(portfolioId: string, profit: components['schemas']['NativeProfit'][]) {
+export interface ReportStatus {
+  isPending: boolean;
+  isError: boolean;
+  isFetching?: boolean;
+  refetch: () => unknown;
+}
+
+export function useEarningsOverview(portfolioId: string, profit: components['schemas']['NativeProfit'][], reportStatus?: ReportStatus) {
   const format = useFormat();
   const [period, setPeriod] = useState<Period>('monthly');
   const [anchor, setAnchor] = useState<string>();
@@ -24,7 +31,7 @@ export function useEarningsOverview(portfolioId: string, profit: components['sch
   );
 
   const series = trades.data;
-  const bars = (series?.points ?? []).map(({ startDate, profit: pointProfit, saleCount }, index) => ({
+  const bars = (series?.points ?? []).map(({ startDate, profit: pointProfit, saleCount, coveredSaleCount }, index) => ({
     index,
     label: format.date(new Date(startDate), { timeZone: 'UTC', ...(monthly ? { month: 'short' } : { weekday: 'short' }) }),
     fullLabel: format.date(new Date(startDate), {
@@ -32,7 +39,8 @@ export function useEarningsOverview(portfolioId: string, profit: components['sch
       ...(monthly ? { month: 'long', year: 'numeric' } : { dateStyle: 'long' })
     }),
     profit: pointProfit,
-    saleCount
+    saleCount,
+    coveredSaleCount: coveredSaleCount ?? saleCount
   }));
   const numeric = bars.flatMap(({ profit: pointProfit }) => (pointProfit == null ? [] : [pointProfit]));
   const high = Math.max(0, ...numeric);
@@ -40,6 +48,7 @@ export function useEarningsOverview(portfolioId: string, profit: components['sch
   const span = high - low;
   const baseline = span > 0 ? 4 + (-low / span) * 92 : 50;
   const active = bars[selectedBar ?? Math.max(0, ...bars.filter(({ saleCount }) => saleCount > 0).map(({ index }) => index))];
+  const yearLabel = series ? format.date(new Date(series.from), { year: 'numeric', timeZone: 'UTC' }) : '';
   const weekLabel = series
     ? format.dateRange(new Date(series.from), new Date(new Date(series.to).getTime() - 86_400_000), {
         month: 'short',
@@ -69,12 +78,14 @@ export function useEarningsOverview(portfolioId: string, profit: components['sch
     monthly,
     currencies,
     currency,
+    reportStatus,
     trades,
     series,
     bars,
     span,
     baseline,
     active,
+    yearLabel,
     weekLabel,
     selectBar,
     navigate,

@@ -1,6 +1,7 @@
 import { msg } from '@lingui/core/macro';
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { Button, SegmentedControl, Select, Skeleton } from '@mantine/core';
+import { InlineState } from '~/shared/components/inline-state/inline-state';
 import type { ChartRange } from '../../hooks/use-dashboard-view';
 import { PerformancePlot, type PerformancePlotConfig } from './performance-plot';
 import desktopStyles from './trade-performance-chart.desktop.module.css';
@@ -54,7 +55,11 @@ export function TradePerformanceChartDesktop({ chart }: { chart: PerformanceChar
           {chart.trades.isSuccess && count > 0 && (
             <output className={styles.chartSummary}>
               <strong className={styles.chartTotal} data-tone={chart.totalTone}>
-                {chart.cumulativeFormatted}
+                {chart.cumulativeFormatted ?? (
+                  <span role="img" aria-label={t`Unavailable`}>
+                    —
+                  </span>
+                )}
               </strong>
               {chart.rangeLabel}
               {chart.hasPartialCoverage && (
@@ -79,6 +84,7 @@ export function TradePerformanceChartDesktop({ chart }: { chart: PerformanceChar
           {chart.currencies.length > 1 && (
             <Select
               size="xs"
+              className={styles.chartCurrency}
               aria-label={t`Realized P&L currency`}
               value={chart.currency}
               data={chart.currencies}
@@ -97,16 +103,22 @@ export function TradePerformanceChartDesktop({ chart }: { chart: PerformanceChar
         </div>
       </div>
       <div className={styles.chartSurface}>
-        {chart.trades.isPending && <Skeleton className={styles.chart} aria-label={t`Loading performance chart`} />}
+        {chart.trades.isPending && (
+          <output className={styles.loadingState} aria-label={t`Loading performance chart`}>
+            <Skeleton className={styles.chart} />
+          </output>
+        )}
         {chart.trades.isError && (
-          <div className={styles.state}>
-            <p role="alert">
-              <Trans>Could not load realized performance.</Trans>
-            </p>
-            <Button variant="default" onClick={() => void chart.trades.refetch()}>
-              <Trans>Try again</Trans>
-            </Button>
-          </div>
+          <InlineState
+            className={styles.state}
+            error
+            action={
+              <Button variant="default" loading={chart.trades.isFetching} onClick={() => void chart.trades.refetch()}>
+                <Trans>Try again</Trans>
+              </Button>
+            }>
+            <Trans>Could not load realized performance.</Trans>
+          </InlineState>
         )}
         {chart.trades.isSuccess &&
           (chart.count > 0 ? (

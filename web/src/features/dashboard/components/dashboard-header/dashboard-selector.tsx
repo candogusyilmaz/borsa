@@ -1,6 +1,5 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { Button, Menu } from '@mantine/core';
-import { useDisclosure } from '@mantine/hooks';
 import { IconCheck, IconChevronDown, IconPlus, IconTrendingUp } from '@tabler/icons-react';
 import clsx from 'clsx';
 import { ResponsiveOverlay } from '~/shared/components/responsive-overlay/responsive-overlay';
@@ -9,10 +8,15 @@ import { useCreateNewDashboardModalStore } from '../../workflows/create-dashboar
 import mobileStyles from './dashboard-header.mobile.module.css';
 import styles from './dashboard-header.module.css';
 
-function useDashboardSelector(model: DashboardModel) {
+interface DashboardSelectorProps {
+  model: DashboardModel;
+  opened: boolean;
+  picker: { open: () => void; close: () => void; set: (value: boolean) => void };
+}
+
+function useDashboardSelector({ model, opened, picker }: DashboardSelectorProps) {
   const { t } = useLingui();
   const openCreate = useCreateNewDashboardModalStore((store) => store.open);
-  const [opened, picker] = useDisclosure();
   const fallback = t`Dashboard`;
   const title = model.selected?.name || fallback;
 
@@ -38,9 +42,9 @@ function useDashboardSelector(model: DashboardModel) {
   };
 }
 
-export function DashboardSelectorMobile({ model }: { model: DashboardModel }) {
+export function DashboardSelectorMobile(props: DashboardSelectorProps) {
   const { t } = useLingui();
-  const selector = useDashboardSelector(model);
+  const selector = useDashboardSelector(props);
 
   return (
     <>
@@ -53,24 +57,26 @@ export function DashboardSelectorMobile({ model }: { model: DashboardModel }) {
           aria-expanded={selector.opened}
           title={selector.title}>
           <span className={mobileStyles.titleMark} aria-hidden="true">
-            <IconTrendingUp size={14} stroke={2.25} />
+            <IconTrendingUp size={14} stroke={2} />
           </span>
           <span className={mobileStyles.titleText}>{selector.title}</span>
-          <IconChevronDown size={16} stroke={1.6} aria-hidden="true" />
+          <IconChevronDown size={16} stroke={1.75} aria-hidden="true" />
         </button>
       </h1>
       <ResponsiveOverlay opened={selector.opened} onClose={selector.picker.close} title={t`Dashboards`}>
-        <ul className={mobileStyles.picker}>
-          {selector.dashboards.map(({ id, name }) => (
-            <li key={id}>
-              <button type="button" aria-current={id === selector.selectedId || undefined} onClick={() => selector.select(id)}>
-                {name || selector.fallback}
-                {id === selector.selectedId && <IconCheck size={16} aria-hidden="true" />}
-              </button>
-            </li>
-          ))}
-        </ul>
-        <Button fullWidth radius="xl" leftSection={<IconPlus size={16} />} onClick={selector.create}>
+        {selector.dashboards.length > 0 && (
+          <ul className={mobileStyles.picker}>
+            {selector.dashboards.map(({ id, name }) => (
+              <li key={id}>
+                <button type="button" aria-current={id === selector.selectedId || undefined} onClick={() => selector.select(id)}>
+                  {name || selector.fallback}
+                  {id === selector.selectedId && <IconCheck size={16} aria-hidden="true" />}
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <Button fullWidth variant="default" leftSection={<IconPlus size={16} aria-hidden="true" />} onClick={selector.create}>
           <Trans>New dashboard</Trans>
         </Button>
       </ResponsiveOverlay>
@@ -78,16 +84,16 @@ export function DashboardSelectorMobile({ model }: { model: DashboardModel }) {
   );
 }
 
-export function DashboardSelectorDesktop({ model }: { model: DashboardModel }) {
-  const selector = useDashboardSelector(model);
+export function DashboardSelectorDesktop(props: DashboardSelectorProps) {
+  const selector = useDashboardSelector(props);
 
   return (
     <h1 className={styles.title}>
-      <Menu opened={selector.opened} onChange={selector.picker.set} position="bottom-start" width={288} radius="lg">
+      <Menu opened={selector.opened} onChange={selector.picker.set} position="bottom-start" width={288} radius="md">
         <Menu.Target>
           <button type="button" className={styles.titleButton}>
             <span>{selector.title}</span>
-            <IconChevronDown size={16} stroke={1.6} aria-hidden="true" />
+            <IconChevronDown size={16} stroke={1.75} aria-hidden="true" />
           </button>
         </Menu.Target>
         <Menu.Dropdown>
@@ -106,7 +112,7 @@ export function DashboardSelectorDesktop({ model }: { model: DashboardModel }) {
             </Menu.Item>
           ))}
           {selector.dashboards.length > 0 && <Menu.Divider />}
-          <Menu.Item leftSection={<IconPlus size={16} />} onClick={selector.create}>
+          <Menu.Item leftSection={<IconPlus size={16} aria-hidden="true" />} onClick={selector.create}>
             <Trans>New dashboard</Trans>
           </Menu.Item>
         </Menu.Dropdown>

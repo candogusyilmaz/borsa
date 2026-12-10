@@ -22,11 +22,16 @@
 
 .row[data-interactive] {
   position: relative;
+  transition: background-color var(--app-motion-fast) var(--app-ease);
 }
 
-.row:hover,
-.row:focus-within {
-  background: var(--mantine-color-default-hover);
+.row[data-interactive]:hover,
+.row[data-interactive]:focus-within {
+  background: var(--app-surface-hover);
+}
+
+.row[data-interactive]:active {
+  background: var(--app-surface-selected);
 }
 
 .rowIdentity {

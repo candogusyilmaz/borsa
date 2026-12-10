@@ -57,6 +57,7 @@ export const theme = createTheme({
     xl: '0 12px 32px rgb(0 0 0 / 0.12)'
   },
   cursorType: 'pointer',
+  respectReducedMotion: true,
   components: {
     Button: Button.extend({ defaultProps: { size: 'sm' } }),
     ActionIcon: ActionIcon.extend({ defaultProps: { size: 36, variant: 'subtle' } }),

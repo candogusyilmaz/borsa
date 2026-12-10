@@ -1,28 +1,25 @@
 import { Trans, useLingui } from '@lingui/react/macro';
-import { Alert, Button, Checkbox, Group, Stack, Text } from '@mantine/core';
+import { Alert, Button, Checkbox, Stack, Text } from '@mantine/core';
 import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { type FormEvent, useState } from 'react';
 import { parseApiError } from '~/api/errors';
 import { $api } from '~/api/openapi';
 import type { components } from '~/api/schema';
 import { alerts } from '~/shared/feedback/alerts';
 import { useFormat } from '~/shared/format/use-format';
+import { TradeBadge } from '../components/trades-list/trade-details';
 import { invalidateInvestmentQueries } from '../invalidate-investment-queries';
+import styles from './undo-trade-form.module.css';
 
-function DetailLine({ label, value, color }: { label: string; value: React.ReactNode; color?: string }) {
-  return (
-    <Group justify="space-between" align="center">
-      <Text c="dimmed" fw={400} fz="sm">
-        {label}
-      </Text>
-      <Text fw={500} fz="sm" c={color}>
-        {value}
-      </Text>
-    </Group>
-  );
-}
-
-export function UndoTradeForm({ trade, onClose }: { trade: components['schemas']['TradeResponse']; onClose: () => void }) {
+export function UndoTradeForm({
+  trade,
+  onClose,
+  onPendingChange
+}: {
+  trade: components['schemas']['TradeResponse'];
+  onClose: () => void;
+  onPendingChange?: (pending: boolean) => void;
+}) {
   const { t } = useLingui();
   const format = useFormat();
   const client = useQueryClient();
@@ -30,61 +27,98 @@ export function UndoTradeForm({ trade, onClose }: { trade: components['schemas']
   const [hasConfirmed, setHasConfirmed] = useState(false);
 
   const mutation = $api.useMutation('post', '/api/portfolios/{portfolioId}/trades/{tradeId}/undo', {
+    onMutate: () => {
+      onPendingChange?.(true);
+    },
     onSuccess: () => {
+      onPendingChange?.(false);
       onClose();
       alerts.success(t`Trade undone for ${symbol}.`);
       return invalidateInvestmentQueries(client);
     },
-    onError: (error) => alerts.error(parseApiError(error).detail ?? t`Could not undo the trade. Try again.`)
+    onError: (error) => {
+      onPendingChange?.(false);
+      const { detail, title } = parseApiError(error);
+      alerts.error(detail ?? title ?? t`Could not undo the trade. Try again.`);
+    }
   });
 
-  const handleFormSubmit = () => {
+  function handleFormSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!hasConfirmed || mutation.isPending) return;
     mutation.mutate({ params: { path: { portfolioId: portfolio.id, tradeId: trade.id } } });
-  };
+  }
 
   return (
-    <Stack>
-      <Text size="lg" fw={500}>
-        <Trans comment="The symbol is the ticker for the selected recorded trade">
-          Undo trade for <strong>{symbol}</strong>
-        </Trans>
-      </Text>
-
-      <div>
-        <Stack gap="xs">
-          <Text size="sm" fw={500}>
-            <Trans>Trade Summary</Trans>
+    <form onSubmit={handleFormSubmit}>
+      <Stack gap="md">
+        <div className={styles.heading}>
+          <Text size="md" fw={500}>
+            <Trans comment="The symbol is the ticker for the selected recorded trade">
+              Undo trade for <strong>{symbol}</strong>
+            </Trans>
           </Text>
-          <DetailLine label={t`Date`} value={format.toFullDateTime(new Date(trade.executedAt))} />
-          <DetailLine label={t`Quantity`} value={format.number(trade.quantity)} />
-          <DetailLine
-            label={t({ comment: 'Unit price of a financial asset', message: 'Price' })}
-            value={format.toCurrency(trade.price, false, currencyCode)}
-          />
-          <DetailLine label={t`Total`} value={format.toCurrency(trade.grossAmount, false, currencyCode)} />
-        </Stack>
-      </div>
+          <TradeBadge type={trade.type} />
+        </div>
 
-      <Alert
-        title={t({ comment: 'Heading before explaining the permanent removal of a recorded trade', message: 'Warning' })}
-        color="loss"
-        variant="light">
-        <Trans>This will permanently remove this trade record. This action cannot be reversed.</Trans>
-      </Alert>
+        <dl className={styles.summary}>
+          <div>
+            <dt>
+              <Trans>Portfolio</Trans>
+            </dt>
+            <dd>{portfolio.name}</dd>
+          </div>
+          <div>
+            <dt>
+              <Trans>Date</Trans>
+            </dt>
+            <dd>
+              <time dateTime={trade.executedAt}>{format.toFullDateTime(new Date(trade.executedAt))}</time>
+            </dd>
+          </div>
+          <div>
+            <dt>
+              <Trans>Quantity</Trans>
+            </dt>
+            <dd>{format.number(trade.quantity, { maximumFractionDigits: 20 })}</dd>
+          </div>
+          <div>
+            <dt>
+              <Trans comment="Unit price of a financial asset">Price</Trans>
+            </dt>
+            <dd>{format.toCurrency(trade.price, false, currencyCode)}</dd>
+          </div>
+          <div>
+            <dt>
+              <Trans>Total</Trans>
+            </dt>
+            <dd>{format.toCurrency(trade.grossAmount, false, currencyCode)}</dd>
+          </div>
+        </dl>
 
-      <Group>
-        <Checkbox label={t`I understand this action is permanent`} onChange={(e) => setHasConfirmed(e.currentTarget.checked)} />
-      </Group>
+        <Alert
+          title={t({ comment: 'Heading before explaining the permanent removal of a recorded trade', message: 'Warning' })}
+          color="loss"
+          variant="light">
+          <Trans>This will permanently remove this trade record. This action cannot be reversed.</Trans>
+        </Alert>
 
-      <Group justify="flex-end">
-        <Button variant="subtle" color="gray" onClick={onClose} disabled={mutation.isPending}>
-          <Trans>Cancel</Trans>
-        </Button>
+        <Checkbox
+          label={t`I understand this action is permanent`}
+          checked={hasConfirmed}
+          disabled={mutation.isPending}
+          onChange={(e) => setHasConfirmed(e.currentTarget.checked)}
+        />
 
-        <Button onClick={handleFormSubmit} color="loss" loading={mutation.isPending} disabled={!hasConfirmed || mutation.isSuccess}>
-          <Trans>Confirm Removal</Trans>
-        </Button>
-      </Group>
-    </Stack>
+        <div className={styles.actions}>
+          <Button type="button" variant="default" onClick={onClose} disabled={mutation.isPending}>
+            <Trans>Cancel</Trans>
+          </Button>
+          <Button type="submit" color="loss" loading={mutation.isPending} disabled={!hasConfirmed}>
+            <Trans>Confirm removal</Trans>
+          </Button>
+        </div>
+      </Stack>
+    </form>
   );
 }

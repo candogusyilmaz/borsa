@@ -28,7 +28,7 @@ export function LoginPage() {
       }
       legal={<AuthLegalNotice />}>
       <div className={styles.formBody}>
-        <GoogleSignInButton onError={model.handleGoogleError} loading={model.isPending} />
+        <GoogleSignInButton onError={model.handleGoogleError} loading={model.isGooglePending} disabled={model.isPasswordPending} />
 
         <div className={styles.divider}>
           <Divider
@@ -37,12 +37,15 @@ export function LoginPage() {
           />
         </div>
 
-        <form className={styles.form} onSubmit={model.handleSubmit} noValidate>
+        <form onSubmit={model.handleSubmit} noValidate>
           <Stack gap={controlSize}>
             <TextInput
               type="email"
               inputMode="email"
               autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
+              disabled={model.isPending}
               size={controlSize}
               label={t`Email`}
               placeholder={t`Enter your email address`}
@@ -51,6 +54,7 @@ export function LoginPage() {
             <PasswordInput
               size={controlSize}
               autoComplete="current-password"
+              disabled={model.isPending}
               visibilityToggleFocusable
               visibilityToggleButtonProps={{
                 'aria-label': t`Toggle password visibility`
@@ -59,7 +63,14 @@ export function LoginPage() {
               placeholder={t`Enter your password`}
               {...model.form.getInputProps('password')}
             />
-            <Button className={styles.submitButton} size={controlSize} radius="sm" loading={model.isPending} type="submit" fullWidth>
+            <Button
+              className={styles.submitButton}
+              size={controlSize}
+              radius="sm"
+              loading={model.isPasswordPending}
+              disabled={model.isGooglePending}
+              type="submit"
+              fullWidth>
               <Trans>Sign in</Trans>
             </Button>
           </Stack>

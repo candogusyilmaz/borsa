@@ -31,10 +31,17 @@
 }
 
 .historyRow {
-  padding-block: 0.625rem;
+  margin-inline: -0.375rem;
+  padding: 0.625rem 0.375rem;
+  border-radius: 6px;
   font-size: 0.75rem;
   line-height: 1rem;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
+  transition: background-color var(--app-motion-fast) var(--app-ease);
+}
+
+.historyRow:hover {
+  background: var(--app-surface-hover);
 }
 
 .historyRow + .historyRow {
@@ -51,11 +58,11 @@
   width: 0.375rem;
   height: 0.375rem;
   border-radius: 50%;
-  background: #10b981;
+  background: var(--app-finance-profit);
 }
 
 .historyDot[data-sale] {
-  background: var(--mantine-color-loss-light-color);
+  background: var(--app-finance-loss);
 }
 
 .historyDate,
@@ -73,12 +80,26 @@
   text-align: end;
 }
 
+.historyActionSlot {
+  display: inline-flex;
+  flex: none;
+  justify-content: flex-end;
+  min-inline-size: 1.75rem;
+}
+
 .historyUndo {
   flex: none;
+  transition: opacity var(--app-motion-fast) var(--app-ease);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .historyRow:not(:hover):not(:focus-within) .historyUndo {
     opacity: 0;
+  }
+}
+
+@media (pointer: coarse) {
+  .historyActionSlot {
+    min-inline-size: 2.75rem;
   }
 }

@@ -12,6 +12,7 @@ interface PortfolioFiltersProps {
 
 export function PortfolioFilters({ portfolios, selected, onSelect, className }: PortfolioFiltersProps) {
   const { t } = useLingui();
+  if (portfolios.length <= 1) return null;
 
   return (
     <fieldset

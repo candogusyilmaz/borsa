@@ -15,7 +15,7 @@
 }
 
 .input.input:focus {
-  border-color: var(--app-text-muted);
+  border-color: var(--app-accent);
 }
 
 @media (pointer: coarse) {

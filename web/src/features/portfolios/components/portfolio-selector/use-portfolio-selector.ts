@@ -22,6 +22,8 @@ export function usePortfolioSelector() {
     choices: portfolios.data,
     isPending: portfolios.isPending,
     isError: portfolios.isError,
+    isFetching: portfolios.isFetching,
+    refetch: portfolios.refetch,
     isEmpty: portfolios.data?.length === 0,
     createPortfolio
   };

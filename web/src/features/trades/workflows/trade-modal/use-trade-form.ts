@@ -1,8 +1,8 @@
 import { useLingui } from '@lingui/react/macro';
 import { useQueryClient } from '@tanstack/react-query';
 import { useParams } from '@tanstack/react-router';
-import { useMemo, useState } from 'react';
-import { parseApiError } from '~/api/errors';
+import { useMemo, useRef, useState } from 'react';
+import { applyFormApiErrors, parseApiError } from '~/api/errors';
 import { $api } from '~/api/openapi';
 import { usePositions } from '~/features/positions';
 import { alerts } from '~/shared/feedback/alerts';
@@ -20,19 +20,36 @@ function decimalUnits(value: string) {
   return BigInt(whole + fraction.padEnd(18, '0'));
 }
 
+function estimateGroupingCount(val: string) {
+  const [whole = ''] = val.trim().split(/[.,]/);
+  const digits = whole.replace(/\D/g, '').length;
+  return digits > 3 ? Math.floor((digits - 1) / 3) : 0;
+}
+
 export function getHeroLayout(val: string) {
   const text = (val.length > 0 ? val : '0').trim();
-  const sizeTier = text.length <= 6 ? 'lg' : text.length <= 9 ? 'md' : 'sm';
-  let emWidth = 0.22;
+  const groupCount = estimateGroupingCount(text);
+  const visualLength = text.length + groupCount;
+  const sizeTier = visualLength <= 6 ? 'lg' : visualLength <= 9 ? 'md' : 'sm';
+  let emWidth = 0.28 + groupCount * 0.3;
   for (const ch of text) emWidth += ch === ',' || ch === '.' ? 0.3 : 0.62;
-  return { sizeTier, widthEm: Math.max(0.9, Math.min(emWidth, 8.6)).toFixed(2) };
+  return { sizeTier, widthEm: Math.max(0.9, Math.min(emWidth, 10.5)).toFixed(2) };
 }
 
 export function getPriceInputWidth(val: string) {
   const text = (val.length > 0 ? val : '0,00').trim();
-  let emWidth = 0.35;
+  const groupCount = estimateGroupingCount(text);
+  let emWidth = 0.4 + groupCount * 0.3;
   for (const ch of text) emWidth += ch === ',' || ch === '.' ? 0.3 : 0.64;
-  return `${Math.max(4.4, Math.min(emWidth, 10)).toFixed(2)}em`;
+  return `${Math.max(4.4, Math.min(emWidth, 11.5)).toFixed(2)}em`;
+}
+
+interface SubmittedTradeSnapshot {
+  side: TradeSide;
+  symbol?: string;
+  quantity: string;
+  price: number;
+  currencyCode?: string;
 }
 
 export function useTradeForm({
@@ -41,7 +58,9 @@ export function useTradeForm({
   initialPortfolioId,
   initialCurrency,
   opened,
-  onClose
+  onClose,
+  onSideChange,
+  onPendingChange
 }: {
   initialSide: TradeSide;
   initialAssetId?: string;
@@ -49,6 +68,8 @@ export function useTradeForm({
   initialCurrency?: string;
   opened: boolean;
   onClose: () => void;
+  onSideChange?: (side: TradeSide) => void;
+  onPendingChange?: (pending: boolean) => void;
 }) {
   const { t } = useLingui();
   const { formatLocale } = useLocale();
@@ -57,9 +78,13 @@ export function useTradeForm({
   const { portfolioId: routePortfolioId } = useParams({ strict: false });
   const client = useQueryClient();
 
-  const portfolios = $api.useQuery('get', '/api/portfolios', {}, { enabled: opened }).data ?? [];
-  const assets = $api.useQuery('get', '/api/assets', {}, { enabled: opened }).data ?? [];
-  const allPositions = usePositions(undefined, opened).data?.positions ?? [];
+  const portfoliosQuery = $api.useQuery('get', '/api/portfolios', {}, { enabled: opened });
+  const assetsQuery = $api.useQuery('get', '/api/assets', {}, { enabled: opened });
+  const positionsQuery = usePositions(undefined, opened);
+
+  const portfolios = portfoliosQuery.data ?? [];
+  const assets = assetsQuery.data ?? [];
+  const allPositions = positionsQuery.data?.positions ?? [];
 
   const [side, setSide] = useState<TradeSide>(initialSide);
   const [chosenPortfolioId, setChosenPortfolioId] = useState<string | undefined>(initialPortfolioId ?? routePortfolioId);
@@ -69,6 +94,8 @@ export function useTradeForm({
   const [storedPrice, setStoredPrice] = useState<ReturnType<typeof updateTradePrice>>();
   const [executedAt, setExecutedAt] = useState<Date>(() => new Date());
   const [note, setNote] = useState('');
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const submittedSnapshot = useRef<SubmittedTradeSnapshot | null>(null);
 
   const activePortfolioId = chosenPortfolioId ?? portfolios[0]?.id;
   const activePortfolio = portfolios.find((p) => p.id === activePortfolioId);
@@ -143,14 +170,17 @@ export function useTradeForm({
     decimalUnits(quantityInput) > decimalUnits(heldPosition.availableQuantity);
 
   const onSuccess = (tradeSide: TradeSide) => {
+    const snap = submittedSnapshot.current;
+    onPendingChange?.(false);
     onClose();
-    const quantity = (quantityInput ?? '').replace('.', numberSeparators.decimalSeparator);
-    const formattedPrice = format.currency(price, {
-      currency: currencyCode,
+    const quantity = (snap?.quantity ?? '').replace('.', numberSeparators.decimalSeparator);
+    const snapPrice = snap?.price ?? 0;
+    const formattedPrice = format.currency(snapPrice, {
+      currency: snap?.currencyCode,
       minimumFractionDigits: 2,
-      maximumFractionDigits: price < 1 ? 8 : 4
+      maximumFractionDigits: snapPrice < 1 ? 8 : 4
     });
-    const symbol = selectedAsset?.symbol;
+    const symbol = snap?.symbol;
     const message = !symbol
       ? t`Trade recorded.`
       : tradeSide === 'Buy'
@@ -161,12 +191,25 @@ export function useTradeForm({
   };
 
   const mutation = $api.useMutation('post', '/api/portfolios/{portfolioId}/trades', {
+    onMutate: () => {
+      setSubmitError(null);
+      onPendingChange?.(true);
+    },
     onSuccess: (_, { body }) => onSuccess(body.type === 'BUY' ? 'Buy' : 'Sell'),
     onError: (error, { body }) => {
+      onPendingChange?.(false);
+      const messages: string[] = [];
+      applyFormApiErrors(error, (_field, message) => {
+        messages.push(message);
+      });
       const { detail, title } = parseApiError(error);
-      alerts.error(
-        detail ?? title ?? (body.type === 'BUY' ? t`Could not record the purchase. Try again.` : t`Could not record the sale. Try again.`)
-      );
+      const fallback =
+        messages[0] ??
+        detail ??
+        title ??
+        (body.type === 'BUY' ? t`Could not record the purchase. Try again.` : t`Could not record the sale. Try again.`);
+      setSubmitError(fallback);
+      alerts.error(fallback);
     }
   });
 
@@ -174,19 +217,25 @@ export function useTradeForm({
   const canSubmit = Boolean(activePortfolioId && selectedAsset && quantityInput && priceInput && !exceedsHeld && !isPending);
 
   function selectAsset(asset: SelectableAsset) {
+    setSubmitError(null);
     setSelectedAssetId(asset.id);
     setCurrencyOverride(asset.currencyCode);
   }
 
   function flipSide() {
+    if (isPending) return;
+    setSubmitError(null);
     const next: TradeSide = side === 'Buy' ? 'Sell' : 'Buy';
     setSide(next);
+    onSideChange?.(next);
     if (next === 'Sell' && selectedAssetId && !portfolioPositions.some((position) => position.asset.id === selectedAssetId)) {
       setSelectedAssetId(undefined);
     }
   }
 
   function selectPortfolio(nextPortfolioId: string) {
+    if (isPending) return;
+    setSubmitError(null);
     setChosenPortfolioId(nextPortfolioId);
     if (side === 'Sell' && selectedAssetId) {
       const stillHeld = allPositions.some((p) => p.portfolio.id === nextPortfolioId && p.asset.id === selectedAssetId && p.quantity > 0);
@@ -195,13 +244,21 @@ export function useTradeForm({
   }
 
   function cycleCurrency() {
-    if (!selectedAsset || selectedAsset.supportedCurrencies.length <= 1) return;
+    if (isPending || !selectedAsset || selectedAsset.supportedCurrencies.length <= 1) return;
+    setSubmitError(null);
     const idx = selectedAsset.supportedCurrencies.indexOf(selectedAsset.currencyCode);
     setCurrencyOverride(selectedAsset.supportedCurrencies[(idx + 1) % selectedAsset.supportedCurrencies.length]);
   }
 
   function submit() {
     if (!canSubmit || !activePortfolioId || !quantityInput || !submittedPrice) return;
+    submittedSnapshot.current = {
+      side,
+      symbol: selectedAsset?.symbol,
+      quantity: quantityInput,
+      price,
+      currencyCode
+    };
     mutation.mutate({
       params: { path: { portfolioId: activePortfolioId } },
       body: {
@@ -214,10 +271,23 @@ export function useTradeForm({
     });
   }
 
+  const assetsLoading = side === 'Sell' ? positionsQuery.isPending : assetsQuery.isPending;
+  const assetsError = side === 'Sell' ? positionsQuery.isError : assetsQuery.isError;
+  const retryAssets = () => {
+    if (side === 'Sell') void positionsQuery.refetch();
+    else void assetsQuery.refetch();
+  };
+
   return {
     portfolios,
+    portfoliosLoading: portfoliosQuery.isPending,
+    portfoliosError: portfoliosQuery.isError,
+    retryPortfolios: () => void portfoliosQuery.refetch(),
     activePortfolio,
     selectableAssets,
+    assetsLoading,
+    assetsError,
+    retryAssets,
     selectedAsset,
     heldPosition,
     side,
@@ -233,16 +303,26 @@ export function useTradeForm({
     exceedsHeld,
     invalidQuantity: qtyValue !== '' && quantityInput == null,
     invalidPrice: priceValue !== '' && priceInput == null,
+    submitError,
     isPending,
     canSubmit,
-    setQtyValue,
+    setQtyValue: (value: string) => {
+      setSubmitError(null);
+      setQtyValue(value);
+    },
     setPriceValue: (value: string) => {
+      setSubmitError(null);
       if (selectedAsset) setStoredPrice(enterTradePrice(selectedAsset, value));
     },
     fillMaxHeld: () => {
+      if (isPending) return;
+      setSubmitError(null);
       if (heldPosition) setQtyValue(heldPosition.availableQuantity);
     },
-    setExecutedAt,
+    setExecutedAt: (date: Date) => {
+      setSubmitError(null);
+      setExecutedAt(date);
+    },
     setNote,
     selectAsset,
     flipSide,

@@ -48,9 +48,11 @@ export function PositionTradeHistory({ model, onUndo }: { model: TradesListModel
                   </small>
                 </div>
                 <strong className={styles.historyAmount}>{format.toCurrency(trade.grossAmount, false, currency)}</strong>
-                {trade.latestRecorded && (
-                  <TradeUndoButton trade={trade} className={styles.historyUndo} size={28} iconSize={14} onUndo={onUndo} />
-                )}
+                <span className={styles.historyActionSlot}>
+                  {trade.latestRecorded && (
+                    <TradeUndoButton trade={trade} className={styles.historyUndo} size={28} iconSize={14} onUndo={onUndo} />
+                  )}
+                </span>
               </li>
             );
           })}

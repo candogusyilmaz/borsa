@@ -29,7 +29,7 @@ export function PositionSearch({ value, onChange, focus, id, rootClassName, inpu
       classNames={{ root: clsx(styles.search, rootClassName), input: clsx(styles.input, inputClassName) }}
       size="xs"
       aria-label={t`Search positions`}
-      placeholder={focus ? t`Search stocks or portfolios…` : t`Search stocks…`}
+      placeholder={t`Search stocks or portfolios…`}
       leftSection={<IconSearch size={14} aria-hidden="true" />}
       rightSection={
         value && (

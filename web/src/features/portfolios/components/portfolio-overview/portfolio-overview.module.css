@@ -1,3 +1,7 @@
+.loadingState {
+  display: block;
+}
+
 .hero,
 .allocationGroup {
   display: grid;
@@ -7,10 +11,14 @@
 .currency {
   display: grid;
   grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-  align-items: center;
+  align-items: start;
   gap: clamp(1.25rem, 4vw, 3.5rem);
   min-width: 0;
   padding-block: 0.6rem 0.9rem;
+}
+
+.currency[data-single] {
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .currency + .currency,
@@ -40,7 +48,6 @@
   line-height: 1.12;
   font-weight: 600;
   letter-spacing: -0.035em;
-  overflow-wrap: anywhere;
 }
 
 .return {
@@ -130,6 +137,7 @@
   border-radius: inherit;
   background: var(--allocation-color);
   content: '';
+  transition: opacity var(--app-motion-fast) var(--app-ease);
 }
 
 .allocationBar button:focus-visible {
@@ -169,12 +177,23 @@
   font: inherit;
   font-size: 0.75rem;
   text-align: start;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color var(--app-motion-fast) var(--app-ease);
 }
 
+.legend button:hover,
 .legend button[data-highlighted] {
-  background: var(--mantine-color-default-hover);
+  background: var(--app-surface-hover);
+}
+
+.legend button:active {
+  background: var(--app-surface-selected);
+}
+
+.expandButton {
+  margin-block-start: 0.5rem;
 }
 
 .legendIdentity,

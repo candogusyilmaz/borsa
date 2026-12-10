@@ -18,17 +18,18 @@ export function AddTradeButton({ compact, className }: { compact?: boolean; clas
   if (compact) {
     return (
       <ActionIcon
+        className={className}
         variant="filled"
         aria-label={t({ comment: 'Accessible label of the compact action to record a buy or sell', message: 'Add trade' })}
         onClick={start}>
-        <IconPlus size={19} />
+        <IconPlus size={18} aria-hidden="true" />
       </ActionIcon>
     );
   }
 
   return (
-    <Button className={clsx(styles.addTrade, className)} radius={8} leftSection={<IconPlus size={15} />} onClick={start}>
-      <Trans comment="Primary action to record a new buy or sell trade">Add Trade</Trans>
+    <Button className={clsx(styles.addTrade, className)} leftSection={<IconPlus size={16} aria-hidden="true" />} onClick={start}>
+      <Trans comment="Primary action to record a new buy or sell trade">Add trade</Trans>
     </Button>
   );
 }

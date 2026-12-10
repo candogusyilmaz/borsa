@@ -58,9 +58,10 @@ export function useDashboardSummary(dashboard: DashboardView) {
   return {
     reportingCurrency,
     partial,
-    balanceHeadline: partial
-      ? t`Priced subtotal`
-      : t({ comment: 'Dashboard headline for the total value of open investments', message: 'Total balance' }),
+    balanceHeadline:
+      partial && valuation.valuedPositionCount > 0
+        ? t`Priced subtotal`
+        : t({ comment: 'Dashboard headline for the total value of open investments', message: 'Total balance' }),
     formattedBalance: valuation.pricedMarketValue == null ? null : format.toCurrency(valuation.pricedMarketValue, false, reportingCurrency),
     valuedPositionCount: valuation.valuedPositionCount,
     openPositionCount: valuation.openPositionCount,

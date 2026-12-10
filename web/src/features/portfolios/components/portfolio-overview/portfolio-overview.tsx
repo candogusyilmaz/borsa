@@ -1,6 +1,6 @@
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { Button, Skeleton, Tooltip } from '@mantine/core';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import type { components } from '~/api/schema';
 import type { Position } from '~/features/positions/hooks/use-positions-view';
 import { getPositionHighlightProps, type PositionHighlight } from '~/features/positions/position-presentation';
@@ -15,23 +15,47 @@ type NativeProfit = components['schemas']['NativeProfit'];
 type PortfolioReport = components['schemas']['PortfolioReport'];
 
 interface OverviewProps {
-  query: { data?: PortfolioReport; isPending: boolean; isError: boolean; refetch: () => unknown };
+  query: { data?: PortfolioReport; isPending: boolean; isError: boolean; isFetching?: boolean; refetch: () => unknown };
   positions: Position[];
   onOpenPosition?: (position: Position) => void;
   highlight?: PositionHighlight;
+  expandedAllocations?: Record<string, boolean>;
+  onToggleAllocationExpanded?: (currencyCode: string) => void;
 }
 
-export function PortfolioOverview({ query, positions, onOpenPosition, highlight }: OverviewProps) {
+function getAllocationEntries(valuation: Valuation, positions: Position[]) {
+  const byId = new Map(positions.map((position) => [position.id, position]));
+  return valuation.allocation.flatMap(({ positionId, weightPercentage }, index) => {
+    const position = byId.get(positionId);
+    if (!position || position.marketValue == null) return [];
+    return [{ position, weightPercentage, colorIndex: index % 6 }];
+  });
+}
+
+export function PortfolioOverview({
+  query,
+  positions,
+  onOpenPosition,
+  highlight,
+  expandedAllocations,
+  onToggleAllocationExpanded
+}: OverviewProps) {
   const { t } = useLingui();
   const format = useFormat();
-  if (query.isPending) return <Skeleton h={140} aria-label={t`Loading portfolio overview`} />;
+  if (query.isPending) {
+    return (
+      <output className={styles.loadingState} aria-label={t`Loading portfolio overview`}>
+        <Skeleton h={140} />
+      </output>
+    );
+  }
   if (query.isError) {
     return (
       <InlineState
         className={styles.state}
         error
         action={
-          <Button variant="default" onClick={() => void query.refetch()}>
+          <Button variant="default" loading={query.isFetching} onClick={() => void query.refetch()}>
             <Trans>Try again</Trans>
           </Button>
         }>
@@ -50,17 +74,27 @@ export function PortfolioOverview({ query, positions, onOpenPosition, highlight 
 
   return (
     <section className={styles.hero} aria-label={t`Portfolio valuation`}>
-      {report.valuations.map((valuation) => (
-        <div className={styles.currency} key={valuation.currencyCode}>
-          <Balance
-            valuation={valuation}
-            profit={report.profitByCurrency.find(({ currencyCode }) => currencyCode === valuation.currencyCode)}
-          />
-          {onOpenPosition && (
-            <Allocation valuation={valuation} positions={positions} onOpenPosition={onOpenPosition} highlight={highlight} />
-          )}
-        </div>
-      ))}
+      {report.valuations.map((valuation) => {
+        const hasAllocation = Boolean(onOpenPosition && getAllocationEntries(valuation, positions).length > 0);
+        return (
+          <div className={styles.currency} data-single={!hasAllocation || undefined} key={valuation.currencyCode}>
+            <Balance
+              valuation={valuation}
+              profit={report.profitByCurrency.find(({ currencyCode }) => currencyCode === valuation.currencyCode)}
+            />
+            {hasAllocation && onOpenPosition && (
+              <Allocation
+                valuation={valuation}
+                positions={positions}
+                onOpenPosition={onOpenPosition}
+                highlight={highlight}
+                expanded={expandedAllocations?.[valuation.currencyCode]}
+                onToggleExpanded={onToggleAllocationExpanded ? () => onToggleAllocationExpanded(valuation.currencyCode) : undefined}
+              />
+            )}
+          </div>
+        );
+      })}
     </section>
   );
 }
@@ -79,14 +113,22 @@ function Balance({ valuation, profit }: { valuation: Valuation; profit?: NativeP
     oldestQuoteAt
   } = valuation;
   const partial = valuedPositionCount < openPositionCount;
+  const showPricedSubtotal = partial && valuedPositionCount > 0;
+  const unavailable = (
+    <span role="img" aria-label={t`Unavailable`}>
+      —
+    </span>
+  );
   const money = (amount: number | null | undefined, signed = false) =>
-    amount == null ? '—' : format.currency(amount, { currency: currencyCode, signDisplay: signed ? 'exceptZero' : undefined });
+    amount == null ? unavailable : format.currency(amount, { currency: currencyCode, signDisplay: signed ? 'exceptZero' : undefined });
+  const hasPartialRealized = profit != null && profit.lifetimeRealized.coveredSaleCount !== profit.lifetimeRealized.saleCount;
+
   return (
     <div className={styles.balance}>
       <dl>
         <div>
           <dt>
-            {partial ? t`Priced subtotal` : t`Invested asset value`} · {currencyCode}
+            {showPricedSubtotal ? t`Priced subtotal` : t`Invested asset value`} · {currencyCode}
           </dt>
           <dd className={styles.balanceValue}>{money(pricedMarketValue)}</dd>
         </div>
@@ -115,28 +157,44 @@ function Balance({ valuation, profit }: { valuation: Valuation; profit?: NativeP
           <dt>
             <Trans>Lifetime realized P&L</Trans>
           </dt>
-          <dd>{money(profit?.lifetimeRealized.profit, true)}</dd>
+          <dd>
+            <FinanceBadge variant="text" tone={getFinanceTone(profit?.lifetimeRealized.profit)}>
+              {money(profit?.lifetimeRealized.profit, true)}
+            </FinanceBadge>
+          </dd>
         </div>
-        {profit && profit.lifetimeRealized.coveredSaleCount !== profit.lifetimeRealized.saleCount && (
-          <div className={styles.cost}>
-            <Trans comment="Sale projection coverage">
-              {profit.lifetimeRealized.coveredSaleCount} of {profit.lifetimeRealized.saleCount} sales covered
-            </Trans>
-          </div>
-        )}
         <div className={styles.cost}>
           <dt>
             <Trans>Lifetime investment P&L</Trans>
           </dt>
-          <dd>{money(profit?.lifetimeInvestmentProfit, true)}</dd>
+          <dd>
+            <FinanceBadge variant="text" tone={getFinanceTone(profit?.lifetimeInvestmentProfit)}>
+              {money(profit?.lifetimeInvestmentProfit, true)}
+            </FinanceBadge>
+          </dd>
         </div>
         <div className={styles.cost}>
           <dt>
             <Trans comment="Personal investment result during a verified market session">Session P&L</Trans>
           </dt>
-          <dd>{profit?.sessionPnl?.sessionProfit == null ? <Trans>Unavailable</Trans> : money(profit.sessionPnl.sessionProfit, true)}</dd>
+          <dd>
+            {profit?.sessionPnl?.sessionProfit == null ? (
+              unavailable
+            ) : (
+              <FinanceBadge variant="text" tone={getFinanceTone(profit.sessionPnl.sessionProfit)}>
+                {money(profit.sessionPnl.sessionProfit, true)}
+              </FinanceBadge>
+            )}
+          </dd>
         </div>
       </dl>
+      {hasPartialRealized && profit && (
+        <p className={styles.state}>
+          <Trans comment="Sale projection coverage">
+            {profit.lifetimeRealized.coveredSaleCount} of {profit.lifetimeRealized.saleCount} sales covered
+          </Trans>
+        </p>
+      )}
       {partial && (
         <p className={styles.state}>
           <Trans comment="Valuation coverage, priced positions out of all open positions">
@@ -146,7 +204,9 @@ function Balance({ valuation, profit }: { valuation: Valuation; profit?: NativeP
       )}
       {oldestQuoteAt && (
         <p className={styles.state}>
-          <Trans>Oldest included quote · {format.toShortDateTime(new Date(oldestQuoteAt))}</Trans>
+          <Trans>
+            Oldest included quote · <time dateTime={oldestQuoteAt}>{format.toShortDateTime(new Date(oldestQuoteAt))}</time>
+          </Trans>
         </p>
       )}
     </div>
@@ -157,26 +217,33 @@ export function PortfolioAllocation({
   valuations,
   positions,
   onOpenPosition,
-  highlight
+  highlight,
+  expandedAllocations,
+  onToggleAllocationExpanded
 }: {
   valuations: Valuation[];
   positions: Position[];
   onOpenPosition: (position: Position) => void;
   highlight: PositionHighlight;
+  expandedAllocations?: Record<string, boolean>;
+  onToggleAllocationExpanded?: (currencyCode: string) => void;
 }) {
+  const populated = valuations.filter((valuation) => getAllocationEntries(valuation, positions).length > 0);
+  if (populated.length === 0) return null;
+
   return (
     <div className={styles.allocationGroup}>
-      {valuations
-        .filter(({ allocation }) => allocation.length > 0)
-        .map((valuation) => (
-          <Allocation
-            key={valuation.currencyCode}
-            valuation={valuation}
-            positions={positions}
-            onOpenPosition={onOpenPosition}
-            highlight={highlight}
-          />
-        ))}
+      {populated.map((valuation) => (
+        <Allocation
+          key={valuation.currencyCode}
+          valuation={valuation}
+          positions={positions}
+          onOpenPosition={onOpenPosition}
+          highlight={highlight}
+          expanded={expandedAllocations?.[valuation.currencyCode]}
+          onToggleExpanded={onToggleAllocationExpanded ? () => onToggleAllocationExpanded(valuation.currencyCode) : undefined}
+        />
+      ))}
     </div>
   );
 }
@@ -185,32 +252,33 @@ function Allocation({
   valuation,
   positions,
   onOpenPosition,
-  highlight
+  highlight,
+  expanded: controlledExpanded,
+  onToggleExpanded
 }: {
   valuation: Valuation;
   positions: Position[];
   onOpenPosition: (position: Position) => void;
   highlight?: PositionHighlight;
+  expanded?: boolean;
+  onToggleExpanded?: () => void;
 }) {
   const { t } = useLingui();
   const format = useFormat();
-  const [expanded, setExpanded] = useState(false);
+  const legendId = useId();
+  const [localExpanded, setLocalExpanded] = useState(false);
+  const expanded = controlledExpanded ?? localExpanded;
+  const toggleExpanded = onToggleExpanded ?? (() => setLocalExpanded((value) => !value));
   const currency = valuation.currencyCode;
-  const byId = new Map(positions.map((position) => [position.id, position]));
-  const entries = valuation.allocation.flatMap(({ positionId, weightPercentage }, index) => {
-    const position = byId.get(positionId);
-    if (!position || position.marketValue == null) return [];
-    return [
-      {
-        position,
-        weightPercentage,
-        returnPercentage: position.unrealizedReturnPercentage,
-        colorIndex: index % 6,
-        weight: format.toLocalePercentage(weightPercentage, 1),
-        money: format.toCurrency(position.marketValue, false, currency)
-      }
-    ];
-  });
+  const rawEntries = getAllocationEntries(valuation, positions);
+  const entries = rawEntries.map(({ position, weightPercentage, colorIndex }) => ({
+    position,
+    weightPercentage,
+    returnPercentage: position.unrealizedReturnPercentage,
+    colorIndex,
+    weight: format.toLocalePercentage(weightPercentage, 1),
+    money: format.toCurrency(position.marketValue!, false, currency)
+  }));
   if (!entries.length) return null;
 
   return (
@@ -241,7 +309,7 @@ function Allocation({
           );
         })}
       </fieldset>
-      <ul className={styles.legend}>
+      <ul id={legendId} className={styles.legend}>
         {(expanded ? entries : entries.slice(0, 4)).map(({ position, colorIndex, weight, money, returnPercentage }) => (
           <li key={position.id}>
             <button
@@ -268,7 +336,13 @@ function Allocation({
         ))}
       </ul>
       {entries.length > 4 && (
-        <Button variant="subtle" size="compact-sm" aria-expanded={expanded} onClick={() => setExpanded((value) => !value)}>
+        <Button
+          className={styles.expandButton}
+          variant="subtle"
+          size="compact-sm"
+          aria-expanded={expanded}
+          aria-controls={legendId}
+          onClick={toggleExpanded}>
           {expanded ? <Trans>Show fewer assets</Trans> : <Trans>Show all assets</Trans>}
         </Button>
       )}

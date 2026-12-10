@@ -7,7 +7,7 @@ import { useFormat } from '~/shared/format/use-format';
 import { APP_LAYERS } from '~/theme/tokens';
 import styles from './trade-modal.module.css';
 
-export function DatePickerRow({ value, onChange }: { value: Date; onChange: (date: Date) => void }) {
+export function DatePickerRow({ value, disabled, onChange }: { value: Date; disabled?: boolean; onChange: (date: Date) => void }) {
   const { t } = useLingui();
   const format = useFormat();
 
@@ -38,6 +38,7 @@ export function DatePickerRow({ value, onChange }: { value: Date; onChange: (dat
         variant="unstyled"
         size="xs"
         highlightToday
+        disabled={disabled}
         aria-label={t`Date`}
         value={dayjs(value).format('YYYY-MM-DD HH:mm:ss')}
         valueFormat={formatDateLabel}
@@ -46,7 +47,7 @@ export function DatePickerRow({ value, onChange }: { value: Date; onChange: (dat
           const parsed = dayjs(next);
           if (parsed.isValid()) onChange(parsed.toDate());
         }}
-        rightSection={<IconChevronDown size={13} stroke={1.9} className={styles.chevron} aria-hidden="true" />}
+        rightSection={<IconChevronDown size={14} stroke={1.75} className={styles.chevron} aria-hidden="true" />}
         rightSectionWidth={18}
         rightSectionPointerEvents="none"
         popoverProps={{

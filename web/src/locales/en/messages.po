@@ -7,9 +7,14 @@ msgstr ""
 "X-Generator: @lingui/cli\n"
 "Language: en\n"
 
+#. placeholder {0}: model.activeCount
+#: src/features/trades/components/trades-list/trade-filters.tsx:46
+msgid "{0, plural, one {(# active filter)} other {(# active filters)}}"
+msgstr "{0, plural, one {(# active filter)} other {(# active filters)}}"
+
 #. Number of sales used for the dashboard win rate
 #. placeholder {0}: model.winRate.saleCount
-#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:102
+#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:103
 msgid "{0, plural, one {(# sale)} other {(# sales)}}"
 msgstr "{0, plural, one {(# sale)} other {(# sales)}}"
 
@@ -22,24 +27,27 @@ msgstr "{0, plural, one {# open position} other {# open positions}}"
 
 #. placeholder {0}: 0
 #. placeholder {0}: entries.length
-#: src/features/onboarding/components/dashboard-step.tsx:167
-#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:223
+#: src/features/onboarding/components/dashboard-step.tsx:175
+#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:291
 msgid "{0, plural, one {# position} other {# positions}}"
 msgstr "{0, plural, one {# position} other {# positions}}"
 
 #. Count of sales with a recorded realized result in this chart period
+#. Count of sales with a recorded realized result in this chart period
+#. placeholder {0}: active.saleCount
 #. placeholder {0}: point.tradeCount
-#: src/features/dashboard/components/trade-performance-chart/performance-tooltip.tsx:49
+#: src/features/dashboard/components/trade-performance-chart/performance-tooltip.tsx:46
+#: src/features/portfolios/components/earnings-overview/earnings-overview.tsx:195
 msgid "{0, plural, one {# sale} other {# sales}}"
 msgstr "{0, plural, one {# sale} other {# sales}}"
 
 #. placeholder {0}: model.filteredCount
-#: src/features/positions/components/positions-view/positions-view.mobile.tsx:33
+#: src/features/positions/components/positions-view/positions-view.mobile.tsx:35
 msgid "{0, plural, one {Show # position} other {Show # positions}}"
 msgstr "{0, plural, one {Show # position} other {Show # positions}}"
 
 #. placeholder {0}: model.filteredCount
-#: src/features/trades/components/trades-list/trade-filters.tsx:34
+#: src/features/trades/components/trades-list/trade-filters.tsx:54
 msgid "{0, plural, one {Show # trade} other {Show # trades}}"
 msgstr "{0, plural, one {Show # trade} other {Show # trades}}"
 
@@ -55,26 +63,30 @@ msgstr "{0} / {1} profitable sales"
 #. placeholder {0}: model.valuedPositionCount
 #. placeholder {1}: model.openPositionCount
 #: src/features/dashboard/components/dashboard-summary/dashboard-summary.desktop.tsx:37
-#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:58
+#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:54
 msgid "{0} of {1} positions valued"
 msgstr "{0} of {1} positions valued"
 
+#. Coverage of realized sale projections in a chart bucket
+#. Coverage of realized sale projections in a chart bucket
 #. Coverage of realized sale results
 #. Coverage of realized sale results
 #. How many sales have a known profit or loss
 #. How many sales have a known profit or loss
 #. Sale projection coverage
+#. placeholder {0}: active.coveredSaleCount
 #. placeholder {0}: entry.coveredSaleCount
 #. placeholder {0}: model.winRate.coveredSaleCount
-#. placeholder {0}: profit.lifetimeRealized.coveredSaleCount
+#. placeholder {1}: active.saleCount
 #. placeholder {1}: entry.saleCount
 #. placeholder {1}: model.winRate.saleCount
-#. placeholder {1}: profit.lifetimeRealized.saleCount
 #: src/features/dashboard/components/dashboard-summary/dashboard-summary.desktop.tsx:76
 #: src/features/dashboard/components/dashboard-summary/dashboard-summary.desktop.tsx:104
-#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:85
-#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:113
-#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:122
+#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:86
+#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:114
+#: src/features/dashboard/components/trade-performance-chart/performance-tooltip.tsx:55
+#: src/features/portfolios/components/earnings-overview/earnings-overview.tsx:206
+#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:193
 msgid "{0} of {1} sales covered"
 msgstr "{0} of {1} sales covered"
 
@@ -83,14 +95,14 @@ msgstr "{0} of {1} sales covered"
 #. Number of available realized sale projections
 #. placeholder {0}: chart.coveredSaleCount
 #. placeholder {0}: series.total.coveredSaleCount
-#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.desktop.tsx:62
-#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.mobile.tsx:65
-#: src/features/portfolios/components/earnings-overview/earnings-overview.tsx:71
+#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.desktop.tsx:67
+#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.mobile.tsx:70
+#: src/features/portfolios/components/earnings-overview/earnings-overview.tsx:97
 msgid "{0} of {count} sales covered"
 msgstr "{0} of {count} sales covered"
 
 #. placeholder {0}: format.toCurrency(remainingCostBasis, false, currencyCode)
-#: src/features/positions/components/positions-summary/positions-summary.tsx:73
+#: src/features/positions/components/positions-summary/positions-summary.tsx:84
 msgid "{0} remaining cost basis"
 msgstr "{0} remaining cost basis"
 
@@ -100,7 +112,7 @@ msgstr "{0} remaining cost basis"
 msgid "{0} weight"
 msgstr "{0} weight"
 
-#: src/features/onboarding/pages/onboarding-page.tsx:58
+#: src/features/onboarding/pages/onboarding-page.tsx:71
 msgid "{completion} complete"
 msgstr "{completion} complete"
 
@@ -111,32 +123,32 @@ msgstr "{count, plural, one {# record} other {# records}}"
 
 #. Count of sales with a recorded realized result in this chart period
 #. Count of sales with a recorded realized result in this chart period
-#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.desktop.tsx:45
-#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.mobile.tsx:48
+#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.desktop.tsx:46
+#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.mobile.tsx:49
 msgid "{count, plural, one {# sale} other {# sales}}"
 msgstr "{count, plural, one {# sale} other {# sales}}"
 
-#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:226
+#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:294
 msgid "{currency} allocation by quoted value"
 msgstr "{currency} allocation by quoted value"
 
-#: src/features/positions/components/positions-summary/positions-summary.tsx:68
+#: src/features/positions/components/positions-summary/positions-summary.tsx:79
 msgid "{openPositionCount, plural, one {# open position} other {# open positions}}"
 msgstr "{openPositionCount, plural, one {# open position} other {# open positions}}"
 
-#: src/features/positions/components/positions-view/position-cells.tsx:152
+#: src/features/positions/components/positions-view/position-cells.tsx:183
 msgid "{percentage} weight"
 msgstr "{percentage} weight"
 
 #. Number of units held in the position
-#: src/features/positions/components/positions-view/position-inspector.tsx:127
-#: src/features/trades/components/trades-list/trade-details.tsx:67
+#: src/features/positions/components/positions-view/position-inspector.tsx:168
+#: src/features/trades/components/trades-list/trade-details.tsx:72
 #: src/features/trades/components/trades-list/trade-rows.desktop.tsx:51
 #: src/features/trades/components/trades-list/trade-rows.mobile.tsx:54
 msgid "{quantity} units"
 msgstr "{quantity} units"
 
-#: src/features/positions/components/positions-view/position-cells.tsx:119
+#: src/features/positions/components/positions-view/position-cells.tsx:150
 msgid "{quantity} units · {average}"
 msgstr "{quantity} units · {average}"
 
@@ -150,7 +162,7 @@ msgid "{units} units × {unitPrice}"
 msgstr "{units} units × {unitPrice}"
 
 #. Valuation coverage, priced positions out of all open positions
-#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:142
+#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:200
 msgid "{valuedPositionCount} of {openPositionCount} positions valued"
 msgstr "{valuedPositionCount} of {openPositionCount} positions valued"
 
@@ -172,7 +184,7 @@ msgid "6M"
 msgstr "6M"
 
 #: src/app/shell/account-menu/account-menu.desktop.tsx:15
-#: src/app/shell/account-menu/account-menu.mobile.tsx:15
+#: src/app/shell/account-menu/account-menu.mobile.tsx:20
 msgid "Account menu"
 msgstr "Account menu"
 
@@ -181,37 +193,34 @@ msgid "Accounts and access"
 msgstr "Accounts and access"
 
 #: src/features/portfolios/components/portfolio-sections/portfolio-sections.desktop.tsx:14
-#: src/features/positions/components/positions-view/position-table.tsx:24
+#: src/features/positions/components/positions-view/position-table.tsx:38
 msgid "Active positions"
 msgstr "Active positions"
 
-#: src/features/positions/components/positions-view/position-inspector.tsx:104
+#: src/features/positions/components/positions-view/position-inspector.tsx:136
 msgid "Add purchase"
 msgstr "Add purchase"
 
-#: src/features/positions/components/positions-view/position-inspector.tsx:107
+#: src/features/positions/components/positions-view/position-inspector.tsx:143
 msgid "Add sale"
 msgstr "Add sale"
 
 #. Accessible label of the compact action to record a buy or sell
-#: src/features/trades/components/add-trade-button/add-trade-button.tsx:22
+#. Primary action to record a new buy or sell trade
+#: src/features/trades/components/add-trade-button/add-trade-button.tsx:23
+#: src/features/trades/components/add-trade-button/add-trade-button.tsx:32
 msgid "Add trade"
 msgstr "Add trade"
-
-#. Primary action to record a new buy or sell trade
-#: src/features/trades/components/add-trade-button/add-trade-button.tsx:31
-msgid "Add Trade"
-msgstr "Add Trade"
 
 #. Link from the dashboard to the full investment positions list
 #: src/features/dashboard/components/dashboard-portfolios/top-positions.tsx:37
 #: src/features/dashboard/components/trade-performance-chart/use-performance-chart.ts:41
-#: src/features/positions/components/portfolio-filters/portfolio-filters.tsx:21
+#: src/features/positions/components/portfolio-filters/portfolio-filters.tsx:22
 #: src/features/trades/components/trades-list/trade-controls.tsx:38
 msgid "All"
 msgstr "All"
 
-#: src/features/trades/components/trades-list/trade-filters.tsx:55
+#: src/features/trades/components/trades-list/trade-filters.tsx:76
 msgid "All portfolios"
 msgstr "All portfolios"
 
@@ -220,12 +229,12 @@ msgstr "All portfolios"
 msgid "All time · see this month"
 msgstr "All time · see this month"
 
-#: src/features/trades/components/trades-list/trade-filters.tsx:64
+#: src/features/trades/components/trades-list/trade-filters.tsx:86
 msgid "All types"
 msgstr "All types"
 
 #. Sort positions by ticker symbol
-#: src/features/positions/positions-page-data.ts:9
+#: src/features/positions/positions-page-data.ts:10
 msgid "Alphabetical (A–Z)"
 msgstr "Alphabetical (A–Z)"
 
@@ -233,7 +242,7 @@ msgstr "Alphabetical (A–Z)"
 msgid "Already have an account?"
 msgstr "Already have an account?"
 
-#: src/features/onboarding/components/portfolio-step.tsx:19
+#: src/features/onboarding/components/portfolio-step.tsx:20
 msgid "Amber"
 msgstr "Amber"
 
@@ -249,57 +258,59 @@ msgstr "An unexpected error interrupted this view. You can retry or return to th
 msgid "An unknown error occurred while creating your account"
 msgstr "An unknown error occurred while creating your account"
 
-#: src/features/portfolios/components/archive-portfolio/archive-portfolio.tsx:14
-#: src/features/portfolios/components/archive-portfolio/archive-portfolio.tsx:66
-#: src/features/portfolios/components/portfolio-menu/portfolio-menu.desktop.tsx:24
-#: src/features/portfolios/components/portfolio-menu/portfolio-menu.mobile.tsx:33
+#: src/features/portfolios/components/archive-portfolio/archive-portfolio.tsx:37
+#: src/features/portfolios/components/archive-portfolio/archive-portfolio.tsx:113
+#: src/features/portfolios/components/portfolio-menu/portfolio-menu.desktop.tsx:25
+#: src/features/portfolios/components/portfolio-menu/portfolio-menu.mobile.tsx:43
 msgid "Archive portfolio"
 msgstr "Archive portfolio"
 
-#: src/features/portfolios/components/archive-portfolio/archive-portfolio.tsx:45
+#: src/features/portfolios/components/archive-portfolio/archive-portfolio.tsx:91
 msgid "Archiving {name} hides it from active portfolios and keeps its trades."
 msgstr "Archiving {name} hides it from active portfolios and keeps its trades."
 
-#: src/features/portfolios/components/archive-portfolio/archive-portfolio.tsx:47
+#: src/features/portfolios/components/archive-portfolio/archive-portfolio.tsx:93
 msgid "Archiving this portfolio hides it from active portfolios and keeps its trades."
 msgstr "Archiving this portfolio hides it from active portfolios and keeps its trades."
 
-#: src/features/positions/components/positions-view/position-table.tsx:36
-#: src/features/trades/workflows/trade-modal/asset-picker.tsx:153
+#: src/features/positions/components/positions-view/position-table.tsx:52
+#: src/features/positions/components/positions-view/position-table.tsx:56
+#: src/features/trades/workflows/trade-modal/asset-picker.tsx:142
+#: src/features/trades/workflows/trade-modal/asset-picker.tsx:180
 msgid "Asset"
 msgstr "Asset"
 
-#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:220
+#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:288
 msgid "Asset allocation"
 msgstr "Asset allocation"
 
-#: src/features/dashboard/workflows/create-dashboard-modal.tsx:66
+#: src/features/dashboard/workflows/create-dashboard-modal.tsx:82
 msgid "At least one portfolio is required"
 msgstr "At least one portfolio is required"
 
-#: src/features/auth/hooks/use-login-view.ts:42
+#: src/features/auth/hooks/use-login-view.ts:47
 #: src/features/auth/hooks/use-register-view.ts:62
 msgid "Authentication error"
 msgstr "Authentication error"
 
-#: src/features/positions/components/positions-view/position-inspector.tsx:128
+#: src/features/positions/components/positions-view/position-inspector.tsx:169
 msgid "Average cost"
 msgstr "Average cost"
 
-#: src/features/positions/components/positions-view/position-cells.tsx:130
+#: src/features/positions/components/positions-view/position-cells.tsx:161
 msgid "Avg. {average}"
 msgstr "Avg. {average}"
 
-#: src/features/positions/components/positions-view/position-inspector.tsx:155
+#: src/features/positions/components/positions-view/position-inspector.tsx:197
 msgid "Awaiting price"
 msgstr "Awaiting price"
 
 #. Move to the previous onboarding step
-#: src/features/onboarding/components/dashboard-step.tsx:187
+#: src/features/onboarding/components/dashboard-step.tsx:193
 msgid "Back"
 msgstr "Back"
 
-#: src/shared/feedback/alerts.tsx:45
+#: src/shared/feedback/alerts.tsx:52
 msgid "Back online"
 msgstr "Back online"
 
@@ -308,7 +319,7 @@ msgid "Back to home"
 msgstr "Back to home"
 
 #. Toggles the period profit/loss bars over the dashboard’s running total line
-#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.mobile.tsx:75
+#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.mobile.tsx:80
 msgid "Bars"
 msgstr "Bars"
 
@@ -316,11 +327,11 @@ msgstr "Bars"
 msgid "Basic terms for using Canverse while full legal documentation is being prepared."
 msgstr "Basic terms for using Canverse while full legal documentation is being prepared."
 
-#: src/features/onboarding/components/portfolio-step.tsx:16
+#: src/features/onboarding/components/portfolio-step.tsx:17
 msgid "Blue"
 msgstr "Blue"
 
-#: src/features/trades/workflows/trade-modal/use-trade-form.ts:178
+#: src/features/trades/workflows/trade-modal/use-trade-form.ts:187
 msgid "Bought {quantity} units of {symbol} at {formattedPrice}."
 msgstr "Bought {quantity} units of {symbol} at {formattedPrice}."
 
@@ -331,13 +342,13 @@ msgstr "Built for daily use"
 
 #. Button or filter for a purchase of an asset
 #. Button or filter for a purchase of an asset
-#: src/features/portfolios/components/portfolio-actions.tsx:14
-#: src/features/trades/components/trades-list/trade-filters.tsx:45
+#: src/features/portfolios/components/portfolio-actions.tsx:17
+#: src/features/trades/components/trades-list/trade-filters.tsx:65
 msgid "Buy"
 msgstr "Buy"
 
 #. Short trade side toggle label for a buy trade
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:139
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:178
 msgctxt "trade side toggle"
 msgid "Buy"
 msgstr "Buy"
@@ -347,7 +358,7 @@ msgstr "Buy"
 msgid "BUY"
 msgstr "BUY"
 
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:19
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:29
 msgid "Buy an asset"
 msgstr "Buy an asset"
 
@@ -360,11 +371,11 @@ msgstr "By continuing, you agree to the <0>Terms of Service</0> and <1>Privacy P
 msgid "By value"
 msgstr "By value"
 
-#: src/features/dashboard/components/dashboard-header/dashboard-options.tsx:65
-#: src/features/dashboard/workflows/create-dashboard-modal.tsx:134
-#: src/features/portfolios/components/archive-portfolio/archive-portfolio.tsx:63
-#: src/features/portfolios/workflows/create-portfolio-button.tsx:46
-#: src/features/trades/workflows/undo-trade-form.tsx:81
+#: src/features/dashboard/components/dashboard-header/dashboard-options.tsx:111
+#: src/features/dashboard/workflows/create-dashboard-modal.tsx:198
+#: src/features/portfolios/components/archive-portfolio/archive-portfolio.tsx:110
+#: src/features/portfolios/workflows/create-portfolio-button.tsx:93
+#: src/features/trades/workflows/undo-trade-form.tsx:115
 msgid "Cancel"
 msgstr "Cancel"
 
@@ -382,26 +393,28 @@ msgstr "Canverse home"
 msgid "Canverse is a personal tool for recording trades, positions, and portfolios. Information displayed in the application is for your own tracking only and does not constitute financial, investment, or tax advice."
 msgstr "Canverse is a personal tool for recording trades, positions, and portfolios. Information displayed in the application is for your own tracking only and does not constitute financial, investment, or tax advice."
 
-#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.desktop.tsx:92
+#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.desktop.tsx:98
 msgid "Chart view"
 msgstr "Chart view"
 
-#: src/features/trades/workflows/trade-modal/portfolio-picker.tsx:62
+#: src/features/trades/workflows/trade-modal/portfolio-picker.tsx:106
 msgid "Choose a portfolio"
 msgstr "Choose a portfolio"
 
 #. Reset the currently applied trade filters
-#: src/features/trades/components/trades-list/trade-filters.tsx:74
+#: src/features/positions/components/positions-view/position-cells.tsx:114
+#: src/features/trades/components/trades-list/trade-filters.tsx:96
 msgid "Clear"
 msgstr "Clear"
 
 #: src/features/positions/components/position-search/position-search.tsx:38
+#: src/features/positions/components/positions-view/position-cells.tsx:55
 #: src/features/trades/components/trades-list/trade-controls.tsx:67
 msgid "Clear search"
 msgstr "Clear search"
 
-#: src/features/trades/components/trades-list/trade-filters.tsx:60
-#: src/features/trades/components/trades-list/trade-filters.tsx:69
+#: src/features/trades/components/trades-list/trade-filters.tsx:81
+#: src/features/trades/components/trades-list/trade-filters.tsx:91
 msgid "Clear selection"
 msgstr "Clear selection"
 
@@ -409,31 +422,32 @@ msgstr "Clear selection"
 msgid "Click a row for details"
 msgstr "Click a row for details"
 
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:118
-#: src/shared/components/responsive-overlay/responsive-overlay.tsx:21
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:152
+#: src/shared/components/responsive-overlay/responsive-overlay.tsx:30
+#: src/shared/feedback/alerts.tsx:10
 msgid "Close"
 msgstr "Close"
 
-#: src/features/positions/components/positions-view/position-inspector.tsx:62
+#: src/features/positions/components/positions-view/position-inspector.tsx:94
 msgid "Close position details"
 msgstr "Close position details"
 
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:107
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:110
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:141
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:144
 msgid "Coming soon"
 msgstr "Coming soon"
 
-#: src/shared/feedback/alerts.tsx:12
+#: src/shared/feedback/alerts.tsx:16
 msgid "Completed successfully"
 msgstr "Completed successfully"
 
-#: src/features/auth/pages/register-page.tsx:91
+#: src/features/auth/pages/register-page.tsx:99
 msgid "Confirm password"
 msgstr "Confirm password"
 
-#: src/features/trades/workflows/undo-trade-form.tsx:85
-msgid "Confirm Removal"
-msgstr "Confirm Removal"
+#: src/features/trades/workflows/undo-trade-form.tsx:118
+msgid "Confirm removal"
+msgstr "Confirm removal"
 
 #: src/shared/components/error-view/error-view.tsx:26
 msgid "Connection lost"
@@ -455,48 +469,59 @@ msgstr "Continue with Google"
 msgid "Continue with Google or your email"
 msgstr "Continue with Google or your email"
 
-#: src/features/portfolios/components/archive-portfolio/archive-portfolio.tsx:58
+#: src/features/portfolios/components/archive-portfolio/archive-portfolio.tsx:84
 msgid "Could not archive the portfolio. Try again."
 msgstr "Could not archive the portfolio. Try again."
 
-#: src/features/onboarding/components/dashboard-step.tsx:48
+#: src/features/onboarding/components/dashboard-step.tsx:50
 msgid "Could not complete setup. Please try again."
 msgstr "Could not complete setup. Please try again."
 
-#: src/features/dashboard/workflows/create-dashboard-modal.tsx:90
+#: src/features/dashboard/workflows/create-dashboard-modal.tsx:111
 msgid "Could not create the dashboard. Try again."
 msgstr "Could not create the dashboard. Try again."
 
-#: src/features/portfolios/workflows/create-portfolio-button.tsx:41
+#: src/features/portfolios/workflows/create-portfolio-button.tsx:66
 msgid "Could not create the portfolio. Try again."
 msgstr "Could not create the portfolio. Try again."
 
-#: src/features/dashboard/components/dashboard-header/dashboard-options.tsx:60
+#: src/features/dashboard/components/dashboard-header/dashboard-options.tsx:91
 msgid "Could not delete the dashboard. Try again."
 msgstr "Could not delete the dashboard. Try again."
 
-#: src/features/portfolios/components/earnings-overview/earnings-overview.tsx:50
+#: src/features/trades/workflows/trade-modal/asset-picker.tsx:192
+msgid "Could not load assets."
+msgstr "Could not load assets."
+
+#: src/features/dashboard/workflows/create-dashboard-modal.tsx:148
+#: src/features/onboarding/components/dashboard-step.tsx:135
+msgid "Could not load currencies."
+msgstr "Could not load currencies."
+
+#: src/features/portfolios/components/earnings-overview/earnings-overview.tsx:52
+#: src/features/portfolios/components/earnings-overview/earnings-overview.tsx:147
 msgid "Could not load earnings."
 msgstr "Could not load earnings."
 
-#: src/features/portfolios/components/portfolio-selector/portfolio-selector-shared.tsx:15
+#: src/features/dashboard/workflows/create-dashboard-modal.tsx:181
+#: src/features/portfolios/components/portfolio-selector/portfolio-selector-shared.tsx:29
 msgid "Could not load portfolios."
 msgstr "Could not load portfolios."
 
-#: src/features/positions/components/positions-view/position-cells.tsx:77
+#: src/features/positions/components/positions-view/position-cells.tsx:100
 msgid "Could not load positions."
 msgstr "Could not load positions."
 
-#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.desktop.tsx:104
-#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.mobile.tsx:105
+#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.desktop.tsx:120
+#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.mobile.tsx:118
 msgid "Could not load realized performance."
 msgstr "Could not load realized performance."
 
-#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:38
+#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:62
 msgid "Could not load the portfolio overview."
 msgstr "Could not load the portfolio overview."
 
-#: src/features/dashboard/pages/dashboard-page.tsx:34
+#: src/features/dashboard/pages/dashboard-page.tsx:46
 msgid "Could not load this dashboard."
 msgstr "Could not load this dashboard."
 
@@ -508,32 +533,36 @@ msgstr "Could not load trades."
 msgid "Could not reach the server. Check your internet connection and try again."
 msgstr "Could not reach the server. Check your internet connection and try again."
 
-#: src/features/trades/workflows/trade-modal/use-trade-form.ts:189
+#: src/features/trades/workflows/trade-modal/use-trade-form.ts:210
 msgid "Could not record the purchase. Try again."
 msgstr "Could not record the purchase. Try again."
 
-#: src/features/trades/workflows/trade-modal/use-trade-form.ts:189
+#: src/features/trades/workflows/trade-modal/use-trade-form.ts:210
 msgid "Could not record the sale. Try again."
 msgstr "Could not record the sale. Try again."
 
-#: src/features/auth/hooks/use-login-view.ts:35
+#: src/features/auth/hooks/use-login-view.ts:37
 msgid "Could not sign in with Google. Please try again."
 msgstr "Could not sign in with Google. Please try again."
 
-#: src/features/trades/workflows/undo-trade-form.tsx:38
+#: src/features/trades/workflows/undo-trade-form.tsx:42
 msgid "Could not undo the trade. Try again."
 msgstr "Could not undo the trade. Try again."
 
-#: src/features/dashboard/pages/dashboard-page.tsx:21
+#: src/features/dashboard/pages/dashboard-page.tsx:29
 msgid "Create a dashboard to track your balance and realized performance."
 msgstr "Create a dashboard to track your balance and realized performance."
 
-#: src/features/trades/workflows/trade-modal/portfolio-picker.tsx:33
+#: src/features/trades/workflows/trade-modal/portfolio-picker.tsx:70
 msgid "Create a portfolio first"
 msgstr "Create a portfolio first"
 
-#: src/app/document-title.tsx:10
-#: src/features/auth/pages/register-page.tsx:98
+#: src/features/dashboard/workflows/create-dashboard-modal.tsx:185
+msgid "Create a portfolio first to link it to a dashboard."
+msgstr "Create a portfolio first to link it to a dashboard."
+
+#: src/app/document-title.tsx:11
+#: src/features/auth/pages/register-page.tsx:106
 #: src/features/landing/landing-page.desktop.tsx:40
 #: src/features/landing/landing-page.desktop.tsx:67
 #: src/features/landing/landing-page.desktop.tsx:135
@@ -547,18 +576,18 @@ msgstr "Create account"
 msgid "Create an account"
 msgstr "Create an account"
 
-#: src/features/onboarding/components/dashboard-step.tsx:74
+#: src/features/onboarding/components/dashboard-step.tsx:92
 msgid "Create an aggregate view for your portfolios."
 msgstr "Create an aggregate view for your portfolios."
 
-#: src/features/dashboard/workflows/create-dashboard-modal.tsx:138
+#: src/features/dashboard/workflows/create-dashboard-modal.tsx:202
 msgid "Create dashboard"
 msgstr "Create dashboard"
 
-#: src/features/portfolios/components/portfolio-selector/portfolio-selector.desktop.tsx:36
-#: src/features/portfolios/components/portfolio-selector/portfolio-selector.mobile.tsx:45
-#: src/features/portfolios/workflows/create-portfolio-button.tsx:28
-#: src/features/portfolios/workflows/create-portfolio-button.tsx:49
+#: src/features/portfolios/components/portfolio-selector/portfolio-selector.desktop.tsx:51
+#: src/features/portfolios/components/portfolio-selector/portfolio-selector.mobile.tsx:53
+#: src/features/portfolios/workflows/create-portfolio-button.tsx:26
+#: src/features/portfolios/workflows/create-portfolio-button.tsx:96
 msgid "Create portfolio"
 msgstr "Create portfolio"
 
@@ -566,12 +595,12 @@ msgstr "Create portfolio"
 msgid "Create your account"
 msgstr "Create your account"
 
-#: src/features/dashboard/components/trade-performance-chart/performance-plot.tsx:191
+#: src/features/dashboard/components/trade-performance-chart/performance-plot.tsx:202
 #: src/features/dashboard/components/trade-performance-chart/use-performance-chart.ts:44
 msgid "Cumulative"
 msgstr "Cumulative"
 
-#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.desktop.tsx:26
+#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.desktop.tsx:27
 msgid "Cumulative P&L"
 msgstr "Cumulative P&L"
 
@@ -583,70 +612,66 @@ msgstr "Cumulative realized profit and loss"
 msgid "Cumulative total"
 msgstr "Cumulative total"
 
-#: src/features/dashboard/workflows/create-dashboard-modal.tsx:111
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:192
+#: src/features/dashboard/workflows/create-dashboard-modal.tsx:152
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:237
 msgid "Currency"
 msgstr "Currency"
 
-#: src/features/dashboard/workflows/create-dashboard-modal.tsx:65
+#: src/features/dashboard/workflows/create-dashboard-modal.tsx:81
 msgid "Currency is required"
 msgstr "Currency is required"
 
-#: src/features/portfolios/components/portfolio-selector/portfolio-selector-shared.tsx:33
-msgid "Current portfolio"
-msgstr "Current portfolio"
-
-#: src/features/positions/components/positions-view/position-inspector.tsx:129
+#: src/features/positions/components/positions-view/position-inspector.tsx:170
 msgid "Current price"
 msgstr "Current price"
 
 #. Change in the user's own investments during a verified market session
+#. Change in the user's own investments during a verified market session
 #: src/features/dashboard/components/dashboard-summary/dashboard-summary.desktop.tsx:47
-#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:36
+#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:39
 msgid "Daily change"
 msgstr "Daily change"
 
-#: src/app/document-title.tsx:14
+#: src/app/document-title.tsx:15
 #: src/app/shell/bottom-nav.tsx:75
 #: src/app/shell/member-header/member-header.desktop.tsx:22
-#: src/features/dashboard/components/dashboard-header/dashboard-header.tsx:26
-#: src/features/dashboard/components/dashboard-header/dashboard-selector.tsx:16
+#: src/features/dashboard/components/dashboard-header/dashboard-header.tsx:20
+#: src/features/dashboard/components/dashboard-header/dashboard-selector.tsx:20
 #: src/features/landing/landing-page.desktop.tsx:32
 #: src/features/landing/landing-page.desktop.tsx:127
 #: src/features/landing/landing-page.mobile.tsx:102
 #: src/features/legal/legal-page.tsx:39
 #: src/features/legal/legal-page.tsx:95
-#: src/shared/components/error-view/error-view.tsx:85
+#: src/shared/components/error-view/error-view.tsx:89
 msgid "Dashboard"
 msgstr "Dashboard"
 
-#: src/features/dashboard/workflows/create-dashboard-modal.tsx:82
+#: src/features/dashboard/workflows/create-dashboard-modal.tsx:102
 msgid "Dashboard {dashboardName} created successfully."
 msgstr "Dashboard {dashboardName} created successfully."
 
-#: src/features/onboarding/components/dashboard-step.tsx:82
+#: src/features/dashboard/workflows/create-dashboard-modal.tsx:127
+#: src/features/onboarding/components/dashboard-step.tsx:101
 msgid "Dashboard name"
 msgstr "Dashboard name"
 
-#: src/features/dashboard/workflows/create-dashboard-modal.tsx:103
-msgid "Dashboard Name"
-msgstr "Dashboard Name"
-
-#: src/features/dashboard/components/dashboard-header/dashboard-options.tsx:14
+#: src/features/dashboard/components/dashboard-header/dashboard-options.tsx:22
+#: src/features/dashboard/components/dashboard-header/dashboard-options.tsx:28
+#: src/features/dashboard/components/dashboard-header/dashboard-options.tsx:49
 msgid "Dashboard options"
 msgstr "Dashboard options"
 
 #: src/features/dashboard/components/dashboard-summary/dashboard-summary.desktop.tsx:17
-#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:19
+#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:18
 msgid "Dashboard summary"
 msgstr "Dashboard summary"
 
-#: src/features/onboarding/components/dashboard-step.tsx:71
+#: src/features/onboarding/components/dashboard-step.tsx:89
 msgid "Dashboard View"
 msgstr "Dashboard View"
 
-#: src/features/dashboard/components/dashboard-header/dashboard-selector.tsx:62
-#: src/features/dashboard/components/dashboard-header/dashboard-selector.tsx:96
+#: src/features/dashboard/components/dashboard-header/dashboard-selector.tsx:66
+#: src/features/dashboard/components/dashboard-header/dashboard-selector.tsx:102
 #: src/features/landing/use-landing-view.ts:24
 msgid "Dashboards"
 msgstr "Dashboards"
@@ -655,24 +680,25 @@ msgstr "Dashboards"
 msgid "Data control"
 msgstr "Data control"
 
-#: src/features/trades/components/trades-list/trade-details.tsx:66
+#: src/features/trades/components/trades-list/trade-details.tsx:71
 #: src/features/trades/workflows/trade-modal/date-picker-row.tsx:35
-#: src/features/trades/workflows/trade-modal/date-picker-row.tsx:41
-#: src/features/trades/workflows/undo-trade-form.tsx:58
+#: src/features/trades/workflows/trade-modal/date-picker-row.tsx:42
+#: src/features/trades/workflows/undo-trade-form.tsx:73
 msgid "Date"
 msgstr "Date"
 
-#: src/features/onboarding/components/portfolio-step.tsx:147
+#: src/features/onboarding/components/portfolio-step.tsx:111
 msgid "Define Portfolio"
 msgstr "Define Portfolio"
 
-#: src/features/dashboard/components/dashboard-header/dashboard-options.tsx:20
-#: src/features/dashboard/components/dashboard-header/dashboard-options.tsx:54
-#: src/features/dashboard/components/dashboard-header/dashboard-options.tsx:68
+#: src/features/dashboard/components/dashboard-header/dashboard-options.tsx:39
+#: src/features/dashboard/components/dashboard-header/dashboard-options.tsx:55
+#: src/features/dashboard/components/dashboard-header/dashboard-options.tsx:99
+#: src/features/dashboard/components/dashboard-header/dashboard-options.tsx:118
 msgid "Delete dashboard"
 msgstr "Delete dashboard"
 
-#: src/features/dashboard/components/dashboard-header/dashboard-options.tsx:56
+#: src/features/dashboard/components/dashboard-header/dashboard-options.tsx:102
 msgid "Delete the “{name}” dashboard? Its portfolios and trades will be kept."
 msgstr "Delete the “{name}” dashboard? Its portfolios and trades will be kept."
 
@@ -680,12 +706,12 @@ msgstr "Delete the “{name}” dashboard? Its portfolios and trades will be kep
 msgid "Draft"
 msgstr "Draft"
 
-#: src/features/onboarding/components/dashboard-step.tsx:83
+#: src/features/onboarding/components/dashboard-step.tsx:102
 msgid "e.g. My Investments"
 msgstr "e.g. My Investments"
 
-#: src/features/onboarding/components/portfolio-step.tsx:60
-#: src/features/portfolios/workflows/create-portfolio-button.tsx:34
+#: src/features/onboarding/components/portfolio-step.tsx:69
+#: src/features/portfolios/workflows/create-portfolio-button.tsx:74
 msgid "e.g. Tech Fund"
 msgstr "e.g. Tech Fund"
 
@@ -694,11 +720,11 @@ msgstr "e.g. Tech Fund"
 msgid "Earnings"
 msgstr "Earnings"
 
-#: src/features/portfolios/components/earnings-overview/earnings-overview.tsx:97
+#: src/features/portfolios/components/earnings-overview/earnings-overview.tsx:123
 msgid "Earnings currency"
 msgstr "Earnings currency"
 
-#: src/features/portfolios/components/earnings-overview/earnings-overview.tsx:86
+#: src/features/portfolios/components/earnings-overview/earnings-overview.tsx:112
 msgid "Earnings period"
 msgstr "Earnings period"
 
@@ -707,8 +733,8 @@ msgstr "Earnings period"
 msgid "ECB reference FX · {fixingDate}"
 msgstr "ECB reference FX · {fixingDate}"
 
-#: src/features/auth/pages/login-page.tsx:47
-#: src/features/auth/pages/register-page.tsx:65
+#: src/features/auth/pages/login-page.tsx:50
+#: src/features/auth/pages/register-page.tsx:70
 msgid "Email"
 msgstr "Email"
 
@@ -716,31 +742,31 @@ msgstr "Email"
 msgid "Email is not valid"
 msgstr "Email is not valid"
 
-#: src/features/onboarding/components/portfolio-step.tsx:18
+#: src/features/onboarding/components/portfolio-step.tsx:19
 msgid "Emerald"
 msgstr "Emerald"
 
-#: src/features/dashboard/workflows/create-dashboard-modal.tsx:104
+#: src/features/dashboard/workflows/create-dashboard-modal.tsx:128
 msgid "Enter dashboard name"
 msgstr "Enter dashboard name"
 
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:237
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:281
 msgid "Enter positive amounts with up to 20 whole digits and 18 decimal places."
 msgstr "Enter positive amounts with up to 20 whole digits and 18 decimal places."
 
-#: src/features/auth/hooks/use-login-view.ts:21
-#: src/features/auth/pages/login-page.tsx:48
-#: src/features/auth/pages/register-page.tsx:66
+#: src/features/auth/hooks/use-login-view.ts:22
+#: src/features/auth/pages/login-page.tsx:51
+#: src/features/auth/pages/register-page.tsx:71
 msgid "Enter your email address"
 msgstr "Enter your email address"
 
-#: src/features/auth/hooks/use-login-view.ts:22
-#: src/features/auth/pages/login-page.tsx:59
-#: src/features/auth/pages/register-page.tsx:79
+#: src/features/auth/hooks/use-login-view.ts:23
+#: src/features/auth/pages/login-page.tsx:63
+#: src/features/auth/pages/register-page.tsx:86
 msgid "Enter your password"
 msgstr "Enter your password"
 
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:106
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:140
 msgid "Entry type"
 msgstr "Entry type"
 
@@ -748,34 +774,34 @@ msgstr "Entry type"
 msgid "Error while creating account"
 msgstr "Error while creating account"
 
-#: src/features/auth/hooks/use-login-view.ts:65
+#: src/features/auth/hooks/use-login-view.ts:76
 msgid "Error while logging in"
 msgstr "Error while logging in"
 
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:230
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:274
 msgid "Estimated total <bold>{formattedTotal}</bold>"
 msgstr "Estimated total <bold>{formattedTotal}</bold>"
 
 #. Exchange-traded fund in the asset picker
-#: src/features/trades/workflows/trade-modal/asset-picker.tsx:206
+#: src/features/trades/workflows/trade-modal/asset-picker.tsx:256
 msgid "ETF"
 msgstr "ETF"
 
 #. Disabled cashflow tab in the add entry modal
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:108
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:142
 msgid "Expense"
 msgstr "Expense"
 
-#: src/features/trades/components/trades-list/trade-filters.tsx:29
+#: src/features/trades/components/trades-list/trade-filters.tsx:38
 msgid "Filter"
 msgstr "Filter"
 
 #. Label for the row of position filter buttons
-#: src/features/positions/components/portfolio-filters/portfolio-filters.tsx:19
+#: src/features/positions/components/portfolio-filters/portfolio-filters.tsx:20
 msgid "Filter by portfolio"
 msgstr "Filter by portfolio"
 
-#: src/features/trades/components/trades-list/trade-filters.tsx:31
+#: src/features/trades/components/trades-list/trade-filters.tsx:51
 msgid "Filter trades"
 msgstr "Filter trades"
 
@@ -801,7 +827,7 @@ msgstr "Footer links"
 msgid "For account removal or privacy questions, you can reach out by email."
 msgstr "For account removal or privacy questions, you can reach out by email."
 
-#: src/features/onboarding/components/portfolio-step.tsx:51
+#: src/features/onboarding/components/portfolio-step.tsx:59
 msgid "Give your new portfolio a name and a visual brand."
 msgstr "Give your new portfolio a name and a visual brand."
 
@@ -809,8 +835,8 @@ msgstr "Give your new portfolio a name and a visual brand."
 msgid "Google sign-in"
 msgstr "Google sign-in"
 
-#: src/features/auth/hooks/use-login-view.ts:35
-#: src/features/auth/hooks/use-login-view.ts:42
+#: src/features/auth/hooks/use-login-view.ts:37
+#: src/features/auth/hooks/use-login-view.ts:47
 #: src/features/auth/hooks/use-register-view.ts:62
 msgid "Google sign-in failed"
 msgstr "Google sign-in failed"
@@ -820,22 +846,22 @@ msgid "Group portfolios into custom dashboards to see total balance, realized P&
 msgstr "Group portfolios into custom dashboards to see total balance, realized P&L, and win rate."
 
 #. Sort by unrealized profit amount in the position currency
-#: src/features/positions/positions-page-data.ts:10
+#: src/features/positions/positions-page-data.ts:11
 msgid "Highest profit"
 msgstr "Highest profit"
 
 #. Sort by unrealized percentage return, largest first
-#: src/features/positions/positions-page-data.ts:11
+#: src/features/positions/positions-page-data.ts:12
 msgid "Highest return (%)"
 msgstr "Highest return (%)"
 
 #. Sort by current market value, largest holding first
-#: src/features/positions/positions-page-data.ts:8
+#: src/features/positions/positions-page-data.ts:9
 msgid "Highest value"
 msgstr "Highest value"
 
 #. Positions table column for quantity held and average cost
-#: src/features/positions/components/positions-view/position-table.tsx:45
+#: src/features/positions/components/positions-view/position-table.tsx:66
 msgid "Holding"
 msgstr "Holding"
 
@@ -843,7 +869,7 @@ msgstr "Holding"
 msgid "Home"
 msgstr "Home"
 
-#: src/shared/components/localized-date-time-picker.tsx:27
+#: src/shared/components/localized-date-time-picker.tsx:29
 msgid "Hours"
 msgstr "Hours"
 
@@ -851,7 +877,7 @@ msgstr "Hours"
 msgid "How information is used"
 msgstr "How information is used"
 
-#: src/features/trades/workflows/undo-trade-form.tsx:76
+#: src/features/trades/workflows/undo-trade-form.tsx:107
 msgid "I understand this action is permanent"
 msgstr "I understand this action is permanent"
 
@@ -864,7 +890,7 @@ msgid "If you have questions about this notice, email <link>{LEGAL_CONTACT_EMAIL
 msgstr "If you have questions about this notice, email <link>{LEGAL_CONTACT_EMAIL}</link>."
 
 #. Disabled cashflow tab in the add entry modal
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:111
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:145
 msgid "Income"
 msgstr "Income"
 
@@ -872,18 +898,18 @@ msgstr "Income"
 msgid "Information stored"
 msgstr "Information stored"
 
-#: src/features/auth/hooks/use-login-view.ts:65
+#: src/features/auth/hooks/use-login-view.ts:76
 msgid "Invalid username or password"
 msgstr "Invalid username or password"
 
-#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:46
-#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:89
-#: src/features/positions/components/positions-summary/positions-summary.tsx:23
+#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:70
+#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:131
+#: src/features/positions/components/positions-summary/positions-summary.tsx:29
 msgid "Invested asset value"
 msgstr "Invested asset value"
 
 #. Active investment tab in the add entry modal
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:114
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:148
 msgid "Investment"
 msgstr "Investment"
 
@@ -903,7 +929,7 @@ msgstr "Last 3 months"
 msgid "Last 6 months"
 msgstr "Last 6 months"
 
-#: src/features/auth/pages/register-page.tsx:53
+#: src/features/auth/pages/register-page.tsx:54
 msgid "Last name"
 msgstr "Last name"
 
@@ -915,15 +941,15 @@ msgstr "Last name must be between 2 and 50 characters"
 msgid "Last page"
 msgstr "Last page"
 
-#: src/features/onboarding/components/dashboard-step.tsx:198
+#: src/features/onboarding/components/dashboard-step.tsx:196
 msgid "Launch Workspace"
 msgstr "Launch Workspace"
 
-#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:129
+#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:168
 msgid "Lifetime investment P&L"
 msgstr "Lifetime investment P&L"
 
-#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:116
+#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:158
 msgid "Lifetime realized P&L"
 msgstr "Lifetime realized P&L"
 
@@ -931,32 +957,41 @@ msgstr "Lifetime realized P&L"
 msgid "Linked portfolios"
 msgstr "Linked portfolios"
 
-#: src/features/onboarding/components/dashboard-step.tsx:144
+#: src/features/onboarding/components/dashboard-step.tsx:168
 msgid "Linked Portfolios"
 msgstr "Linked Portfolios"
 
-#: src/features/dashboard/pages/dashboard-page.tsx:24
+#: src/features/onboarding/components/dashboard-step.tsx:116
+msgid "Loading currencies"
+msgstr "Loading currencies"
+
+#: src/features/dashboard/pages/dashboard-page.tsx:33
 msgid "Loading dashboard"
 msgstr "Loading dashboard"
 
-#: src/features/portfolios/components/earnings-overview/earnings-overview.tsx:39
+#: src/features/portfolios/components/earnings-overview/earnings-overview.tsx:37
+#: src/features/portfolios/components/earnings-overview/earnings-overview.tsx:135
 msgid "Loading earnings"
 msgstr "Loading earnings"
 
-#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.desktop.tsx:100
-#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.mobile.tsx:100
+#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.desktop.tsx:107
+#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.mobile.tsx:105
 msgid "Loading performance chart"
 msgstr "Loading performance chart"
 
-#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:27
+#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:47
 msgid "Loading portfolio overview"
 msgstr "Loading portfolio overview"
 
-#: src/features/portfolios/components/portfolio-selector/portfolio-selector-shared.tsx:9
+#: src/features/dashboard/workflows/create-dashboard-modal.tsx:164
+msgid "Loading portfolios"
+msgstr "Loading portfolios"
+
+#: src/features/portfolios/components/portfolio-selector/portfolio-selector-shared.tsx:22
 msgid "Loading portfolios…"
 msgstr "Loading portfolios…"
 
-#: src/features/positions/components/positions-view/position-cells.tsx:64
+#: src/features/positions/components/positions-view/position-cells.tsx:87
 msgid "Loading positions…"
 msgstr "Loading positions…"
 
@@ -964,7 +999,10 @@ msgstr "Loading positions…"
 msgid "Loading trades…"
 msgstr "Loading trades…"
 
-#: src/shared/components/loading-view.tsx:8
+#: src/features/dashboard/workflows/create-dashboard-modal.tsx:153
+#: src/features/trades/workflows/trade-modal/asset-picker.tsx:186
+#: src/features/trades/workflows/trade-modal/portfolio-picker.tsx:45
+#: src/shared/components/loading-view.tsx:7
 msgid "Loading…"
 msgstr "Loading…"
 
@@ -973,7 +1011,7 @@ msgid "Log buy and sell trades, filter your history by portfolio or type, and un
 msgstr "Log buy and sell trades, filter your history by portfolio or type, and undo eligible entries."
 
 #. Sort by unrealized percentage return, smallest first
-#: src/features/positions/positions-page-data.ts:12
+#: src/features/positions/positions-page-data.ts:13
 msgid "Lowest return (%)"
 msgstr "Lowest return (%)"
 
@@ -986,26 +1024,26 @@ msgstr "Main navigation"
 msgid "Market data and entries"
 msgstr "Market data and entries"
 
-#: src/features/positions/components/positions-view/position-inspector.tsx:160
+#: src/features/positions/components/positions-view/position-inspector.tsx:220
 msgid "Market data is unavailable for this symbol."
 msgstr "Market data is unavailable for this symbol."
 
 #. Change in the quoted asset price versus the previous close
-#: src/features/positions/components/positions-view/position-inspector.tsx:131
+#: src/features/positions/components/positions-view/position-inspector.tsx:172
 msgid "Market move"
 msgstr "Market move"
 
 #. Asset quote change versus the previous close, beneath the market price
-#: src/features/positions/components/positions-view/position-cells.tsx:144
+#: src/features/positions/components/positions-view/position-cells.tsx:175
 msgid "Market move {change}"
 msgstr "Market move {change}"
 
-#: src/shared/components/localized-date-time-picker.tsx:28
+#: src/shared/components/localized-date-time-picker.tsx:30
 msgid "Minutes"
 msgstr "Minutes"
 
 #: src/features/dashboard/components/trade-performance-chart/use-performance-chart.ts:45
-#: src/features/portfolios/components/earnings-overview/earnings-overview.tsx:92
+#: src/features/portfolios/components/earnings-overview/earnings-overview.tsx:118
 msgid "Monthly"
 msgstr "Monthly"
 
@@ -1013,15 +1051,16 @@ msgstr "Monthly"
 msgid "Multi-currency"
 msgstr "Multi-currency"
 
-#: src/app/shell/account-menu/use-account-menu.ts:15
+#: src/app/shell/account-menu/use-account-menu.ts:27
 msgid "My account"
 msgstr "My account"
 
-#: src/features/dashboard/workflows/create-dashboard-modal.tsx:64
+#: src/features/dashboard/workflows/create-dashboard-modal.tsx:80
+#: src/features/portfolios/workflows/create-portfolio-button.tsx:58
 msgid "Name is required"
 msgstr "Name is required"
 
-#: src/features/dashboard/workflows/create-dashboard-modal.tsx:64
+#: src/features/dashboard/workflows/create-dashboard-modal.tsx:80
 msgid "Name must be at least 3 characters"
 msgstr "Name must be at least 3 characters"
 
@@ -1030,9 +1069,10 @@ msgstr "Name must be at least 3 characters"
 msgid "New"
 msgstr "New"
 
-#: src/features/dashboard/components/dashboard-header/dashboard-selector.tsx:74
-#: src/features/dashboard/components/dashboard-header/dashboard-selector.tsx:110
-#: src/features/dashboard/workflows/create-dashboard-modal.tsx:33
+#: src/features/dashboard/components/dashboard-header/dashboard-selector.tsx:80
+#: src/features/dashboard/components/dashboard-header/dashboard-selector.tsx:116
+#: src/features/dashboard/pages/dashboard-page.tsx:26
+#: src/features/dashboard/workflows/create-dashboard-modal.tsx:45
 msgid "New dashboard"
 msgstr "New dashboard"
 
@@ -1045,11 +1085,11 @@ msgstr "New portfolio"
 msgid "New to Canverse?"
 msgstr "New to Canverse?"
 
-#: src/shared/components/localized-date-time-picker.tsx:21
+#: src/shared/components/localized-date-time-picker.tsx:22
 msgid "Next decade"
 msgstr "Next decade"
 
-#: src/shared/components/localized-date-time-picker.tsx:17
+#: src/shared/components/localized-date-time-picker.tsx:18
 msgid "Next month"
 msgstr "Next month"
 
@@ -1062,19 +1102,19 @@ msgstr "Next page"
 msgid "Next period"
 msgstr "Next period"
 
-#: src/shared/components/localized-date-time-picker.tsx:19
+#: src/shared/components/localized-date-time-picker.tsx:20
 msgid "Next year"
 msgstr "Next year"
 
-#: src/features/trades/workflows/trade-modal/asset-picker.tsx:160
+#: src/features/trades/workflows/trade-modal/asset-picker.tsx:204
 msgid "No holdings to sell in this portfolio"
 msgstr "No holdings to sell in this portfolio"
 
-#: src/features/dashboard/components/dashboard-portfolios/linked-portfolios.tsx:93
+#: src/features/dashboard/components/dashboard-portfolios/linked-portfolios.tsx:99
 msgid "No linked active portfolios."
 msgstr "No linked active portfolios."
 
-#: src/features/trades/workflows/trade-modal/asset-picker.tsx:162
+#: src/features/trades/workflows/trade-modal/asset-picker.tsx:206
 msgid "No matches found"
 msgstr "No matches found"
 
@@ -1082,35 +1122,36 @@ msgstr "No matches found"
 msgid "No open positions in linked portfolios."
 msgstr "No open positions in linked portfolios."
 
-#: src/features/positions/components/positions-view/position-cells.tsx:95
+#: src/features/positions/components/positions-view/position-cells.tsx:108
+#: src/features/positions/components/positions-view/position-cells.tsx:126
 msgid "No open positions."
 msgstr "No open positions."
 
-#: src/features/portfolios/components/portfolio-selector/portfolio-selector-shared.tsx:21
+#: src/features/portfolios/components/portfolio-selector/portfolio-selector-shared.tsx:41
 msgid "No portfolios yet."
 msgstr "No portfolios yet."
 
-#: src/features/positions/components/positions-view/position-cells.tsx:85
+#: src/features/positions/components/positions-view/position-cells.tsx:108
 msgid "No positions found"
 msgstr "No positions found"
 
-#: src/features/positions/components/positions-view/position-cells.tsx:95
+#: src/features/positions/components/positions-view/position-cells.tsx:126
 msgid "No positions match this search."
 msgstr "No positions match this search."
 
 #. Missing quote in the positions list
-#: src/features/positions/components/positions-view/position-cells.tsx:186
-#: src/features/positions/components/positions-view/position-inspector.tsx:129
+#: src/features/positions/components/positions-view/position-cells.tsx:218
+#: src/features/positions/components/positions-view/position-inspector.tsx:170
 msgid "No price"
 msgstr "No price"
 
-#: src/features/portfolios/components/earnings-overview/earnings-overview.tsx:149
+#: src/features/portfolios/components/earnings-overview/earnings-overview.tsx:220
 msgid "No realized P&L in this period."
 msgstr "No realized P&L in this period."
 
-#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.desktop.tsx:123
-#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.mobile.tsx:124
-#: src/features/portfolios/components/earnings-overview/earnings-overview.tsx:36
+#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.desktop.tsx:135
+#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.mobile.tsx:133
+#: src/features/portfolios/components/earnings-overview/earnings-overview.tsx:59
 msgid "No realized sales in this period."
 msgstr "No realized sales in this period."
 
@@ -1122,32 +1163,30 @@ msgstr "No trades match these filters."
 msgid "No trades yet."
 msgstr "No trades yet."
 
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:256
+#: src/features/trades/components/trades-list/trade-details.tsx:75
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:320
 msgid "Note"
 msgstr "Note"
 
-#: src/shared/components/not-found/not-found.tsx:14
+#: src/shared/components/not-found/not-found.tsx:17
 msgid "Nothing to see here"
 msgstr "Nothing to see here"
 
 #. placeholder {0}: format.toShortDateTime(new Date(oldestQuoteAt))
-#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:149
-msgid "Oldest included quote · {0}"
-msgstr "Oldest included quote · {0}"
-
 #. placeholder {0}: format.toShortDateTime(new Date(quoteAt))
-#: src/features/dashboard/components/dashboard-header/dashboard-header.desktop.tsx:34
+#: src/features/dashboard/components/dashboard-header/dashboard-header.desktop.tsx:36
+#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:207
 msgid "Oldest included quote · <0>{0}</0>"
 msgstr "Oldest included quote · <0>{0}</0>"
 
 #. The gain or loss on investments the user still holds
 #. The gain or loss on investments the user still holds
 #: src/features/dashboard/components/dashboard-summary/dashboard-summary.desktop.tsx:32
-#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:51
+#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:33
 msgid "On open positions"
 msgstr "On open positions"
 
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:243
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:293
 msgid "Only {availableFormatted} units available"
 msgstr "Only {availableFormatted} units available"
 
@@ -1156,7 +1195,7 @@ msgstr "Only {availableFormatted} units available"
 msgid "Open dashboard"
 msgstr "Open dashboard"
 
-#: src/features/positions/components/positions-summary/positions-summary.tsx:27
+#: src/features/positions/components/positions-summary/positions-summary.tsx:33
 msgid "Open positions"
 msgstr "Open positions"
 
@@ -1164,7 +1203,7 @@ msgstr "Open positions"
 msgid "Open trade history"
 msgstr "Open trade history"
 
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:263
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:328
 msgid "Optional…"
 msgstr "Optional…"
 
@@ -1179,16 +1218,12 @@ msgstr "Or continue with"
 msgid "Organize holdings across separate portfolios with per-currency totals, asset allocation, and monthly earnings."
 msgstr "Organize holdings across separate portfolios with per-currency totals, asset allocation, and monthly earnings."
 
-#: src/features/positions/components/positions-view/position-cells.tsx:185
-msgid "P/L unavailable"
-msgstr "P/L unavailable"
-
-#: src/shared/components/not-found/not-found.tsx:17
+#: src/shared/components/not-found/not-found.tsx:20
 msgid "Page you are trying to open does not exist. You may have mistyped the address, or the page has been moved to another URL. If you think this is an error contact support."
 msgstr "Page you are trying to open does not exist. You may have mistyped the address, or the page has been moved to another URL. If you think this is an error contact support."
 
-#: src/features/auth/pages/login-page.tsx:58
-#: src/features/auth/pages/register-page.tsx:78
+#: src/features/auth/pages/login-page.tsx:62
+#: src/features/auth/pages/register-page.tsx:84
 msgid "Password"
 msgstr "Password"
 
@@ -1200,18 +1235,18 @@ msgstr "Password must be between 8 and 20 characters"
 msgid "Passwords do not match"
 msgstr "Passwords do not match"
 
-#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.desktop.tsx:74
-#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.mobile.tsx:80
+#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.desktop.tsx:79
+#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.mobile.tsx:85
 msgid "Performance period"
 msgstr "Performance period"
 
-#: src/features/dashboard/components/trade-performance-chart/performance-plot.tsx:166
-#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.desktop.tsx:25
+#: src/features/dashboard/components/trade-performance-chart/performance-plot.tsx:175
+#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.desktop.tsx:26
 msgid "Period P&L"
 msgstr "Period P&L"
 
 #. Realized gain or loss in the selected chart bucket
-#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.mobile.tsx:28
+#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.mobile.tsx:29
 msgid "Period result"
 msgstr "Period result"
 
@@ -1224,11 +1259,11 @@ msgstr "Personal portfolio and trade tracker"
 msgid "Personal tracking tool"
 msgstr "Personal tracking tool"
 
-#: src/shared/components/localized-date-time-picker.tsx:23
+#: src/shared/components/localized-date-time-picker.tsx:24
 msgid "Pick a month"
 msgstr "Pick a month"
 
-#: src/shared/components/localized-date-time-picker.tsx:24
+#: src/shared/components/localized-date-time-picker.tsx:25
 msgid "Pick a year"
 msgstr "Pick a year"
 
@@ -1241,19 +1276,28 @@ msgid "Placeholder draft. Detailed terms of service will be published here as th
 msgstr "Placeholder draft. Detailed terms of service will be published here as the platform matures."
 
 #. Short label for the portfolio switcher in the mobile tab bar
-#: src/app/document-title.tsx:18
+#: src/app/document-title.tsx:19
 #: src/app/shell/bottom-nav.tsx:79
+#: src/app/shell/member-header/member-header.mobile.tsx:14
 #: src/features/portfolios/pages/portfolio-page.desktop.tsx:18
 #: src/features/portfolios/pages/portfolio-page.mobile.tsx:19
-#: src/features/positions/components/positions-view/position-table.tsx:40
-#: src/features/trades/components/trades-list/trade-filters.tsx:54
-#: src/features/trades/workflows/trade-modal/portfolio-picker.tsx:31
-#: src/features/trades/workflows/trade-modal/portfolio-picker.tsx:58
+#: src/features/positions/components/positions-view/position-table.tsx:61
+#: src/features/trades/components/trades-list/trade-details.tsx:70
+#: src/features/trades/components/trades-list/trade-filters.tsx:75
+#: src/features/trades/workflows/trade-modal/portfolio-picker.tsx:42
+#: src/features/trades/workflows/trade-modal/portfolio-picker.tsx:55
+#: src/features/trades/workflows/trade-modal/portfolio-picker.tsx:68
+#: src/features/trades/workflows/trade-modal/portfolio-picker.tsx:96
+#: src/features/trades/workflows/undo-trade-form.tsx:67
 msgid "Portfolio"
 msgstr "Portfolio"
 
-#: src/features/portfolios/components/portfolio-menu/portfolio-menu.desktop.tsx:18
-#: src/features/portfolios/components/portfolio-menu/portfolio-menu.mobile.tsx:16
+#: src/features/portfolios/workflows/create-portfolio-button.tsx:46
+msgid "Portfolio {createdName} created successfully."
+msgstr "Portfolio {createdName} created successfully."
+
+#: src/features/portfolios/components/portfolio-menu/portfolio-menu.desktop.tsx:19
+#: src/features/portfolios/components/portfolio-menu/portfolio-menu.mobile.tsx:17
 msgid "Portfolio actions"
 msgstr "Portfolio actions"
 
@@ -1262,12 +1306,8 @@ msgstr "Portfolio actions"
 msgid "Portfolio and trade tracking, kept simple."
 msgstr "Portfolio and trade tracking, kept simple."
 
-#: src/features/portfolios/workflows/create-portfolio-button.tsx:15
-msgid "Portfolio created successfully"
-msgstr "Portfolio created successfully"
-
-#: src/features/onboarding/components/portfolio-step.tsx:59
-#: src/features/portfolios/workflows/create-portfolio-button.tsx:33
+#: src/features/onboarding/components/portfolio-step.tsx:68
+#: src/features/portfolios/workflows/create-portfolio-button.tsx:73
 msgid "Portfolio name"
 msgstr "Portfolio name"
 
@@ -1275,7 +1315,7 @@ msgstr "Portfolio name"
 msgid "Portfolio sections"
 msgstr "Portfolio sections"
 
-#: src/features/onboarding/components/portfolio-step.tsx:48
+#: src/features/onboarding/components/portfolio-step.tsx:56
 msgid "Portfolio Settings"
 msgstr "Portfolio Settings"
 
@@ -1283,17 +1323,16 @@ msgstr "Portfolio Settings"
 msgid "Portfolio trade actions"
 msgstr "Portfolio trade actions"
 
-#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:52
+#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:76
 msgid "Portfolio valuation"
 msgstr "Portfolio valuation"
 
-#: src/features/positions/components/positions-view/position-inspector.tsx:143
+#: src/features/positions/components/positions-view/position-inspector.tsx:184
 msgid "Portfolio weight"
 msgstr "Portfolio weight"
 
 #: src/app/shell/member-header/member-header.desktop.tsx:25
-#: src/app/shell/member-header/member-header.mobile.tsx:14
-#: src/features/dashboard/workflows/create-dashboard-modal.tsx:120
+#: src/features/dashboard/workflows/create-dashboard-modal.tsx:162
 #: src/features/landing/use-landing-view.ts:30
 #: src/features/portfolios/components/portfolio-selector/portfolio-selector.mobile.tsx:33
 msgid "Portfolios"
@@ -1302,31 +1341,31 @@ msgstr "Portfolios"
 #. Fallback title for the details of a holding
 #. Short label for the list of holdings in the mobile tab bar
 #: src/app/shell/bottom-nav.tsx:83
-#: src/features/positions/components/positions-view/position-inspector.tsx:34
+#: src/features/positions/components/positions-view/position-inspector.tsx:45
 msgid "Position"
 msgstr "Position"
 
-#: src/features/positions/components/positions-view/position-inspector.tsx:153
+#: src/features/positions/components/positions-view/position-inspector.tsx:195
 msgid "Position value"
 msgstr "Position value"
 
-#: src/app/document-title.tsx:15
+#: src/app/document-title.tsx:16
 #: src/app/shell/member-header/member-header.desktop.tsx:28
 #: src/features/landing/use-landing-view.ts:36
 #: src/features/portfolios/components/portfolio-sections/portfolio-sections.mobile.tsx:21
-#: src/features/positions/pages/positions-page.mobile.tsx:27
+#: src/features/positions/pages/positions-page.mobile.tsx:30
 msgid "Positions"
 msgstr "Positions"
 
-#: src/features/positions/components/positions-view/position-cells.tsx:104
+#: src/features/positions/components/positions-view/position-cells.tsx:135
 msgid "Positions pages"
 msgstr "Positions pages"
 
-#: src/shared/components/localized-date-time-picker.tsx:22
+#: src/shared/components/localized-date-time-picker.tsx:23
 msgid "Previous decade"
 msgstr "Previous decade"
 
-#: src/shared/components/localized-date-time-picker.tsx:18
+#: src/shared/components/localized-date-time-picker.tsx:19
 msgid "Previous month"
 msgstr "Previous month"
 
@@ -1339,23 +1378,23 @@ msgstr "Previous page"
 msgid "Previous period"
 msgstr "Previous period"
 
-#: src/shared/components/localized-date-time-picker.tsx:20
+#: src/shared/components/localized-date-time-picker.tsx:21
 msgid "Previous year"
 msgstr "Previous year"
 
 #. Unit price of a financial asset
 #. Unit price of a financial asset
 #. Unit price of a financial asset
-#: src/features/positions/components/positions-view/position-table.tsx:51
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:218
-#: src/features/trades/workflows/undo-trade-form.tsx:61
+#: src/features/positions/components/positions-view/position-table.tsx:72
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:262
+#: src/features/trades/workflows/undo-trade-form.tsx:87
 msgid "Price"
 msgstr "Price"
 
-#. placeholder {0}: format.toShortDateTime(new Date(position.quote?.observedAt))
-#: src/features/positions/components/positions-view/position-inspector.tsx:194
-msgid "Price as of {0}"
-msgstr "Price as of {0}"
+#. placeholder {0}: format.toShortDateTime(new Date(position.quote.observedAt))
+#: src/features/positions/components/positions-view/position-inspector.tsx:237
+msgid "Price as of <0>{0}</0>"
+msgstr "Price as of <0>{0}</0>"
 
 #. Change in the asset price from the previous close
 #: src/features/dashboard/components/dashboard-portfolios/top-positions.tsx:63
@@ -1368,14 +1407,14 @@ msgstr "price change"
 msgid "Price change as of {0}"
 msgstr "Price change as of {0}"
 
-#: src/features/dashboard/components/dashboard-portfolios/linked-portfolios.tsx:75
-#: src/features/dashboard/components/dashboard-summary/use-dashboard-summary.ts:62
-#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:89
+#: src/features/dashboard/components/dashboard-portfolios/linked-portfolios.tsx:81
+#: src/features/dashboard/components/dashboard-summary/use-dashboard-summary.ts:63
+#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:131
 msgid "Priced subtotal"
 msgstr "Priced subtotal"
 
 #. Valuation coverage, priced positions out of all open positions
-#: src/features/positions/components/positions-summary/positions-summary.tsx:64
+#: src/features/positions/components/positions-summary/positions-summary.tsx:75
 msgid "Priced subtotal · {valuedPositionCount} of {openPositionCount} positions"
 msgstr "Priced subtotal · {valuedPositionCount} of {openPositionCount} positions"
 
@@ -1384,31 +1423,31 @@ msgstr "Priced subtotal · {valuedPositionCount} of {openPositionCount} position
 msgid "Privacy"
 msgstr "Privacy"
 
-#: src/app/document-title.tsx:12
+#: src/app/document-title.tsx:13
 #: src/features/legal/legal-content.ts:54
 msgid "Privacy Policy"
 msgstr "Privacy Policy"
 
 #. Buy action in the footer of the position drawer
 #. Trade history entry for a purchase
-#: src/features/positions/components/positions-view/position-inspector.tsx:104
+#: src/features/positions/components/positions-view/position-inspector.tsx:136
 #: src/features/trades/components/trades-list/position-trade-history.tsx:37
 #: src/features/trades/components/trades-list/trade-controls.tsx:39
 msgid "Purchase"
 msgstr "Purchase"
 
-#: src/features/onboarding/components/portfolio-step.tsx:17
+#: src/features/onboarding/components/portfolio-step.tsx:18
 msgid "Purple"
 msgstr "Purple"
 
-#: src/features/positions/components/positions-view/position-table.tsx:47
+#: src/features/positions/components/positions-view/position-table.tsx:68
 msgid "Qty / Cost"
 msgstr "Qty / Cost"
 
-#: src/features/positions/components/positions-view/position-inspector.tsx:127
-#: src/features/trades/components/trades-list/trade-details.tsx:67
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:169
-#: src/features/trades/workflows/undo-trade-form.tsx:59
+#: src/features/positions/components/positions-view/position-inspector.tsx:168
+#: src/features/trades/components/trades-list/trade-details.tsx:72
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:210
+#: src/features/trades/workflows/undo-trade-form.tsx:81
 msgid "Quantity"
 msgstr "Quantity"
 
@@ -1416,17 +1455,17 @@ msgstr "Quantity"
 msgid "Ranking requires complete valuation."
 msgstr "Ranking requires complete valuation."
 
-#: src/features/auth/pages/register-page.tsx:92
+#: src/features/auth/pages/register-page.tsx:100
 msgid "Re-enter your password"
 msgstr "Re-enter your password"
 
 #. Mobile metric for gains or losses on all investments sold
-#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:72
+#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:73
 msgid "Realized (All time)"
 msgstr "Realized (All time)"
 
 #. Mobile metric for gains or losses on investments sold this month
-#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:70
+#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:71
 msgid "Realized (This month)"
 msgstr "Realized (This month)"
 
@@ -1435,30 +1474,34 @@ msgstr "Realized (This month)"
 msgid "Realized gain/loss"
 msgstr "Realized gain/loss"
 
-#: src/features/portfolios/components/earnings-overview/earnings-overview.tsx:64
-#: src/features/trades/components/trades-list/trade-details.tsx:89
+#: src/features/portfolios/components/earnings-overview/earnings-overview.tsx:86
+#: src/features/trades/components/trades-list/trade-details.tsx:95
 msgid "Realized P&L"
 msgstr "Realized P&L"
 
-#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.desktop.tsx:82
-#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.mobile.tsx:89
+#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.desktop.tsx:88
+#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.mobile.tsx:94
 msgid "Realized P&L currency"
 msgstr "Realized P&L currency"
 
-#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.desktop.tsx:40
+#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.desktop.tsx:41
 msgid "Realized performance"
 msgstr "Realized performance"
 
 #: src/features/dashboard/components/trade-performance-chart/performance-plot.tsx:78
-#: src/features/portfolios/components/earnings-overview/earnings-overview.tsx:109
+#: src/features/portfolios/components/earnings-overview/earnings-overview.tsx:151
 msgid "Realized profit and loss by period"
 msgstr "Realized profit and loss by period"
 
-#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.mobile.tsx:43
+#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.mobile.tsx:44
 msgid "Realized profit chart"
 msgstr "Realized profit chart"
 
-#: src/shared/components/error-view/error-view.tsx:78
+#: src/features/dashboard/components/trade-performance-chart/performance-plot.tsx:86
+msgid "Realized results are unavailable for sales in this period."
+msgstr "Realized results are unavailable for sales in this period."
+
+#: src/shared/components/error-view/error-view.tsx:82
 msgid "Reconnect"
 msgstr "Reconnect"
 
@@ -1471,66 +1514,66 @@ msgstr "Record buy and sell trades across portfolios and currencies, follow open
 msgid "Recorded trades and portfolio metrics depend on the figures you enter and external market quotes, which may be delayed, estimated, or temporarily unavailable. Please verify figures independently before making financial decisions."
 msgstr "Recorded trades and portfolio metrics depend on the figures you enter and external market quotes, which may be delayed, estimated, or temporarily unavailable. Please verify figures independently before making financial decisions."
 
-#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:110
-#: src/features/positions/components/positions-view/position-inspector.tsx:139
+#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:152
+#: src/features/positions/components/positions-view/position-inspector.tsx:180
 msgid "Remaining cost basis"
 msgstr "Remaining cost basis"
 
-#: src/features/onboarding/components/dashboard-step.tsx:107
+#: src/features/onboarding/components/dashboard-step.tsx:112
 msgid "Reporting Currency"
 msgstr "Reporting Currency"
 
-#: src/features/dashboard/components/dashboard-portfolios/linked-portfolios.tsx:81
+#: src/features/dashboard/components/dashboard-portfolios/linked-portfolios.tsx:87
 msgid "Return on open positions"
 msgstr "Return on open positions"
 
-#: src/features/onboarding/components/portfolio-step.tsx:20
+#: src/features/onboarding/components/portfolio-step.tsx:21
 msgid "Rose"
 msgstr "Rose"
 
 #. Sell action in the footer of the position drawer
 #. Trade history entry for a sale
-#: src/features/positions/components/positions-view/position-inspector.tsx:107
+#: src/features/positions/components/positions-view/position-inspector.tsx:143
 #: src/features/trades/components/trades-list/position-trade-history.tsx:39
 #: src/features/trades/components/trades-list/trade-controls.tsx:40
 msgid "Sale"
 msgstr "Sale"
 
 #. Primary CTA button to save a buy trade for a selected asset
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:88
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:116
 msgid "Save {symbol} buy"
 msgstr "Save {symbol} buy"
 
 #. Primary CTA button to save a sell trade for a selected asset
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:89
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:117
 msgid "Save {symbol} sell"
 msgstr "Save {symbol} sell"
 
 #. Primary CTA button to save a buy trade before selecting an asset
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:91
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:119
 msgid "Save buy"
 msgstr "Save buy"
 
 #. Primary CTA button to save a sell trade before selecting an asset
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:92
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:120
 msgid "Save sell"
 msgstr "Save sell"
 
-#: src/shared/components/localized-date-time-picker.tsx:31
+#: src/shared/components/localized-date-time-picker.tsx:34
 msgid "Save time"
 msgstr "Save time"
 
 #. placeholder {0}: model.search
-#: src/features/positions/components/positions-view/positions-view.mobile.tsx:28
+#: src/features/positions/components/positions-view/positions-view.mobile.tsx:30
 msgid "Search · {0}"
 msgstr "Search · {0}"
 
 #: src/features/positions/components/position-search/position-search.tsx:31
-#: src/features/positions/components/positions-view/position-cells.tsx:41
-#: src/features/positions/components/positions-view/position-cells.tsx:42
-#: src/features/positions/components/positions-view/positions-view.mobile.tsx:28
+#: src/features/positions/components/positions-view/position-cells.tsx:48
+#: src/features/positions/components/positions-view/position-cells.tsx:49
 #: src/features/positions/components/positions-view/positions-view.mobile.tsx:30
-#: src/features/positions/pages/positions-page.mobile.tsx:33
+#: src/features/positions/components/positions-view/positions-view.mobile.tsx:32
+#: src/features/positions/pages/positions-page.mobile.tsx:36
 msgid "Search positions"
 msgstr "Search positions"
 
@@ -1538,11 +1581,7 @@ msgstr "Search positions"
 msgid "Search stocks or portfolios…"
 msgstr "Search stocks or portfolios…"
 
-#: src/features/positions/components/position-search/position-search.tsx:32
-msgid "Search stocks…"
-msgstr "Search stocks…"
-
-#: src/features/trades/workflows/trade-modal/asset-picker.tsx:152
+#: src/features/trades/workflows/trade-modal/asset-picker.tsx:179
 msgid "Search symbol or name…"
 msgstr "Search symbol or name…"
 
@@ -1555,27 +1594,28 @@ msgstr "Search symbol…"
 msgid "Search trades"
 msgstr "Search trades"
 
-#: src/shared/components/localized-date-time-picker.tsx:29
+#: src/shared/components/localized-date-time-picker.tsx:31
 msgid "Seconds"
 msgstr "Seconds"
 
-#: src/features/trades/workflows/trade-modal/asset-picker.tsx:138
+#: src/features/trades/workflows/trade-modal/asset-picker.tsx:142
+#: src/features/trades/workflows/trade-modal/asset-picker.tsx:157
 msgid "Select asset"
 msgstr "Select asset"
 
-#: src/features/dashboard/workflows/create-dashboard-modal.tsx:112
+#: src/features/dashboard/workflows/create-dashboard-modal.tsx:153
 msgid "Select currency"
 msgstr "Select currency"
 
 #. Button or filter for a sale of an asset
 #. Button or filter for a sale of an asset
-#: src/features/portfolios/components/portfolio-actions.tsx:17
-#: src/features/trades/components/trades-list/trade-filters.tsx:46
+#: src/features/portfolios/components/portfolio-actions.tsx:24
+#: src/features/trades/components/trades-list/trade-filters.tsx:66
 msgid "Sell"
 msgstr "Sell"
 
 #. Short trade side toggle label for a sell trade
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:143
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:182
 msgctxt "trade side toggle"
 msgid "Sell"
 msgstr "Sell"
@@ -1586,11 +1626,11 @@ msgid "SELL"
 msgstr "SELL"
 
 #. Trade form action fills the exact available quantity for a full liquidation
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:245
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:296
 msgid "Sell all"
 msgstr "Sell all"
 
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:19
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:29
 msgid "Sell an asset"
 msgstr "Sell an asset"
 
@@ -1603,24 +1643,28 @@ msgid "Service updates"
 msgstr "Service updates"
 
 #. Personal investment result during a verified market session
-#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:135
+#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:178
 msgid "Session P&L"
 msgstr "Session P&L"
 
-#: src/app/document-title.tsx:13
+#: src/app/document-title.tsx:14
 msgid "Set up your account"
 msgstr "Set up your account"
 
-#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:272
+#: src/features/onboarding/pages/onboarding-page.tsx:79
+msgid "Setup progress"
+msgstr "Setup progress"
+
+#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:346
 msgid "Show all assets"
 msgstr "Show all assets"
 
-#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:272
+#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:346
 msgid "Show fewer assets"
 msgstr "Show fewer assets"
 
-#: src/app/document-title.tsx:9
-#: src/features/auth/pages/login-page.tsx:63
+#: src/app/document-title.tsx:10
+#: src/features/auth/pages/login-page.tsx:74
 #: src/features/auth/pages/register-page.tsx:26
 #: src/features/landing/landing-page.desktop.tsx:37
 #: src/features/landing/landing-page.desktop.tsx:70
@@ -1640,8 +1684,8 @@ msgstr "Sign in to Canverse"
 msgid "Sign in with email and password or continue with your Google account."
 msgstr "Sign in with email and password or continue with your Google account."
 
-#: src/app/shell/account-menu/account-menu.desktop.tsx:29
-#: src/app/shell/account-menu/account-menu.mobile.tsx:25
+#: src/app/shell/account-menu/account-menu.desktop.tsx:34
+#: src/app/shell/account-menu/account-menu.mobile.tsx:47
 msgid "Sign out"
 msgstr "Sign out"
 
@@ -1653,23 +1697,24 @@ msgstr "Sign-in options"
 msgid "Signing in…"
 msgstr "Signing in…"
 
-#: src/app/shell/member-shell.tsx:27
+#: src/app/shell/member-shell.tsx:28
 #: src/features/auth/components/auth-shell/auth-shell.tsx:24
 #: src/features/landing/landing-page.desktop.tsx:18
 #: src/features/landing/landing-page.mobile.tsx:18
 #: src/features/legal/legal-page.tsx:25
+#: src/features/onboarding/pages/onboarding-page.tsx:49
 msgid "Skip to main content"
 msgstr "Skip to main content"
 
-#: src/features/onboarding/components/portfolio-step.tsx:21
+#: src/features/onboarding/components/portfolio-step.tsx:22
 msgid "Slate"
 msgstr "Slate"
 
-#: src/features/trades/workflows/trade-modal/use-trade-form.ts:179
+#: src/features/trades/workflows/trade-modal/use-trade-form.ts:188
 msgid "Sold {quantity} units of {symbol} at {formattedPrice}."
 msgstr "Sold {quantity} units of {symbol} at {formattedPrice}."
 
-#: src/shared/feedback/alerts.tsx:33
+#: src/shared/feedback/alerts.tsx:39
 msgid "Some actions require an internet connection."
 msgstr "Some actions require an internet connection."
 
@@ -1678,20 +1723,20 @@ msgid "Something went wrong"
 msgstr "Something went wrong"
 
 #. Title of the mobile positions sort options sheet
-#: src/features/positions/pages/positions-page.mobile.tsx:83
+#: src/features/positions/pages/positions-page.mobile.tsx:94
 msgid "Sort by"
 msgstr "Sort by"
 
-#: src/features/positions/pages/positions-page.desktop.tsx:39
-#: src/features/positions/pages/positions-page.mobile.tsx:46
+#: src/features/positions/pages/positions-page.desktop.tsx:41
+#: src/features/positions/pages/positions-page.mobile.tsx:50
 msgid "Sort positions"
 msgstr "Sort positions"
 
-#: src/shared/components/error-view/error-view.tsx:100
+#: src/shared/components/error-view/error-view.tsx:104
 msgid "Status"
 msgstr "Status"
 
-#: src/features/onboarding/pages/onboarding-page.tsx:53
+#: src/features/onboarding/pages/onboarding-page.tsx:66
 msgid "Step {step} of {totalSteps}"
 msgstr "Step {step} of {totalSteps}"
 
@@ -1699,29 +1744,29 @@ msgstr "Step {step} of {totalSteps}"
 msgid "Switch between light and dark mode, and use the interface in English or Turkish."
 msgstr "Switch between light and dark mode, and use the interface in English or Turkish."
 
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:135
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:174
 msgid "Switch to buy"
 msgstr "Switch to buy"
 
-#: src/app/shell/account-menu/use-account-menu.ts:17
+#: src/app/shell/account-menu/use-account-menu.ts:29
 #: src/shared/components/theme-toggle.tsx:10
 msgid "Switch to dark mode"
 msgstr "Switch to dark mode"
 
-#: src/app/shell/account-menu/use-account-menu.ts:17
+#: src/app/shell/account-menu/use-account-menu.ts:29
 #: src/shared/components/theme-toggle.tsx:10
 msgid "Switch to light mode"
 msgstr "Switch to light mode"
 
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:135
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:174
 msgid "Switch to sell"
 msgstr "Switch to sell"
 
-#: src/shared/components/not-found/not-found.tsx:23
+#: src/shared/components/not-found/not-found.tsx:26
 msgid "Take me back to home page"
 msgstr "Take me back to home page"
 
-#: src/shared/components/error-view/error-view.tsx:95
+#: src/shared/components/error-view/error-view.tsx:99
 msgid "Technical details"
 msgstr "Technical details"
 
@@ -1730,7 +1775,7 @@ msgstr "Technical details"
 msgid "Terms"
 msgstr "Terms"
 
-#: src/app/document-title.tsx:11
+#: src/app/document-title.tsx:12
 #: src/features/legal/legal-content.ts:26
 msgid "Terms of Service"
 msgstr "Terms of Service"
@@ -1743,7 +1788,7 @@ msgstr "The application is under active development. Features, availability, and
 msgid "The service responded with an error. Please try again in a moment."
 msgstr "The service responded with an error. Please try again in a moment."
 
-#: src/features/onboarding/components/portfolio-step.tsx:85
+#: src/features/onboarding/components/portfolio-step.tsx:79
 msgid "Theme color"
 msgstr "Theme color"
 
@@ -1760,7 +1805,7 @@ msgstr "This month · see all time"
 msgid "This request could not be completed. You can retry or return to the dashboard."
 msgstr "This request could not be completed. You can retry or return to the dashboard."
 
-#: src/features/trades/workflows/undo-trade-form.tsx:72
+#: src/features/trades/workflows/undo-trade-form.tsx:103
 msgid "This will permanently remove this trade record. This action cannot be reversed."
 msgstr "This will permanently remove this trade record. This action cannot be reversed."
 
@@ -1768,9 +1813,9 @@ msgstr "This will permanently remove this trade record. This action cannot be re
 msgid "Today, {time}"
 msgstr "Today, {time}"
 
-#: src/features/auth/pages/login-page.tsx:56
-#: src/features/auth/pages/register-page.tsx:76
-#: src/features/auth/pages/register-page.tsx:89
+#: src/features/auth/pages/login-page.tsx:60
+#: src/features/auth/pages/register-page.tsx:82
+#: src/features/auth/pages/register-page.tsx:97
 msgid "Toggle password visibility"
 msgstr "Toggle password visibility"
 
@@ -1778,25 +1823,26 @@ msgstr "Toggle password visibility"
 msgid "Top positions"
 msgstr "Top positions"
 
-#: src/features/trades/workflows/undo-trade-form.tsx:64
+#: src/features/trades/workflows/undo-trade-form.tsx:93
 msgid "Total"
 msgstr "Total"
 
-#: src/features/trades/components/trades-list/trade-details.tsx:69
+#: src/features/trades/components/trades-list/trade-details.tsx:74
 msgid "Total amount"
 msgstr "Total amount"
 
 #. Dashboard headline for the total value of open investments
-#: src/features/dashboard/components/dashboard-summary/use-dashboard-summary.ts:63
+#: src/features/dashboard/components/dashboard-summary/use-dashboard-summary.ts:64
 msgid "Total balance"
 msgstr "Total balance"
 
 #. Running total of realized gains and losses through the selected chart bucket
-#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.mobile.tsx:29
+#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.mobile.tsx:30
 msgid "Total so far"
 msgstr "Total so far"
 
-#: src/features/positions/components/positions-view/position-table.tsx:54
+#: src/features/positions/components/positions-view/position-table.tsx:78
+#: src/features/positions/components/positions-view/position-table.tsx:83
 msgid "Total Value"
 msgstr "Total Value"
 
@@ -1815,28 +1861,24 @@ msgid "Trade details for {symbol}"
 msgstr "Trade details for {symbol}"
 
 #: src/features/trades/components/trades-list/trade-controls.tsx:29
-#: src/features/trades/components/trades-list/trade-filters.tsx:51
+#: src/features/trades/components/trades-list/trade-filters.tsx:71
 msgid "Trade filters"
 msgstr "Trade filters"
 
-#: src/features/trades/workflows/trade-modal/use-trade-form.ts:176
+#: src/features/trades/workflows/trade-modal/use-trade-form.ts:185
 msgid "Trade recorded."
 msgstr "Trade recorded."
 
-#: src/features/trades/workflows/undo-trade-form.tsx:56
-msgid "Trade Summary"
-msgstr "Trade Summary"
-
 #: src/features/trades/components/trades-list/trade-controls.tsx:33
-#: src/features/trades/components/trades-list/trade-filters.tsx:63
+#: src/features/trades/components/trades-list/trade-filters.tsx:85
 msgid "Trade type"
 msgstr "Trade type"
 
-#: src/features/trades/workflows/undo-trade-form.tsx:35
+#: src/features/trades/workflows/undo-trade-form.tsx:36
 msgid "Trade undone for {symbol}."
 msgstr "Trade undone for {symbol}."
 
-#: src/app/document-title.tsx:16
+#: src/app/document-title.tsx:17
 #: src/app/shell/bottom-nav.tsx:87
 #: src/app/shell/member-header/member-header.desktop.tsx:31
 #: src/app/shell/member-header/member-header.mobile.tsx:14
@@ -1856,23 +1898,30 @@ msgstr "Trades pages"
 msgid "Trades per page"
 msgstr "Trades per page"
 
-#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.desktop.tsx:107
-#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.mobile.tsx:108
-#: src/features/dashboard/pages/dashboard-page.tsx:31
-#: src/features/portfolios/components/earnings-overview/earnings-overview.tsx:47
-#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:35
-#: src/features/positions/components/positions-view/position-cells.tsx:74
+#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.desktop.tsx:117
+#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.mobile.tsx:115
+#: src/features/dashboard/pages/dashboard-page.tsx:43
+#: src/features/dashboard/workflows/create-dashboard-modal.tsx:145
+#: src/features/dashboard/workflows/create-dashboard-modal.tsx:178
+#: src/features/onboarding/components/dashboard-step.tsx:132
+#: src/features/portfolios/components/earnings-overview/earnings-overview.tsx:49
+#: src/features/portfolios/components/earnings-overview/earnings-overview.tsx:144
+#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:59
+#: src/features/portfolios/components/portfolio-selector/portfolio-selector-shared.tsx:33
+#: src/features/positions/components/positions-view/position-cells.tsx:97
 #: src/features/trades/components/trades-list/trade-controls.tsx:159
-#: src/shared/components/error-view/error-view.tsx:78
+#: src/features/trades/workflows/trade-modal/asset-picker.tsx:196
+#: src/features/trades/workflows/trade-modal/portfolio-picker.tsx:58
+#: src/shared/components/error-view/error-view.tsx:82
 msgid "Try again"
 msgstr "Try again"
 
-#: src/features/positions/components/positions-view/position-cells.tsx:88
+#: src/features/positions/components/positions-view/position-cells.tsx:118
 msgid "Try another search or choose a different portfolio."
 msgstr "Try another search or choose a different portfolio."
 
 #. ARCHIVE is a literal confirmation code. Keep that word unchanged.
-#: src/features/portfolios/components/archive-portfolio/archive-portfolio.tsx:51
+#: src/features/portfolios/components/archive-portfolio/archive-portfolio.tsx:97
 msgid "Type ARCHIVE to confirm"
 msgstr "Type ARCHIVE to confirm"
 
@@ -1880,15 +1929,21 @@ msgstr "Type ARCHIVE to confirm"
 msgid "Unable to load this view"
 msgstr "Unable to load this view"
 
+#: src/features/dashboard/components/dashboard-portfolios/linked-portfolios.tsx:72
 #: src/features/dashboard/components/dashboard-summary/dashboard-summary.desktop.tsx:11
-#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:13
-#: src/features/dashboard/components/trade-performance-chart/performance-tooltip.tsx:39
-#: src/features/dashboard/components/trade-performance-chart/performance-tooltip.tsx:45
-#: src/features/portfolios/components/earnings-overview/earnings-overview.tsx:67
-#: src/features/portfolios/components/earnings-overview/earnings-overview.tsx:115
-#: src/features/portfolios/components/earnings-overview/earnings-overview.tsx:142
-#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:137
-#: src/features/positions/components/positions-view/position-cells.tsx:160
+#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:12
+#: src/features/dashboard/components/trade-performance-chart/performance-tooltip.tsx:36
+#: src/features/dashboard/components/trade-performance-chart/performance-tooltip.tsx:42
+#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.desktop.tsx:59
+#: src/features/dashboard/components/trade-performance-chart/trade-performance-chart.mobile.tsx:62
+#: src/features/portfolios/components/earnings-overview/earnings-overview.tsx:92
+#: src/features/portfolios/components/earnings-overview/earnings-overview.tsx:162
+#: src/features/portfolios/components/earnings-overview/earnings-overview.tsx:213
+#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:118
+#: src/features/positions/components/positions-summary/positions-summary.tsx:20
+#: src/features/positions/components/positions-view/position-cells.tsx:191
+#: src/features/positions/components/positions-view/position-cells.tsx:223
+#: src/features/positions/components/positions-view/position-inspector.tsx:163
 msgid "Unavailable"
 msgstr "Unavailable"
 
@@ -1900,56 +1955,61 @@ msgstr "Undo {symbol} purchase"
 msgid "Undo {symbol} sale"
 msgstr "Undo {symbol} sale"
 
-#: src/features/trades/components/trades-list/trade-details.tsx:108
+#: src/features/trades/components/trades-list/trade-details.tsx:114
 msgid "Undo this trade"
 msgstr "Undo this trade"
 
 #: src/features/trades/components/trades-list/trade-undo-button.tsx:26
-#: src/features/trades/workflows/undo-trade-modal.tsx:27
+#: src/features/trades/workflows/undo-trade-modal.tsx:42
 msgid "Undo trade"
 msgstr "Undo trade"
 
 #. The symbol is the ticker for the selected recorded trade
-#: src/features/trades/workflows/undo-trade-form.tsx:48
+#: src/features/trades/workflows/undo-trade-form.tsx:57
 msgid "Undo trade for <bold>{symbol}</bold>"
 msgstr "Undo trade for <bold>{symbol}</bold>"
 
-#: src/features/trades/components/trades-list/trade-details.tsx:68
+#: src/features/trades/components/trades-list/trade-details.tsx:73
 msgid "Unit price"
 msgstr "Unit price"
 
 #. Unit label next to the giant quantity input
-#: src/features/trades/workflows/trade-modal/trade-modal.tsx:181
+#: src/features/trades/workflows/trade-modal/trade-modal.tsx:222
 msgid "units"
 msgstr "units"
 
-#: src/shared/components/error-view/error-view.tsx:101
+#: src/shared/components/error-view/error-view.tsx:105
 msgid "Unknown error"
 msgstr "Unknown error"
 
-#: src/features/positions/components/positions-view/position-inspector.tsx:166
-msgid "Unrealized P/L"
-msgstr "Unrealized P/L"
-
+#. Gain or loss on assets still held, relative to remaining cost basis
 #. Gain or loss on assets still held, relative to remaining cost basis
 #. Unrealized money gain beside the total invested asset value
-#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:95
-#: src/features/positions/components/positions-summary/positions-summary.tsx:57
-#: src/features/positions/components/positions-view/position-table.tsx:57
+#: src/features/portfolios/components/portfolio-overview/portfolio-overview.tsx:137
+#: src/features/positions/components/positions-summary/positions-summary.tsx:67
+#: src/features/positions/components/positions-view/position-inspector.tsx:202
+#: src/features/positions/components/positions-view/position-table.tsx:91
+#: src/features/positions/components/positions-view/position-table.tsx:94
 msgid "Unrealized P&L"
 msgstr "Unrealized P&L"
 
-#: src/features/dashboard/components/trade-performance-chart/performance-plot.tsx:85
+#: src/features/auth/pages/register-page.tsx:85
+msgid "Use 8 to 20 characters."
+msgstr "Use 8 to 20 characters."
+
+#: src/features/dashboard/components/trade-performance-chart/performance-plot.tsx:94
 msgid "Use the left and right arrow keys to browse chart values."
 msgstr "Use the left and right arrow keys to browse chart values."
 
 #. Positions table column for current market value
-#: src/features/positions/components/positions-view/position-table.tsx:54
+#. Positions table column for current market value
+#: src/features/positions/components/positions-view/position-table.tsx:78
+#: src/features/positions/components/positions-view/position-table.tsx:81
 msgid "Value"
 msgstr "Value"
 
 #: src/features/dashboard/components/dashboard-summary/dashboard-summary.desktop.tsx:20
-#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:22
+#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:21
 msgid "Value of your open investments"
 msgstr "Value of your open investments"
 
@@ -1957,26 +2017,26 @@ msgstr "Value of your open investments"
 msgid "View all positions"
 msgstr "View all positions"
 
-#: src/features/onboarding/components/portfolio-step.tsx:88
+#: src/features/onboarding/components/portfolio-step.tsx:82
 msgid "Visual Identity"
 msgstr "Visual Identity"
 
 #. Heading before explaining the permanent removal of a recorded trade
-#: src/features/trades/workflows/undo-trade-form.tsx:69
+#: src/features/trades/workflows/undo-trade-form.tsx:100
 msgid "Warning"
 msgstr "Warning"
 
-#: src/features/dashboard/components/trade-performance-chart/performance-tooltip.tsx:30
+#: src/features/dashboard/components/trade-performance-chart/performance-tooltip.tsx:27
 msgid "Week of {date}"
 msgstr "Week of {date}"
 
 #: src/features/dashboard/components/trade-performance-chart/use-performance-chart.ts:45
-#: src/features/portfolios/components/earnings-overview/earnings-overview.tsx:91
+#: src/features/portfolios/components/earnings-overview/earnings-overview.tsx:117
 msgid "Weekly"
 msgstr "Weekly"
 
 #. Position share of the market value shown in the filtered positions list
-#: src/features/positions/components/positions-view/position-inspector.tsx:142
+#: src/features/positions/components/positions-view/position-inspector.tsx:183
 msgid "Weight in view"
 msgstr "Weight in view"
 
@@ -1992,7 +2052,7 @@ msgstr "When you register or sign in with Google, we store your name and email a
 #. The share of recorded sales that made a profit
 #. The share of recorded sales that made a profit
 #: src/features/dashboard/components/dashboard-summary/dashboard-summary.desktop.tsx:92
-#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:96
+#: src/features/dashboard/components/dashboard-summary/dashboard-summary.mobile.tsx:97
 msgid "Win rate"
 msgstr "Win rate"
 
@@ -2000,7 +2060,7 @@ msgstr "Win rate"
 msgid "Yesterday, {time}"
 msgstr "Yesterday, {time}"
 
-#: src/shared/feedback/alerts.tsx:32
+#: src/shared/feedback/alerts.tsx:38
 msgid "You are offline"
 msgstr "You are offline"
 
@@ -2012,6 +2072,6 @@ msgstr "You can access the platform with an email and password or by signing in 
 msgid "Your account details and records are used strictly to authenticate your session, remember interface preferences such as theme and language, and display your portfolio calculations back to you."
 msgstr "Your account details and records are used strictly to authenticate your session, remember interface preferences such as theme and language, and display your portfolio calculations back to you."
 
-#: src/shared/feedback/alerts.tsx:46
+#: src/shared/feedback/alerts.tsx:53
 msgid "Your connection has been restored."
 msgstr "Your connection has been restored."

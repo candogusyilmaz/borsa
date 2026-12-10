@@ -28,7 +28,7 @@ export function LandingPageDesktop({ model }: { model: LandingViewModel }) {
             <LanguageSelect />
             <ThemeToggle />
             {model.isAuthenticated ? (
-              <Button component={Link} to="/dashboard" radius="md">
+              <Button component={Link} to="/dashboard" radius="md" className={desktopStyles.headerCta}>
                 <Trans>Dashboard</Trans>
               </Button>
             ) : (
@@ -36,7 +36,7 @@ export function LandingPageDesktop({ model }: { model: LandingViewModel }) {
                 <Link to="/login" className={desktopStyles.navLink}>
                   <Trans>Sign in</Trans>
                 </Link>
-                <Button component={Link} to="/register" radius="md">
+                <Button component={Link} to="/register" radius="md" className={desktopStyles.headerCta}>
                   <Trans>Create account</Trans>
                 </Button>
               </>
@@ -84,7 +84,7 @@ export function LandingPageDesktop({ model }: { model: LandingViewModel }) {
               return (
                 <li key={item.id} className={desktopStyles.capabilityItem}>
                   <div className={styles.capabilityHeader}>
-                    <Icon size={18} stroke={1.6} aria-hidden />
+                    <Icon size={18} stroke={1.75} aria-hidden />
                     <h3>{t(item.title)}</h3>
                   </div>
                   <p className={styles.capabilityDescription}>{t(item.description)}</p>

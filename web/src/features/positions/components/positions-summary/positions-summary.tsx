@@ -1,4 +1,4 @@
-import { Plural, Trans } from '@lingui/react/macro';
+import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import clsx from 'clsx';
 import type { components } from '~/api/schema';
 import { FinanceBadge } from '~/shared/components/finance-badge/finance-badge';
@@ -14,7 +14,13 @@ interface PositionsSummaryProps {
 }
 
 export function PositionsSummary({ valuations, ready, headingAs, className }: PositionsSummaryProps) {
+  const { t } = useLingui();
   const format = useFormat();
+  const unavailable = (
+    <span role="img" aria-label={t`Unavailable`}>
+      —
+    </span>
+  );
 
   return (
     <div className={clsx(styles.summary, className)}>
@@ -27,7 +33,11 @@ export function PositionsSummary({ valuations, ready, headingAs, className }: Po
           <Trans>Open positions</Trans>
         </h1>
       )}
-      {!valuations.length && <strong className={styles.value}>{ready ? format.number(0) : '—'}</strong>}
+      {!valuations.length && (
+        <div className={styles.valueLine}>
+          <strong className={styles.value}>{ready ? format.number(0) : unavailable}</strong>
+        </div>
+      )}
       {valuations.map(
         ({
           currencyCode,
@@ -50,7 +60,7 @@ export function PositionsSummary({ valuations, ready, headingAs, className }: Po
               <div className={styles.valueLine}>
                 <span className={styles.currency}>{currencyCode}</span>
                 <strong className={styles.value}>
-                  {pricedMarketValue == null ? '—' : format.toCurrency(pricedMarketValue, false, currencyCode)}
+                  {pricedMarketValue == null ? unavailable : format.toCurrency(pricedMarketValue, false, currencyCode)}
                 </strong>
                 {gain != null && (
                   <FinanceBadge className={styles.badge} tone={getFinanceTone(unrealizedProfit)}>
@@ -60,18 +70,19 @@ export function PositionsSummary({ valuations, ready, headingAs, className }: Po
                 )}
               </div>
               <div className={styles.summaryMeta}>
-                {partial ? (
-                  <Trans comment="Valuation coverage, priced positions out of all open positions">
-                    Priced subtotal · {valuedPositionCount} of {openPositionCount} positions
-                  </Trans>
-                ) : (
-                  <Plural value={openPositionCount} one="# open position" other="# open positions" />
-                )}
+                <span>
+                  {partial ? (
+                    <Trans comment="Valuation coverage, priced positions out of all open positions">
+                      Priced subtotal · {valuedPositionCount} of {openPositionCount} positions
+                    </Trans>
+                  ) : (
+                    <Plural value={openPositionCount} one="# open position" other="# open positions" />
+                  )}
+                </span>
                 {remainingCostBasis != null && (
-                  <>
-                    {' '}
-                    · <Trans>{format.toCurrency(remainingCostBasis, false, currencyCode)} remaining cost basis</Trans>
-                  </>
+                  <span>
+                    <Trans>{format.toCurrency(remainingCostBasis, false, currencyCode)} remaining cost basis</Trans>
+                  </span>
                 )}
               </div>
             </div>

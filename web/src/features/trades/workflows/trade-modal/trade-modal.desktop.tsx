@@ -5,15 +5,18 @@ import styles from './trade-modal.module.css';
 interface TradeModalShellProps {
   opened: boolean;
   onClose: () => void;
+  closeDisabled?: boolean;
   title: ReactNode;
   children: ReactNode;
 }
 
-export function TradeModalDesktop({ opened, onClose, title, children }: TradeModalShellProps) {
+export function TradeModalDesktop({ opened, onClose, closeDisabled, title, children }: TradeModalShellProps) {
   return (
     <Modal.Root
       opened={opened}
       onClose={onClose}
+      closeOnClickOutside={!closeDisabled}
+      closeOnEscape={!closeDisabled}
       centered
       size={396}
       transitionProps={{ transition: 'pop', duration: 170, timingFunction: 'cubic-bezier(0.2, 0.8, 0.2, 1)' }}

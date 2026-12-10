@@ -32,7 +32,7 @@ export function usePerformanceChart(model: DashboardModel, currency: string) {
     count,
     coveredSaleCount,
     hasPartialCoverage: total != null && coveredSaleCount !== count,
-    cumulativeFormatted: total?.profit == null ? '—' : format.currency(total.profit, { currency }),
+    cumulativeFormatted: total?.profit == null ? null : format.currency(total.profit, { currency, signDisplay: 'exceptZero' }),
     totalTone: getFinanceTone(total?.profit ?? undefined),
     rangeLabel: range === 'ALL' ? t`Cumulative total` : range === 'SIX_MONTHS' ? t`Last 6 months` : t`Last 3 months`,
     rangeOptions: [

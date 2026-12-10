@@ -5,27 +5,27 @@
 }
 
 .page [data-asset-color='0'] {
-  --allocation-color: var(--app-weight-fill);
+  --allocation-color: var(--app-text);
 }
 
 .page [data-asset-color='1'] {
-  --allocation-color: color-mix(in srgb, var(--app-weight-fill) 65%, var(--app-accent));
+  --allocation-color: color-mix(in srgb, var(--app-text) 72%, var(--app-canvas));
 }
 
 .page [data-asset-color='2'] {
-  --allocation-color: color-mix(in srgb, var(--app-weight-fill) 55%, var(--app-finance-profit));
+  --allocation-color: var(--app-weight-fill);
 }
 
 .page [data-asset-color='3'] {
-  --allocation-color: color-mix(in srgb, var(--app-weight-fill) 72%, var(--mantine-color-body));
+  --allocation-color: color-mix(in srgb, var(--app-weight-fill) 72%, var(--app-canvas));
 }
 
 .page [data-asset-color='4'] {
-  --allocation-color: color-mix(in srgb, var(--app-weight-fill) 65%, var(--app-finance-loss));
+  --allocation-color: color-mix(in srgb, var(--app-weight-fill) 52%, var(--app-canvas));
 }
 
 .page [data-asset-color='5'] {
-  --allocation-color: color-mix(in srgb, var(--app-weight-fill) 38%, var(--mantine-color-body));
+  --allocation-color: color-mix(in srgb, var(--app-weight-fill) 34%, var(--app-canvas));
 }
 
 .heading,
@@ -55,8 +55,9 @@
   display: flex;
   align-items: center;
   gap: 0.5rem;
-  max-width: 100%;
-  padding: 0.3rem 0.45rem;
+  max-width: calc(100% + 0.5rem);
+  margin-inline-start: -0.5rem;
+  padding: 0.25rem 0.625rem 0.25rem 0.5rem;
   border: 0;
   border-radius: 8px;
   background: transparent;
@@ -64,11 +65,13 @@
   font: inherit;
   font-size: 1.5rem;
   font-weight: 600;
-  line-height: 1.15;
+  line-height: 1.25;
   letter-spacing: -0.025em;
   text-align: start;
   overflow-wrap: anywhere;
   cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color var(--app-motion-fast) var(--app-ease);
 }
 
 .titleButton svg {
@@ -78,7 +81,11 @@
 
 .titleButton:hover,
 .titleButton[aria-expanded='true'] {
-  background: var(--mantine-color-default-hover);
+  background: var(--app-surface-hover);
+}
+
+.titleButton:active {
+  background: var(--app-surface-selected);
 }
 
 .actions {
@@ -91,7 +98,6 @@
 
 .actions button {
   --button-padding-x-sm: 0.75rem;
-  --button-radius: 8px;
   font-size: 0.8125rem;
 }
 
@@ -105,8 +111,8 @@
   }
 
   .titleButton {
-    min-height: 44px;
-    padding-inline-start: 0;
+    margin-inline-start: -0.375rem;
+    padding-inline: 0.375rem 0.5rem;
     font-size: 1.375rem;
   }
 
@@ -116,7 +122,13 @@
   }
 
   .actions button {
-    min-height: 44px;
     --button-padding-x-sm: 0.4rem;
+  }
+}
+
+@media (pointer: coarse) {
+  .titleButton,
+  .actions button {
+    min-height: 44px;
   }
 }

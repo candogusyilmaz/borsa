@@ -26,18 +26,22 @@
 
 .formBody :global(.mantine-TextInput-input),
 .formBody :global(.mantine-PasswordInput-input) {
-  border-color: var(--app-border-subtle);
-  background: var(--mantine-color-default);
+  --input-bg: var(--mantine-color-default);
 }
 
-.formBody :global(.mantine-TextInput-input:hover),
-.formBody :global(.mantine-PasswordInput-input:hover) {
-  border-color: var(--app-border-strong);
+.formBody :global(.mantine-TextInput-input:not([data-error])),
+.formBody :global(.mantine-PasswordInput-input:not([data-error])) {
+  --input-bd: var(--app-border-subtle);
 }
 
-.form {
-  display: flex;
-  flex-direction: column;
+.formBody :global(.mantine-TextInput-input:hover:not([data-error]):not(:focus-within)),
+.formBody :global(.mantine-PasswordInput-input:hover:not([data-error]):not(:focus-within)) {
+  --input-bd: var(--app-border-strong);
+}
+
+.formBody :global(.mantine-TextInput-input:focus-within:not([data-error])),
+.formBody :global(.mantine-PasswordInput-input:focus-within:not([data-error])) {
+  --input-bd: var(--app-accent);
 }
 
 .nameRow {

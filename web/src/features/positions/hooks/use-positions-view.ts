@@ -1,20 +1,28 @@
+import { useLingui } from '@lingui/react/macro';
 import { useState } from 'react';
 import type { components } from '~/api/schema';
+import { getCollator } from '~/shared/format/format';
+import { normalizeSearchText } from '~/shared/utils/search';
 import { usePositions } from './use-positions';
 
 export type Position = components['schemas']['PositionResponse'];
 const pageSize = 10;
 
 export function usePositionsView(portfolioId: string | undefined, onOpenPosition?: (position: Position) => void) {
+  const { i18n } = useLingui();
   const query = usePositions(portfolioId);
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState<string>();
   const allPositions = query.data?.positions ?? [];
-  const term = search.trim().toLowerCase();
+  const term = normalizeSearchText(search.trim());
+  const collator = getCollator(i18n.locale);
   const filtered = allPositions
-    .filter(({ asset, portfolio }) => [asset.symbol, asset.name, portfolio.name].some((value) => value.toLowerCase().includes(term)))
-    .sort((a, b) => a.asset.symbol.localeCompare(b.asset.symbol));
+    .filter(
+      ({ asset, portfolio }) =>
+        !term || [asset.symbol, asset.name, portfolio.name].some((value) => normalizeSearchText(value).includes(term))
+    )
+    .sort((a, b) => collator.compare(a.asset.symbol, b.asset.symbol));
   const pages = Math.ceil(filtered.length / pageSize);
   const currentPage = Math.max(1, Math.min(page, pages));
 

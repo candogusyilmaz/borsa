@@ -14,7 +14,7 @@ export const colorSchemeManager = localStorageColorSchemeManager({
 });
 
 function ThemeColorSync() {
-  const colorScheme = useComputedColorScheme('light');
+  const colorScheme = useComputedColorScheme('light', { getInitialValueInEffect: false });
 
   useEffect(() => {
     const color = THEME_PALETTE[colorScheme].canvas;

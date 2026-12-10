@@ -17,11 +17,18 @@ export function PortfolioPageDesktop({ model }: { model: PortfolioViewModel }) {
           <h1>
             <PortfolioSelector className={styles.titleButton}>{model.name || t`Portfolio`}</PortfolioSelector>
           </h1>
-          <PortfolioMenu portfolioId={model.portfolioId} />
+          <PortfolioMenu portfolioId={model.portfolioId} portfolioName={model.name} disabled={model.report.isError} />
         </div>
-        <PortfolioActions portfolioId={model.portfolioId} />
+        <PortfolioActions portfolioId={model.portfolioId} disabled={model.report.isError} />
       </div>
-      <PortfolioOverview query={model.report} positions={model.positions} onOpenPosition={model.openPosition} highlight={model.highlight} />
+      <PortfolioOverview
+        query={model.report}
+        positions={model.positions}
+        onOpenPosition={model.openPosition}
+        highlight={model.highlight}
+        expandedAllocations={model.expandedAllocations}
+        onToggleAllocationExpanded={model.toggleAllocationExpanded}
+      />
       <PortfolioSectionsDesktop model={model} />
     </div>
   );

@@ -3,7 +3,7 @@ import { DateTimePicker, type DateTimePickerProps } from '@mantine/dates';
 import { parseDateTimeInput } from '~/shared/format/format';
 import { useFormat } from '~/shared/format/use-format';
 
-export function LocalizedDateTimePicker(props: DateTimePickerProps) {
+export function LocalizedDateTimePicker({ ariaLabels, timePickerProps, submitButtonProps, ...props }: DateTimePickerProps) {
   const { t } = useLingui();
   const format = useFormat();
 
@@ -13,6 +13,7 @@ export function LocalizedDateTimePicker(props: DateTimePickerProps) {
         const parsed = parseDateTimeInput(value);
         return parsed ? format.toShortDateTime(parsed) : value;
       }}
+      {...props}
       ariaLabels={{
         nextMonth: t`Next month`,
         previousMonth: t`Previous month`,
@@ -21,15 +22,16 @@ export function LocalizedDateTimePicker(props: DateTimePickerProps) {
         nextDecade: t`Next decade`,
         previousDecade: t`Previous decade`,
         monthLevelControl: t`Pick a month`,
-        yearLevelControl: t`Pick a year`
+        yearLevelControl: t`Pick a year`,
+        ...ariaLabels
       }}
       timePickerProps={{
         hoursInputLabel: t`Hours`,
         minutesInputLabel: t`Minutes`,
-        secondsInputLabel: t`Seconds`
+        secondsInputLabel: t`Seconds`,
+        ...timePickerProps
       }}
-      submitButtonProps={{ 'aria-label': t`Save time` }}
-      {...props}
+      submitButtonProps={{ 'aria-label': t`Save time`, ...submitButtonProps }}
     />
   );
 }

@@ -78,6 +78,15 @@ export function PerformancePlot({ points, currency, mode, grouping, showBars, co
   const chartLabel = isCumulative ? t`Cumulative realized profit and loss` : t`Realized profit and loss by period`;
   const xAxisScale = config.xAxisScale === 'auto' ? 'auto' : isCumulative ? 'point' : 'band';
   const renderBars = config.overlayBarsOnCumulative || !isCumulative;
+  const hasPlottablePoint = points.some((point) => (isCumulative ? point.cumulative != null : point.periodPnl != null));
+
+  if (!hasPlottablePoint) {
+    return (
+      <p className={styles.chartEmpty}>
+        <Trans>Realized results are unavailable for sales in this period.</Trans>
+      </p>
+    );
+  }
 
   return (
     <div className={clsx(styles.chart, config.chartClassName)} ref={plot} onFocusCapture={() => setTooltipDismissed(false)}>
@@ -168,7 +177,9 @@ export function PerformancePlot({ points, currency, mode, grouping, showBars, co
               maxBarSize={config.maxBarSize}
               isAnimationActive={false}
               shape={({ value, x, y, width, height }) => {
-                const negative = (typeof value === 'number' ? value : value[1]) < 0;
+                const numericValue = typeof value === 'number' ? value : Array.isArray(value) ? value[1] : null;
+                if (numericValue == null) return null;
+                const negative = numericValue < 0;
                 // Recharts gives losses a signed height. Normalize it so the rounded corners stay at the value end.
                 return (
                   <Rectangle
@@ -194,7 +205,14 @@ export function PerformancePlot({ points, currency, mode, grouping, showBars, co
               stroke={lineColor}
               strokeWidth={2}
               baseValue={0}
-              dot={points.length === 1}
+              dot={(dotProps) => {
+                const { cx, cy, index, value } = dotProps;
+                if (value == null || cx == null || cy == null) return <g key={`dot-${index}`} />;
+                const isolated = points.length === 1 || (points[index - 1]?.cumulative == null && points[index + 1]?.cumulative == null);
+                if (!isolated) return <g key={`dot-${index}`} />;
+                const dotFill = value > 0 ? PROFIT_COLOR : value < 0 ? LOSS_COLOR : AXIS_COLOR;
+                return <circle key={`dot-${index}`} cx={cx} cy={cy} r={3.5} fill={dotFill} />;
+              }}
               activeDot={{ r: 4, strokeWidth: 0, fill: 'var(--mantine-color-text)' }}
               isAnimationActive={false}
             />

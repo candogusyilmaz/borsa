@@ -9,6 +9,11 @@
   border: 0;
   margin: -0.125rem;
   overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.portfolios::-webkit-scrollbar {
+  display: none;
 }
 
 .portfolios button {
@@ -28,6 +33,10 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color var(--app-motion-fast) var(--app-ease),
+    color var(--app-motion-fast) var(--app-ease);
 }
 
 .portfolios button:hover {

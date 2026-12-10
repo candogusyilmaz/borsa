@@ -11,7 +11,7 @@ export function MemberHeaderMobile({ onPortfolio }: { onPortfolio: boolean }) {
   return (
     <header className={clsx(styles.header, mobileStyles.header)}>
       <div className={clsx(styles.headerInner, mobileStyles.headerInner)}>
-        <span className={mobileStyles.title}>{onPortfolio ? t`Portfolios` : t`Trades`}</span>
+        <span className={mobileStyles.title}>{onPortfolio ? t`Portfolio` : t`Trades`}</span>
         <div className={styles.actions}>
           <AddTradeButton compact />
           <AccountMenu />

@@ -1,27 +1,41 @@
 .choices {
+  max-block-size: min(48dvh, 22rem);
   margin: 0 0 1rem;
   padding: 0;
+  overflow-y: auto;
   list-style: none;
 }
 
 .choice {
-  display: block;
-  padding: 0.75rem 0.25rem;
-  border-bottom: 1px solid var(--app-border-subtle);
+  display: flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding: 0.65rem;
+  border-block-end: 1px solid var(--app-border-subtle);
   color: inherit;
+  font-size: 0.875rem;
   text-decoration: none;
+  transition: background-color var(--app-motion-fast) var(--app-ease);
 }
 
-.choice:hover,
-.choice[aria-current='page'] {
-  background: var(--app-surface-selected);
+.choice:hover {
   border-radius: 8px;
+  border-block-end-color: transparent;
+  background: var(--app-surface-hover);
+  color: var(--mantine-color-text);
+}
+
+.choice[aria-current='page'],
+.choice:active {
+  border-radius: 8px;
+  border-block-end-color: transparent;
+  background: var(--app-surface-selected);
   color: var(--mantine-color-text);
 }
 
 .choiceContent {
   display: flex;
-  width: 100%;
+  inline-size: 100%;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
@@ -29,14 +43,21 @@
 }
 
 .choiceName {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
+  min-inline-size: 0;
+  font-weight: 500;
+}
+
+.choiceName[data-selected] {
+  font-weight: 600;
 }
 
 .choiceContent svg {
   flex: none;
   color: var(--mantine-color-text);
+}
+
+.selectedMenuItem {
+  background: var(--app-surface-selected);
 }
 
 .menuChoices {
@@ -45,8 +66,23 @@
 }
 
 .status {
+  display: block;
   margin: 0;
   padding: 0.75rem;
   color: var(--mantine-color-dimmed);
   font-size: 0.875rem;
+}
+
+.statusError {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  font-size: 0.875rem;
+}
+
+.statusError p {
+  margin: 0;
+  color: var(--mantine-color-error);
 }

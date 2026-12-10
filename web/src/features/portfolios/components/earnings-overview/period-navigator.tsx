@@ -18,14 +18,14 @@ export function PeriodNavigator({
   const { t } = useLingui();
   return (
     <Group gap={4} align="center" wrap="nowrap">
-      <ActionIcon variant="subtle" aria-label={t`Previous period`} onClick={onPrev} disabled={!canPrev}>
-        <IconChevronLeft size={16} />
+      <ActionIcon size="sm" variant="subtle" aria-label={t`Previous period`} onClick={onPrev} disabled={!canPrev}>
+        <IconChevronLeft size={16} aria-hidden="true" />
       </ActionIcon>
-      <Text size="sm" fw={550}>
+      <Text size="sm" fw={500} ta="center" miw="3.5rem">
         {label}
       </Text>
-      <ActionIcon variant="subtle" aria-label={t`Next period`} onClick={onNext} disabled={!canNext}>
-        <IconChevronRight size={16} />
+      <ActionIcon size="sm" variant="subtle" aria-label={t`Next period`} onClick={onNext} disabled={!canNext}>
+        <IconChevronRight size={16} aria-hidden="true" />
       </ActionIcon>
     </Group>
   );

@@ -12,7 +12,8 @@ const router = createRouter({
     auth: undefined!,
     queryClient
   },
-  defaultPreload: 'intent'
+  defaultPreload: 'intent',
+  scrollRestoration: true
 });
 
 declare module '@tanstack/react-router' {

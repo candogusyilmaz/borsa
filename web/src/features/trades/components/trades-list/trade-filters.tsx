@@ -1,22 +1,30 @@
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
-import { Button, Select } from '@mantine/core';
+import { Button, Select, VisuallyHidden } from '@mantine/core';
 import { useDisclosure } from '@mantine/hooks';
 import { IconFilter } from '@tabler/icons-react';
 import { ResponsiveOverlay } from '~/shared/components/responsive-overlay/responsive-overlay';
-import { useIsMobile } from '~/shared/hooks/use-is-mobile';
+import { useLockedIsMobile } from '~/shared/hooks/use-is-mobile';
 import { TradePageSize, TradeSearch } from './trade-controls';
 import styles from './trades-list.module.css';
 import type { TradesListModel } from './use-trades-list';
 
 export function TradeFiltersBar({ model }: { model: TradesListModel }) {
-  const isMobile = useIsMobile();
+  const [opened, filter] = useDisclosure();
+  const isMobile = useLockedIsMobile(opened);
 
-  return isMobile ? <TradeFiltersMobile model={model} /> : <TradeFilterFields model={model} />;
+  return isMobile ? <TradeFiltersMobile model={model} opened={opened} filter={filter} /> : <TradeFilterFields model={model} />;
 }
 
-function TradeFiltersMobile({ model }: { model: TradesListModel }) {
+function TradeFiltersMobile({
+  model,
+  opened,
+  filter
+}: {
+  model: TradesListModel;
+  opened: boolean;
+  filter: { open: () => void; close: () => void };
+}) {
   const { t } = useLingui();
-  const [opened, filter] = useDisclosure();
 
   return (
     <>
@@ -24,9 +32,21 @@ function TradeFiltersMobile({ model }: { model: TradesListModel }) {
         className={styles.filterButton}
         variant="default"
         onClick={filter.open}
-        leftSection={<IconFilter size={16} />}
-        aria-haspopup="dialog">
-        <Trans>Filter</Trans> {model.activeCount > 0 && <span className={styles.filterCount}>{model.activeCount}</span>}
+        leftSection={<IconFilter size={16} aria-hidden="true" />}
+        aria-haspopup="dialog"
+        aria-expanded={opened}>
+        <Trans>Filter</Trans>
+        {model.activeCount > 0 && (
+          <>
+            <span className={styles.filterCount} aria-hidden="true">
+              {model.activeCount}
+            </span>
+            <VisuallyHidden>
+              {' '}
+              <Plural value={model.activeCount} one="(# active filter)" other="(# active filters)" />
+            </VisuallyHidden>
+          </>
+        )}
       </Button>
       <ResponsiveOverlay opened={opened} onClose={filter.close} title={t`Filter trades`}>
         <TradeFilterFields model={model} />
@@ -50,15 +70,17 @@ function TradeFilterFields({ model }: { model: TradesListModel }) {
   return (
     <fieldset className={styles.filters} aria-label={t`Trade filters`}>
       <TradeSearch model={model} compact={false} />
-      <Select
-        aria-label={t`Portfolio`}
-        placeholder={t`All portfolios`}
-        data={portfolioOptions}
-        value={filters.portfolio}
-        onChange={(portfolio) => update({ portfolio })}
-        clearable
-        clearButtonProps={{ 'aria-label': t`Clear selection` }}
-      />
+      {portfolioOptions.length > 1 && (
+        <Select
+          aria-label={t`Portfolio`}
+          placeholder={t`All portfolios`}
+          data={portfolioOptions}
+          value={filters.portfolio}
+          onChange={(portfolio) => update({ portfolio })}
+          clearable
+          clearButtonProps={{ 'aria-label': t`Clear selection` }}
+        />
+      )}
       <Select
         aria-label={t`Trade type`}
         placeholder={t`All types`}

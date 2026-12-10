@@ -69,18 +69,22 @@ export function ErrorView({ error, reset, variant = 'page', title, homeHref = '/
           <Icon size={20} stroke={1.75} />
         </div>
 
-        <h1 className={styles.title}>{title ?? getHeading(kind)}</h1>
+        {variant === 'page' ? (
+          <h1 className={styles.title}>{title ?? getHeading(kind)}</h1>
+        ) : (
+          <h2 className={styles.title}>{title ?? getHeading(kind)}</h2>
+        )}
         <p className={styles.description}>{getDescription(kind, apiError.detail)}</p>
 
         <div className={styles.actions}>
           <button type="button" className={styles.primaryButton} onClick={handleRetry}>
-            <IconRefresh size={15} stroke={1.9} />
+            <IconRefresh size={15} stroke={1.8} aria-hidden="true" />
             <span>{kind === 'network' ? <Trans>Reconnect</Trans> : <Trans>Try again</Trans>}</span>
           </button>
 
           {variant === 'page' && (
             <a href={homeHref} className={styles.secondaryButton}>
-              <IconArrowLeft size={15} stroke={1.9} />
+              <IconArrowLeft size={15} stroke={1.8} aria-hidden="true" />
               <span>
                 <Trans>Dashboard</Trans>
               </span>
@@ -94,7 +98,7 @@ export function ErrorView({ error, reset, variant = 'page', title, homeHref = '/
               <span>
                 <Trans>Technical details</Trans>
               </span>
-              <IconChevronDown size={14} stroke={1.8} />
+              <IconChevronDown size={14} stroke={1.8} className={styles.chevron} aria-hidden="true" />
             </summary>
             <pre className={styles.code}>
               {apiError.status ? `${t`Status`}: ${apiError.status}\n` : ''}

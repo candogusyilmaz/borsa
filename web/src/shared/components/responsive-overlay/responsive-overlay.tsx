@@ -12,11 +12,20 @@ interface ResponsiveOverlayProps {
   onClose: () => void;
   desktop?: 'drawer' | 'modal';
   closeOnClickOutside?: boolean;
+  closeOnEscape?: boolean;
   size?: MantineSize | string | number;
   drawerClassNames?: Partial<Record<DrawerStylesNames, string>>;
+  sheetClassNames?: Partial<Record<DrawerStylesNames, string>>;
 }
 
-export function ResponsiveOverlay({ children, desktop = 'modal', size, drawerClassNames, ...props }: ResponsiveOverlayProps) {
+export function ResponsiveOverlay({
+  children,
+  desktop = 'modal',
+  size,
+  drawerClassNames,
+  sheetClassNames,
+  ...props
+}: ResponsiveOverlayProps) {
   const { t } = useLingui();
   const closeButtonProps = { 'aria-label': t`Close` };
   const isMobile = useLockedIsMobile(props.opened);
@@ -30,9 +39,13 @@ export function ResponsiveOverlay({ children, desktop = 'modal', size, drawerCla
         size="auto"
         classNames={{
           ...drawerClassNames,
-          content: clsx(styles.sheet, drawerClassNames?.content),
-          header: clsx(styles.sheetHeader, drawerClassNames?.header),
-          body: clsx(styles.sheetBody, drawerClassNames?.body)
+          ...sheetClassNames,
+          content: clsx(styles.sheet, drawerClassNames?.content, sheetClassNames?.content),
+          header: clsx(styles.sheetHeader, drawerClassNames?.header, sheetClassNames?.header),
+          title: clsx(drawerClassNames?.title, sheetClassNames?.title),
+          close: clsx(drawerClassNames?.close, sheetClassNames?.close),
+          body: clsx(styles.sheetBody, drawerClassNames?.body, sheetClassNames?.body),
+          overlay: clsx(drawerClassNames?.overlay, sheetClassNames?.overlay)
         }}>
         {children}
       </Drawer>

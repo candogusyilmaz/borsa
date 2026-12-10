@@ -78,6 +78,7 @@ const scheme = (colors: {
 export const cssVariablesResolver: CSSVariablesResolver = () => ({
   variables: {
     '--app-ease': 'cubic-bezier(0.2, 0.8, 0.2, 1)',
+    '--app-motion-fast': '140ms',
     '--app-motion-slow': '200ms',
     '--app-content-width': '74rem',
     '--mobile-bottom-nav-height': '3.75rem',

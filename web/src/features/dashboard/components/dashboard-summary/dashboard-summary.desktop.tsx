@@ -81,7 +81,7 @@ export function DashboardSummaryDesktop({ model }: { model: DashboardSummaryMode
           </dd>
         ))}
         <dd>
-          <button className={desktopStyles.periodSwitch} type="button" onClick={model.togglePeriod}>
+          <button className={desktopStyles.periodSwitch} type="button" aria-pressed={model.thisMonth} onClick={model.togglePeriod}>
             {model.periodAction}
           </button>
         </dd>

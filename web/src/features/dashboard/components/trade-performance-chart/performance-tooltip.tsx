@@ -1,5 +1,5 @@
 import type { MessageDescriptor } from '@lingui/core';
-import { Plural, useLingui } from '@lingui/react/macro';
+import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import clsx from 'clsx';
 import { getFinanceTone } from '~/shared/format/finance-tone';
 import { useFormat } from '~/shared/format/use-format';
@@ -23,12 +23,8 @@ export function PerformanceTooltip({ point, currency, grouping, labels, classNam
   const { t } = useLingui();
   const format = useFormat();
   const date = format.date(point.date, { dateStyle: 'medium', timeZone: 'UTC' });
-  const title =
-    grouping === 'month'
-      ? format.date(point.date, { month: 'long', year: 'numeric', timeZone: 'UTC' })
-      : grouping === 'week'
-        ? t`Week of ${date}`
-        : date;
+  const title = grouping === 'month' ? format.date(point.date, { month: 'long', year: 'numeric', timeZone: 'UTC' }) : t`Week of ${date}`;
+  const hasPartialCoverage = point.coveredSaleCount < point.tradeCount;
 
   return (
     <output className={clsx(styles.tooltip, className)}>
@@ -36,13 +32,13 @@ export function PerformanceTooltip({ point, currency, grouping, labels, classNam
       <span className={styles.tooltipRow}>
         <span>{t(labels.period)}</span>
         <strong data-tone={getFinanceTone(point.periodPnl ?? undefined)}>
-          {point.periodPnl == null ? t`Unavailable` : format.toCurrency(point.periodPnl, false, currency)}
+          {point.periodPnl == null ? t`Unavailable` : format.currency(point.periodPnl, { currency, signDisplay: 'exceptZero' })}
         </strong>
       </span>
       <span className={styles.tooltipRow}>
         <span>{t(labels.cumulative)}</span>
         <strong data-tone={getFinanceTone(point.cumulative ?? undefined)}>
-          {point.cumulative == null ? t`Unavailable` : format.toCurrency(point.cumulative, false, currency)}
+          {point.cumulative == null ? t`Unavailable` : format.currency(point.cumulative, { currency, signDisplay: 'exceptZero' })}
         </strong>
       </span>
       <small className={styles.tooltipCount}>
@@ -52,6 +48,14 @@ export function PerformanceTooltip({ point, currency, grouping, labels, classNam
           other="# sales"
           comment="Count of sales with a recorded realized result in this chart period"
         />
+        {hasPartialCoverage && (
+          <>
+            {' · '}
+            <Trans comment="Coverage of realized sale projections in a chart bucket">
+              {point.coveredSaleCount} of {point.tradeCount} sales covered
+            </Trans>
+          </>
+        )}
       </small>
     </output>
   );

@@ -4,11 +4,15 @@
 
 .tab {
   min-height: 44px;
+  margin-bottom: -1px;
   padding-inline: 0.25rem;
   border-bottom: 2px solid transparent;
   color: var(--mantine-color-dimmed);
   font-size: 0.8125rem;
   font-weight: 500;
+  transition:
+    color var(--app-motion-fast) var(--app-ease),
+    border-color var(--app-motion-fast) var(--app-ease);
 }
 
 .tab:hover,

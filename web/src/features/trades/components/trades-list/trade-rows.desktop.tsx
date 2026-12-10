@@ -32,7 +32,7 @@ export function TradeRowsDesktop({ trades, showPortfolio, onOpen }: TradeRowsVar
                 <button
                   type="button"
                   className={styles.rowTrigger}
-                  aria-label={t`Trade details for ${symbol}`}
+                  aria-label={`${t`Trade details for ${symbol}`}, ${row.formattedDate}`}
                   aria-haspopup="dialog"
                   onClick={() => onOpen(trade)}>
                   {symbol}

@@ -16,10 +16,6 @@
   font-size: 1.125rem;
 }
 
-.performance .chartTotal[data-tone='profit'] {
-  color: var(--mantine-color-text);
-}
-
 .chartControls {
   align-items: stretch;
   max-inline-size: 100%;
@@ -33,15 +29,22 @@
   color: var(--mantine-color-dimmed);
   font: 500 0.6875rem var(--mantine-font-family);
   cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color var(--app-motion-fast) var(--app-ease),
+    border-color var(--app-motion-fast) var(--app-ease),
+    color var(--app-motion-fast) var(--app-ease);
+}
+
+.barsToggle:hover {
+  border-color: var(--app-border-strong);
+  background: var(--app-surface-hover);
+  color: var(--mantine-color-text);
 }
 
 .barsToggle[aria-pressed='true'] {
   background: var(--app-surface-selected);
   color: var(--mantine-color-text);
-}
-
-.chartCurrency {
-  inline-size: 5.75rem;
 }
 
 .chartSurface {

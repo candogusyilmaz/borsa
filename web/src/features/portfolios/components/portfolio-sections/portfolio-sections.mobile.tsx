@@ -34,6 +34,8 @@ export function PortfolioSectionsMobile({ model }: { model: PortfolioViewModel }
             positions={model.positions}
             onOpenPosition={model.openPosition}
             highlight={model.highlight}
+            expandedAllocations={model.expandedAllocations}
+            onToggleAllocationExpanded={model.toggleAllocationExpanded}
           />
           <PositionsView
             portfolioId={model.portfolioId}

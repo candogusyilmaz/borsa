@@ -1,8 +1,8 @@
 import { Trans, useLingui } from '@lingui/react/macro';
-import { Button, TextInput } from '@mantine/core';
+import { Button, CloseButton, TextInput } from '@mantine/core';
 import { IconSearch } from '@tabler/icons-react';
 import clsx from 'clsx';
-import type { ReactNode } from 'react';
+import { type ReactNode, useRef } from 'react';
 import type { Position, PositionsModel } from '~/features/positions/hooks/use-positions-view';
 import {
   getPositionCurrencyOptions,
@@ -10,6 +10,7 @@ import {
   type PositionAllocation,
   type PositionHighlight
 } from '~/features/positions/position-presentation';
+import type { PositionOrder } from '~/features/positions/positions-page-data';
 import { FinanceBadge } from '~/shared/components/finance-badge/finance-badge';
 import { InlineState } from '~/shared/components/inline-state/inline-state';
 import { LocalizedPagination } from '~/shared/components/localized-pagination';
@@ -30,17 +31,35 @@ export interface PositionRowsProps extends PositionAppearance {
     weights: ReadonlyMap<string, number>;
     selectedId?: string;
     inlineDetails?: boolean;
+    inspectorId?: string;
+    order?: PositionOrder;
+    onOrderChange?: (order: PositionOrder) => void;
   };
 }
 
 export function PositionsViewSearch({ model, autoFocus, className }: { model: PositionsModel; autoFocus?: boolean; className?: string }) {
   const { t } = useLingui();
+  const input = useRef<HTMLInputElement>(null);
+
   return (
     <TextInput
+      ref={input}
       className={className}
       aria-label={t`Search positions`}
       placeholder={t`Search positions`}
-      leftSection={<IconSearch size={16} />}
+      leftSection={<IconSearch size={16} aria-hidden="true" />}
+      rightSection={
+        model.search && (
+          <CloseButton
+            size="sm"
+            aria-label={t`Clear search`}
+            onClick={() => {
+              model.updateSearch('');
+              input.current?.focus();
+            }}
+          />
+        )
+      }
       value={model.search}
       data-autofocus={autoFocus || undefined}
       onChange={(event) => model.updateSearch(event.currentTarget.value)}
@@ -51,11 +70,15 @@ export function PositionsViewSearch({ model, autoFocus, className }: { model: Po
 export function PositionsState({
   model,
   children,
-  market
+  market,
+  hasActiveFilters,
+  onClearFilters
 }: {
   model: Pick<PositionsModel, 'query' | 'positions' | 'search'>;
   children: ReactNode;
   market?: boolean;
+  hasActiveFilters?: boolean;
+  onClearFilters?: () => void;
 }) {
   const { t } = useLingui();
   if (model.query.isPending)
@@ -67,10 +90,10 @@ export function PositionsState({
   if (model.query.isError) {
     return (
       <InlineState
-        className={styles.state}
+        className={clsx(styles.state, styles.errorState)}
         error
         action={
-          <Button variant="default" onClick={() => void model.query.refetch()}>
+          <Button variant="default" loading={model.query.isFetching} onClick={() => void model.query.refetch()}>
             <Trans>Try again</Trans>
           </Button>
         }>
@@ -79,14 +102,22 @@ export function PositionsState({
     );
   }
   if (!model.positions.length && market) {
+    const filtered = hasActiveFilters ?? Boolean(model.search.trim());
     return (
       <div className={styles.marketEmpty}>
-        <strong>
-          <Trans>No positions found</Trans>
-        </strong>
-        <InlineState>
-          <Trans>Try another search or choose a different portfolio.</Trans>
-        </InlineState>
+        <strong>{filtered ? <Trans>No positions found</Trans> : <Trans>No open positions.</Trans>}</strong>
+        {filtered && (
+          <InlineState
+            action={
+              onClearFilters && (
+                <Button variant="default" size="xs" onClick={onClearFilters}>
+                  <Trans>Clear</Trans>
+                </Button>
+              )
+            }>
+            <Trans>Try another search or choose a different portfolio.</Trans>
+          </InlineState>
+        )}
       </div>
     );
   }
@@ -126,7 +157,7 @@ export function PositionQuantity({ position, compact, market }: { position: Posi
       <span className={clsx(styles.quantity, market && styles.truncate)} title={quantity}>
         {quantity}
       </span>
-      <small>
+      <small className={styles.nowrap}>
         <Trans>Avg. {average}</Trans>
       </small>
     </>
@@ -157,7 +188,7 @@ export function PositionQuoteValue({ value, position, market }: { value?: number
   const format = useFormat();
   if (value == null)
     return (
-      <span className={market ? styles.marketMuted : styles.muted} role="img" aria-label={t`Unavailable`}>
+      <span className={styles.muted} role="img" aria-label={t`Unavailable`}>
         —
       </span>
     );
@@ -168,7 +199,7 @@ export function PositionQuoteValue({ value, position, market }: { value?: number
   });
   return (
     <span
-      className={clsx(market ? styles.marketStale : styles.stale, market && styles.truncate)}
+      className={clsx(styles.stale, styles.truncate)}
       title={formatted}
       data-stale={isDataStale(position.quote?.observedAt) || undefined}>
       {formatted}
@@ -180,29 +211,42 @@ export function PositionReturn({ position, compact, market }: { position: Positi
   const { t } = useLingui();
   const format = useFormat();
   const { unrealizedProfit: profit, unrealizedReturnPercentage: returnPercentage } = position;
-  if (profit == null)
+  if (profit == null) {
+    if (market) {
+      return (
+        <small>
+          <Trans comment="Missing quote in the positions list">No price</Trans>
+        </small>
+      );
+    }
     return (
-      <small role="img" aria-label={t`P/L unavailable`}>
-        {market ? <Trans comment="Missing quote in the positions list">No price</Trans> : '—'}
+      <small role="img" aria-label={t`Unavailable`}>
+        —
       </small>
     );
+  }
   const value = format.currency(profit, { ...getPositionCurrencyOptions(position.currencyCode, market), signDisplay: 'exceptZero' });
   const percentage = returnPercentage == null ? null : format.toLocalePercentage(returnPercentage, 2, { signDisplay: 'exceptZero' });
-  const stale = !market && isDataStale(position.quote?.observedAt);
+  const stale = isDataStale(position.quote?.observedAt);
   const tone = stale ? undefined : getFinanceTone(profit);
   if (compact)
     return (
-      <FinanceBadge as="small" className={styles.return} variant="text" tone={tone}>
+      <FinanceBadge as="small" className={clsx(styles.return, styles.stale)} variant="text" tone={tone} data-stale={stale || undefined}>
         {percentage ?? value}
       </FinanceBadge>
     );
   return (
     <span className={styles.return}>
-      <FinanceBadge className={clsx(market && styles.truncate)} variant="text" title={value} tone={tone}>
+      <FinanceBadge
+        className={clsx(styles.stale, styles.truncate)}
+        variant="text"
+        title={value}
+        tone={tone}
+        data-stale={stale || undefined}>
         {value}
       </FinanceBadge>
       {percentage && (
-        <FinanceBadge as="small" className={clsx(market && styles.nowrap)} variant="text" tone={tone}>
+        <FinanceBadge as="small" className={clsx(styles.stale, styles.nowrap)} variant="text" tone={tone} data-stale={stale || undefined}>
           {percentage}
         </FinanceBadge>
       )}

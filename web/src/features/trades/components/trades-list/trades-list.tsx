@@ -42,7 +42,7 @@ function TradesListContent({ portfolioId, positionId, onUndo, headingId, model }
   return (
     <div className={styles.listView}>
       <TradeFiltersBar model={model} />
-      <TradeRows model={model} showPortfolio />
+      <TradeRows model={model} showPortfolio details />
       <TradePagination model={model} />
     </div>
   );

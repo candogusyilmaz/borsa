@@ -28,15 +28,28 @@ export function usePositionsPage() {
       ? positions[0]
       : positions.find((position) => position.id === inlineId)
     : undefined;
-  const overlayPosition = positions.find((position) => position.id === overlayId);
+  const overlayPosition = inlineDetails ? undefined : positions.find((position) => position.id === overlayId);
+  const hasActiveFilters = Boolean(search.trim() || portfolioId != null);
 
   function selectPosition(position: Position) {
-    if (inlineDetails) setInlineId(inlinePosition?.id === position.id ? null : position.id);
-    else setOverlayId(position.id);
+    if (inlineDetails) {
+      setOverlayId(undefined);
+      setInlineId(inlinePosition?.id === position.id ? null : position.id);
+    } else {
+      setOverlayId(position.id);
+    }
   }
 
   function selectPortfolio(id: string | null) {
     setPortfolioId(id);
+    setOverlayId(undefined);
+    if (inlineId !== null) setInlineId(undefined);
+  }
+
+  function clearFilters() {
+    setSearch('');
+    setPortfolioId(null);
+    setOverlayId(undefined);
     if (inlineId !== null) setInlineId(undefined);
   }
 
@@ -50,6 +63,8 @@ export function usePositionsPage() {
     setSearch,
     portfolioId,
     selectPortfolio,
+    hasActiveFilters,
+    clearFilters,
     order,
     setOrder,
     inlineDetails,

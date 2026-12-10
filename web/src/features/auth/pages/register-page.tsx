@@ -38,13 +38,14 @@ export function RegisterPage() {
           />
         </div>
 
-        <form className={styles.form} onSubmit={model.handleSubmit} noValidate>
+        <form onSubmit={model.handleSubmit} noValidate>
           <Stack gap={controlSize}>
             <div className={styles.nameRow}>
               <TextInput
                 size={controlSize}
                 label={t`First name`}
                 autoComplete="given-name"
+                disabled={model.isPending}
                 withAsterisk
                 {...model.form.getInputProps('firstName')}
               />
@@ -52,6 +53,7 @@ export function RegisterPage() {
                 size={controlSize}
                 label={t`Last name`}
                 autoComplete="family-name"
+                disabled={model.isPending}
                 withAsterisk
                 {...model.form.getInputProps('lastName')}
               />
@@ -61,6 +63,9 @@ export function RegisterPage() {
               type="email"
               inputMode="email"
               autoComplete="email"
+              autoCapitalize="none"
+              spellCheck={false}
+              disabled={model.isPending}
               size={controlSize}
               label={t`Email`}
               placeholder={t`Enter your email address`}
@@ -71,11 +76,13 @@ export function RegisterPage() {
             <PasswordInput
               size={controlSize}
               autoComplete="new-password"
+              disabled={model.isPending}
               visibilityToggleFocusable
               visibilityToggleButtonProps={{
                 'aria-label': t`Toggle password visibility`
               }}
               label={t`Password`}
+              description={t`Use 8 to 20 characters.`}
               placeholder={t`Enter your password`}
               withAsterisk
               {...model.form.getInputProps('password')}
@@ -84,6 +91,7 @@ export function RegisterPage() {
             <PasswordInput
               size={controlSize}
               autoComplete="new-password"
+              disabled={model.isPending}
               visibilityToggleFocusable
               visibilityToggleButtonProps={{
                 'aria-label': t`Toggle password visibility`

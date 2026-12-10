@@ -8,6 +8,11 @@
 }
 
 .title {
+  min-inline-size: 0;
+  overflow: hidden;
+  font-size: 1.0625rem;
   font-weight: 600;
   letter-spacing: -0.025em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

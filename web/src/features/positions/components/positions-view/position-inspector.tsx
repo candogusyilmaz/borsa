@@ -1,7 +1,7 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { Button } from '@mantine/core';
 import { IconAlertCircle, IconMinus, IconPlus, IconX } from '@tabler/icons-react';
-import { useId } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import type { Position } from '~/features/positions/hooks/use-positions-view';
 import { getPositionCurrencyOptions, isDataStale } from '~/features/positions/position-presentation';
 import { TradesList } from '~/features/trades/components/trades-list/trades-list';
@@ -14,6 +14,7 @@ import { useFormat } from '~/shared/format/use-format';
 import styles from './position-inspector.module.css';
 
 interface InspectorProps {
+  id?: string;
   position: Position;
   onClose: () => void;
   weight?: number;
@@ -22,14 +23,24 @@ interface InspectorProps {
 
 export function PositionInspector({ position, onClose, weight, market }: Omit<InspectorProps, 'position'> & { position?: Position }) {
   const { t } = useLingui();
+  const lastPosition = useRef<Position | undefined>(position);
+  const lastWeight = useRef<number | undefined>(weight);
+
+  if (position) {
+    lastPosition.current = position;
+    lastWeight.current = weight;
+  }
+
+  const displayed = position ?? lastPosition.current;
+  const displayedWeight = position ? weight : lastWeight.current;
 
   return (
     <ResponsiveOverlay
       opened={!!position}
       onClose={onClose}
       title={
-        position ? (
-          <InspectorIdentity position={position} market={market} />
+        displayed ? (
+          <InspectorIdentity position={displayed} market={market} />
         ) : (
           t({ comment: 'Fallback title for the details of a holding', message: 'Position' })
         )
@@ -43,8 +54,13 @@ export function PositionInspector({ position, onClose, weight, market }: Omit<In
         close: styles.close,
         body: styles.body,
         overlay: styles.overlay
+      }}
+      sheetClassNames={{
+        content: styles.sheetPanel,
+        header: styles.sheetHeader,
+        close: styles.sheetClose
       }}>
-      {position && <InspectorBody position={position} weight={weight} market={market} onClose={onClose} />}
+      {displayed && <InspectorBody position={displayed} weight={displayedWeight} market={market} onClose={onClose} closeOnAction />}
     </ResponsiveOverlay>
   );
 }
@@ -52,18 +68,34 @@ export function PositionInspector({ position, onClose, weight, market }: Omit<In
 export function InlinePositionInspector(props: InspectorProps) {
   const { t } = useLingui();
   const titleId = useId();
+  const panelRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    const node = panelRef.current;
+    if (!node) return;
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        event.stopPropagation();
+        props.onClose();
+      }
+    }
+
+    node.addEventListener('keydown', handleKeyDown);
+    return () => node.removeEventListener('keydown', handleKeyDown);
+  }, [props.onClose]);
 
   return (
-    <aside className={`${styles.panel} ${styles.inline}`} aria-labelledby={titleId}>
+    <aside ref={panelRef} id={props.id} className={`${styles.panel} ${styles.inline}`} aria-labelledby={titleId}>
       <header className={styles.header}>
         <h2 id={titleId} className={styles.title}>
-          <InspectorIdentity position={props.position} market />
+          <InspectorIdentity position={props.position} market={props.market} />
         </h2>
         <button type="button" className={styles.inlineClose} aria-label={t`Close position details`} onClick={props.onClose}>
           <IconX size={16} aria-hidden="true" />
         </button>
       </header>
-      <InspectorBody {...props} />
+      <InspectorBody {...props} closeOnAction={false} />
     </aside>
   );
 }
@@ -85,11 +117,11 @@ function InspectorIdentity({ position, market }: { position: Position; market?: 
   );
 }
 
-function InspectorBody({ position, onClose, weight, market }: InspectorProps) {
+function InspectorBody({ position, onClose, weight, market, closeOnAction }: InspectorProps & { closeOnAction: boolean }) {
   const openTrade = useTradeModalStore((state) => state.open);
 
   function startTrade(type: 'Buy' | 'Sell') {
-    onClose();
+    if (closeOnAction) onClose();
     openTrade(type, position.asset.id, position.portfolio.id, position.currencyCode);
   }
 
@@ -97,13 +129,17 @@ function InspectorBody({ position, onClose, weight, market }: InspectorProps) {
     <>
       <div className={styles.scrollArea}>
         <PositionMetrics position={position} weight={weight} market={market} />
-        <TradesList positionId={position.id} onUndo={onClose} />
+        <TradesList positionId={position.id} onUndo={closeOnAction ? onClose : undefined} />
       </div>
-      <footer className={styles.actions}>
-        <Button className={styles.buy} leftSection={<IconPlus size={14} />} onClick={() => startTrade('Buy')}>
+      <footer className={styles.actions} data-sheet-actions={closeOnAction || undefined}>
+        <Button className={styles.buy} leftSection={<IconPlus size={14} aria-hidden="true" />} onClick={() => startTrade('Buy')}>
           {market ? <Trans>Add purchase</Trans> : <Trans comment="Buy action in the footer of the position drawer">Purchase</Trans>}
         </Button>
-        <Button className={styles.sell} leftSection={<IconMinus size={14} />} variant="default" onClick={() => startTrade('Sell')}>
+        <Button
+          className={styles.sell}
+          leftSection={<IconMinus size={14} aria-hidden="true" />}
+          variant="default"
+          onClick={() => startTrade('Sell')}>
           {market ? <Trans>Add sale</Trans> : <Trans comment="Sell action in the footer of the position drawer">Sale</Trans>}
         </Button>
       </footer>
@@ -123,6 +159,11 @@ function PositionMetrics({ position, weight, market }: { position: Position; wei
   const percent = (amount: number) => format.toLocalePercentage(amount, 2, { signDisplay: 'exceptZero' });
   const tone = getFinanceTone(profit);
   const quantity = format.number(position.quantity, { maximumFractionDigits: 20 });
+  const unavailable = (
+    <span role="img" aria-label={t`Unavailable`}>
+      —
+    </span>
+  );
   const metrics = [
     { label: t`Quantity`, value: t({ comment: 'Number of units held in the position', message: `${quantity} units` }) },
     { label: t`Average cost`, value: money(position.averageAcquisitionPrice) },
@@ -141,57 +182,61 @@ function PositionMetrics({ position, weight, market }: { position: Position; wei
       label: market
         ? t({ comment: 'Position share of the market value shown in the filtered positions list', message: 'Weight in view' })
         : t`Portfolio weight`,
-      value: weight == null ? (market ? '—' : undefined) : format.toLocalePercentage(weight)
+      value: weight == null ? (market ? unavailable : undefined) : format.toLocalePercentage(weight)
     }
   ];
 
   return (
     <>
-      <dl className={styles.hero}>
-        <div>
-          <dt>
-            <Trans>Position value</Trans>
-          </dt>
-          <dd className={styles.value}>{value != null ? money(value) : market ? <Trans>Awaiting price</Trans> : '—'}</dd>
-        </div>
+      <div>
+        <dl className={styles.hero}>
+          <div>
+            <dt>
+              <Trans>Position value</Trans>
+            </dt>
+            <dd className={styles.value}>{value != null ? money(value) : market ? <Trans>Awaiting price</Trans> : unavailable}</dd>
+          </div>
+          {profit != null && (
+            <div>
+              <dt className={styles.visuallyHidden}>
+                <Trans>Unrealized P&L</Trans>
+              </dt>
+              <dd className={styles.return}>
+                <FinanceBadge variant="text" tone={tone}>
+                  {signedMoney(profit)}
+                </FinanceBadge>
+                {returnPercentage != null && (
+                  <FinanceBadge className={styles.returnBadge} tone={tone}>
+                    {percent(returnPercentage)}
+                  </FinanceBadge>
+                )}
+              </dd>
+            </div>
+          )}
+        </dl>
         {market && value == null && (
           <p className={styles.missingPrice}>
             <IconAlertCircle size={14} aria-hidden="true" />
             <Trans>Market data is unavailable for this symbol.</Trans>
           </p>
         )}
-        {profit != null && (
-          <div>
-            <dt className={styles.visuallyHidden}>
-              <Trans>Unrealized P/L</Trans>
-            </dt>
-            <dd className={styles.return}>
-              <FinanceBadge variant="text" tone={tone}>
-                {signedMoney(profit)}
-              </FinanceBadge>
-              {returnPercentage != null && (
-                <FinanceBadge className={styles.returnBadge} tone={tone}>
-                  {percent(returnPercentage)}
-                </FinanceBadge>
-              )}
-            </dd>
-          </div>
-        )}
-      </dl>
+      </div>
       <dl className={styles.metrics}>
         {metrics.map(
-          ({ label, value }) =>
-            value != null && (
+          ({ label, value: metricValue }) =>
+            metricValue != null && (
               <div key={label}>
                 <dt>{label}</dt>
-                <dd>{value}</dd>
+                <dd>{metricValue}</dd>
               </div>
             )
         )}
       </dl>
       {isDataStale(position.quote?.observedAt) && position.quote?.observedAt && (
         <p className={styles.stale}>
-          <Trans>Price as of {format.toShortDateTime(new Date(position.quote?.observedAt))}</Trans>
+          <Trans>
+            Price as of <time dateTime={position.quote.observedAt}>{format.toShortDateTime(new Date(position.quote.observedAt))}</time>
+          </Trans>
         </p>
       )}
     </>

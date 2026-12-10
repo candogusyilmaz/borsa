@@ -69,7 +69,7 @@ export function LandingPageMobile({ model }: { model: LandingViewModel }) {
               return (
                 <li key={item.id} className={mobileStyles.listItem}>
                   <div className={styles.capabilityHeader}>
-                    <Icon size={17} stroke={1.6} aria-hidden />
+                    <Icon size={18} stroke={1.75} aria-hidden />
                     <h3>{t(item.title)}</h3>
                   </div>
                   <p className={styles.capabilityDescription}>{t(item.description)}</p>

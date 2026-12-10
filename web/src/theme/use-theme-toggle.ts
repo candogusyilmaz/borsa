@@ -1,7 +1,7 @@
 import { useComputedColorScheme, useMantineColorScheme } from '@mantine/core';
 
 export function useThemeToggle() {
-  const colorScheme = useComputedColorScheme('dark');
+  const colorScheme = useComputedColorScheme('light', { getInitialValueInEffect: false });
   const { setColorScheme } = useMantineColorScheme();
 
   function toggleTheme() {

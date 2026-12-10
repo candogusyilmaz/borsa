@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { useIsMobile } from '~/shared/hooks/use-is-mobile';
+import { useLockedIsMobile } from '~/shared/hooks/use-is-mobile';
 import { CreatePortfolioModal } from '../../workflows/create-portfolio-button';
 import { PortfolioSelectorDesktop } from './portfolio-selector.desktop';
 import { PortfolioSelectorMobile } from './portfolio-selector.mobile';
@@ -12,8 +12,8 @@ interface PortfolioSelectorProps {
 }
 
 export function PortfolioSelector({ children, className, active }: PortfolioSelectorProps) {
-  const isMobile = useIsMobile();
   const model = usePortfolioSelector();
+  const isMobile = useLockedIsMobile(model.opened);
 
   return (
     <>

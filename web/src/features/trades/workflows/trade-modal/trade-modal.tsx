@@ -1,7 +1,7 @@
 import { Trans, useLingui } from '@lingui/react/macro';
 import { Loader, NumberInput } from '@mantine/core';
 import { IconX } from '@tabler/icons-react';
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import { useFormat } from '~/shared/format/use-format';
 import { useLockedIsMobile } from '~/shared/hooks/use-is-mobile';
 import { AssetPicker } from './asset-picker';
@@ -16,7 +16,17 @@ import { getHeroLayout, getPriceInputWidth, useTradeForm } from './use-trade-for
 export function TradeModal() {
   const { opened, sessionId, type, assetId, portfolioId, currencyCode, close } = useTradeModalStore();
   const isMobile = useLockedIsMobile(opened);
-  const dialogTitle = type === 'Buy' ? <Trans>Buy an asset</Trans> : <Trans>Sell an asset</Trans>;
+  const [sideOverride, setSideOverride] = useState<{ sessionId: number; side: TradeSide }>();
+  const [isPending, setIsPending] = useState(false);
+
+  const activeSide = sideOverride?.sessionId === sessionId ? sideOverride.side : type;
+
+  function handleClose() {
+    if (isPending) return;
+    close();
+  }
+
+  const dialogTitle = activeSide === 'Buy' ? <Trans>Buy an asset</Trans> : <Trans>Sell an asset</Trans>;
   const body = (
     <TradeModalForm
       key={sessionId}
@@ -26,20 +36,22 @@ export function TradeModal() {
       initialCurrency={currencyCode}
       autoFocusEnabled={!isMobile}
       opened={opened}
-      onClose={close}
+      onClose={handleClose}
+      onSideChange={(side) => setSideOverride({ sessionId, side })}
+      onPendingChange={setIsPending}
     />
   );
 
   if (isMobile) {
     return (
-      <TradeModalMobile opened={opened} onClose={close} title={dialogTitle}>
+      <TradeModalMobile opened={opened} onClose={handleClose} closeDisabled={isPending} title={dialogTitle}>
         {body}
       </TradeModalMobile>
     );
   }
 
   return (
-    <TradeModalDesktop opened={opened} onClose={close} title={dialogTitle}>
+    <TradeModalDesktop opened={opened} onClose={handleClose} closeDisabled={isPending} title={dialogTitle}>
       {body}
     </TradeModalDesktop>
   );
@@ -52,7 +64,9 @@ function TradeModalForm({
   initialCurrency,
   autoFocusEnabled,
   opened,
-  onClose
+  onClose,
+  onSideChange,
+  onPendingChange
 }: {
   initialSide: TradeSide;
   initialAssetId?: string;
@@ -61,14 +75,28 @@ function TradeModalForm({
   autoFocusEnabled: boolean;
   opened: boolean;
   onClose: () => void;
+  onSideChange: (side: TradeSide) => void;
+  onPendingChange: (pending: boolean) => void;
 }) {
   const { t } = useLingui();
   const format = useFormat();
   const qtyInputId = useId();
   const priceInputId = useId();
   const noteInputId = useId();
+  const amountErrorId = useId();
+  const heldHintId = useId();
+  const submitErrorId = useId();
 
-  const form = useTradeForm({ initialSide, initialAssetId, initialPortfolioId, initialCurrency, opened, onClose });
+  const form = useTradeForm({
+    initialSide,
+    initialAssetId,
+    initialPortfolioId,
+    initialCurrency,
+    opened,
+    onClose,
+    onSideChange,
+    onPendingChange
+  });
 
   const hero = getHeroLayout(form.qtyValue);
   const priceWidth = getPriceInputWidth(form.priceValue);
@@ -95,6 +123,12 @@ function TradeModalForm({
     ? form.heldPosition.availableQuantity.replace('.', form.numberSeparators.decimalSeparator)
     : '';
 
+  const hasAmountError = form.invalidQuantity || form.invalidPrice;
+  const qtyDescribedBy =
+    [form.invalidQuantity && amountErrorId, form.exceedsHeld && heldHintId, form.submitError && submitErrorId].filter(Boolean).join(' ') ||
+    undefined;
+  const priceDescribedBy = [form.invalidPrice && amountErrorId, form.submitError && submitErrorId].filter(Boolean).join(' ') || undefined;
+
   return (
     <form
       className={styles.container}
@@ -103,20 +137,20 @@ function TradeModalForm({
         form.submit();
       }}>
       <div className={styles.header}>
-        <div className={styles.capsule} role="tablist" aria-label={t`Entry type`}>
-          <button type="button" role="tab" aria-selected={false} disabled title={t`Coming soon`} className={styles.capsuleTab}>
+        <fieldset className={styles.capsule} aria-label={t`Entry type`}>
+          <button type="button" disabled title={t`Coming soon`} className={styles.capsuleTab}>
             <Trans comment="Disabled cashflow tab in the add entry modal">Expense</Trans>
           </button>
-          <button type="button" role="tab" aria-selected={false} disabled title={t`Coming soon`} className={styles.capsuleTab}>
+          <button type="button" disabled title={t`Coming soon`} className={styles.capsuleTab}>
             <Trans comment="Disabled cashflow tab in the add entry modal">Income</Trans>
           </button>
-          <button type="button" role="tab" aria-selected={true} data-active="true" className={styles.capsuleTab}>
+          <button type="button" aria-pressed={true} data-active="true" className={styles.capsuleTab}>
             <Trans comment="Active investment tab in the add entry modal">Investment</Trans>
           </button>
-        </div>
+        </fieldset>
 
-        <button type="button" className={styles.closeButton} aria-label={t`Close`} onClick={onClose}>
-          <IconX size={15} stroke={1.8} aria-hidden="true" />
+        <button type="button" className={styles.closeButton} aria-label={t`Close`} disabled={form.isPending} onClick={onClose}>
+          <IconX size={16} stroke={1.75} aria-hidden="true" />
         </button>
       </div>
 
@@ -125,6 +159,10 @@ function TradeModalForm({
           assets={form.selectableAssets}
           selected={form.selectedAsset}
           side={form.side}
+          loading={form.assetsLoading}
+          error={form.assetsError}
+          onRetry={form.retryAssets}
+          disabled={form.isPending}
           onSelect={form.selectAsset}
           autoFocus={autoFocusEnabled && !initialAssetId}
           leading={
@@ -132,6 +170,7 @@ function TradeModalForm({
               type="button"
               className={styles.sideButton}
               data-side={form.side}
+              disabled={form.isPending}
               aria-label={form.side === 'Buy' ? t`Switch to sell` : t`Switch to buy`}
               onClick={form.flipSide}>
               <span>
@@ -160,7 +199,9 @@ function TradeModalForm({
             valueIsNumericString
             {...form.numberSeparators}
             inputMode="decimal"
+            disabled={form.isPending}
             aria-invalid={form.invalidQuantity || form.exceedsHeld || undefined}
+            aria-describedby={qtyDescribedBy}
             value={form.qtyValue}
             onValueChange={({ value }, { source }) => {
               if (source === 'event') form.setQtyValue(value);
@@ -182,18 +223,19 @@ function TradeModalForm({
           </span>
         </label>
 
-        <label htmlFor={priceInputId} className={styles.pricePill}>
+        <div
+          className={styles.pricePill}
+          data-invalid={form.invalidPrice || undefined}
+          data-disabled={!form.selectedAsset || form.isPending || undefined}>
           <span className={styles.pricePrefix}>
             <span aria-hidden="true">×</span>
             {form.canCycleCurrency ? (
               <button
                 type="button"
                 className={styles.currencyCycle}
-                aria-label={t`Currency`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  form.cycleCurrency();
-                }}>
+                disabled={form.isPending}
+                aria-label={`${t`Currency`}: ${form.currencyCode ?? form.currencySymbol}`}
+                onClick={form.cycleCurrency}>
                 {form.currencySymbol}
               </button>
             ) : (
@@ -209,7 +251,9 @@ function TradeModalForm({
             valueIsNumericString
             {...form.numberSeparators}
             inputMode="decimal"
+            disabled={!form.selectedAsset || form.isPending}
             aria-invalid={form.invalidPrice || undefined}
+            aria-describedby={priceDescribedBy}
             value={form.priceValue}
             onValueChange={({ value }, { source }) => {
               if (source === 'event') form.setPriceValue(value);
@@ -224,7 +268,7 @@ function TradeModalForm({
               input: { width: priceWidth }
             }}
           />
-        </label>
+        </div>
 
         <div className={styles.totalLine}>
           <Trans>
@@ -232,25 +276,45 @@ function TradeModalForm({
           </Trans>
         </div>
 
-        {(form.invalidQuantity || form.invalidPrice) && (
-          <output className={styles.inlineHint}>
+        {hasAmountError && (
+          <output id={amountErrorId} role="alert" className={styles.inlineError}>
             <Trans>Enter positive amounts with up to 20 whole digits and 18 decimal places.</Trans>
           </output>
         )}
         {form.side === 'Sell' && form.heldPosition && (
-          <button type="button" className={styles.inlineHint} onClick={form.fillMaxHeld}>
+          <button
+            id={heldHintId}
+            type="button"
+            disabled={form.isPending}
+            className={form.exceedsHeld ? styles.inlineErrorButton : styles.inlineAction}
+            onClick={form.fillMaxHeld}>
             {form.exceedsHeld ? (
-              <Trans>Only {availableFormatted} units available</Trans>
+              <span role="alert">
+                <Trans>Only {availableFormatted} units available</Trans>
+              </span>
             ) : (
               <Trans comment="Trade form action fills the exact available quantity for a full liquidation">Sell all</Trans>
             )}
           </button>
         )}
+        {form.submitError && (
+          <p id={submitErrorId} role="alert" className={styles.inlineError}>
+            {form.submitError}
+          </p>
+        )}
       </div>
 
       <div className={styles.metaList}>
-        <PortfolioPickerRow portfolios={form.portfolios} selected={form.activePortfolio} onSelect={form.selectPortfolio} />
-        <DatePickerRow value={form.executedAt} onChange={form.setExecutedAt} />
+        <PortfolioPickerRow
+          portfolios={form.portfolios}
+          selected={form.activePortfolio}
+          loading={form.portfoliosLoading}
+          error={form.portfoliosError}
+          onRetry={form.retryPortfolios}
+          disabled={form.isPending}
+          onSelect={form.selectPortfolio}
+        />
+        <DatePickerRow value={form.executedAt} disabled={form.isPending} onChange={form.setExecutedAt} />
         <div className={styles.metaRow}>
           <label htmlFor={noteInputId} className={styles.metaLabel}>
             <Trans>Note</Trans>
@@ -258,6 +322,7 @@ function TradeModalForm({
           <input
             id={noteInputId}
             type="text"
+            disabled={form.isPending}
             value={form.note}
             onChange={(e) => form.setNote(e.currentTarget.value)}
             placeholder={t`Optional…`}

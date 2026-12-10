@@ -10,8 +10,9 @@
   border-radius: var(--finance-badge-radius, 6px);
   background: var(--app-surface-secondary);
   color: var(--app-text-muted);
-  font-size: var(--finance-badge-font-size, 0.71875rem);
+  font-size: var(--finance-badge-font-size, 0.75rem);
   font-weight: 500;
+  line-height: 1.25;
 }
 
 .value[data-tone='profit'] {

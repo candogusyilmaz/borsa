@@ -19,9 +19,9 @@ export function useRegisterView() {
       confirmPassword: ''
     },
     validate: {
-      firstName: hasLength({ min: 2, max: 50 }, t`First name must be between 2 and 50 characters`),
-      lastName: hasLength({ min: 2, max: 50 }, t`Last name must be between 2 and 50 characters`),
-      email: isEmail(t`Email is not valid`),
+      firstName: (value) => hasLength({ min: 2, max: 50 }, t`First name must be between 2 and 50 characters`)(value.trim()),
+      lastName: (value) => hasLength({ min: 2, max: 50 }, t`Last name must be between 2 and 50 characters`)(value.trim()),
+      email: (value) => isEmail(t`Email is not valid`)(value.trim()),
       password: hasLength({ min: 8, max: 20 }, t`Password must be between 8 and 20 characters`),
       confirmPassword: (value, values) => (value !== values.password ? t`Passwords do not match` : null)
     }

@@ -1,4 +1,5 @@
 import { Trans, useLingui } from '@lingui/react/macro';
+import { IconArrowDown, IconArrowUp } from '@tabler/icons-react';
 import clsx from 'clsx';
 import { getPositionHighlightProps } from '~/features/positions/position-presentation';
 import { TickerAvatar } from '~/shared/components/ticker-avatar/ticker-avatar';
@@ -16,6 +17,19 @@ import styles from './position-table.module.css';
 export function PositionTable({ positions, select, showPortfolio, allocations, highlight, market }: PositionRowsProps) {
   const { t } = useLingui();
   const hasPortfolioColumn = showPortfolio && !market;
+  const order = market?.order;
+  const onOrderChange = market?.onOrderChange;
+
+  const assetSort = order === 'symbol' ? 'ascending' : undefined;
+  const valueSort = order === 'value' ? 'descending' : undefined;
+  const returnSort = order === 'profit' || order === 'return-high' ? 'descending' : order === 'return-low' ? 'ascending' : undefined;
+
+  function toggleReturnSort() {
+    if (!onOrderChange) return;
+    if (order === 'profit') onOrderChange('return-high');
+    else if (order === 'return-high') onOrderChange('return-low');
+    else onOrderChange('profit');
+  }
 
   return (
     <table
@@ -32,8 +46,15 @@ export function PositionTable({ positions, select, showPortfolio, allocations, h
       </colgroup>
       <thead>
         <tr>
-          <th scope="col">
-            <Trans>Asset</Trans>
+          <th scope="col" aria-sort={assetSort}>
+            {onOrderChange ? (
+              <button type="button" className={styles.sortButton} onClick={() => onOrderChange('symbol')}>
+                <Trans>Asset</Trans>
+                {assetSort && <IconArrowUp size={12} aria-hidden="true" />}
+              </button>
+            ) : (
+              <Trans>Asset</Trans>
+            )}
           </th>
           {hasPortfolioColumn && (
             <th scope="col">
@@ -50,11 +71,28 @@ export function PositionTable({ positions, select, showPortfolio, allocations, h
           <th scope="col">
             <Trans comment="Unit price of a financial asset">Price</Trans>
           </th>
-          <th scope="col">
-            {market ? <Trans comment="Positions table column for current market value">Value</Trans> : <Trans>Total Value</Trans>}
+          <th scope="col" aria-sort={valueSort}>
+            {onOrderChange ? (
+              <button type="button" className={clsx(styles.sortButton, styles.sortEnd)} onClick={() => onOrderChange('value')}>
+                {valueSort && <IconArrowDown size={12} aria-hidden="true" />}
+                {market ? <Trans comment="Positions table column for current market value">Value</Trans> : <Trans>Total Value</Trans>}
+              </button>
+            ) : market ? (
+              <Trans comment="Positions table column for current market value">Value</Trans>
+            ) : (
+              <Trans>Total Value</Trans>
+            )}
           </th>
-          <th scope="col">
-            <Trans comment="Gain or loss on assets still held, relative to remaining cost basis">Unrealized P&L</Trans>
+          <th scope="col" aria-sort={returnSort}>
+            {onOrderChange ? (
+              <button type="button" className={clsx(styles.sortButton, styles.sortEnd)} onClick={toggleReturnSort}>
+                {returnSort === 'descending' && <IconArrowDown size={12} aria-hidden="true" />}
+                {returnSort === 'ascending' && <IconArrowUp size={12} aria-hidden="true" />}
+                <Trans comment="Gain or loss on assets still held, relative to remaining cost basis">Unrealized P&L</Trans>
+              </button>
+            ) : (
+              <Trans comment="Gain or loss on assets still held, relative to remaining cost basis">Unrealized P&L</Trans>
+            )}
           </th>
         </tr>
       </thead>
@@ -66,6 +104,7 @@ export function PositionTable({ positions, select, showPortfolio, allocations, h
           const allocation = allocations?.get(position.id);
           const weight = market ? market.weights.get(position.id) : allocation?.weight;
           const isSelected = market?.selectedId === position.id;
+          const triggerLabel = showPortfolio ? `${position.asset.symbol}, ${position.portfolio.name}` : position.asset.symbol;
           return (
             <tr key={position.id} data-selected={isSelected || undefined} {...getPositionHighlightProps(position.id, highlight)}>
               <th scope="row">
@@ -76,8 +115,10 @@ export function PositionTable({ positions, select, showPortfolio, allocations, h
                       <button
                         type="button"
                         className={styles.rowTrigger}
+                        aria-label={triggerLabel}
                         aria-haspopup={market?.inlineDetails ? undefined : 'dialog'}
                         aria-expanded={market?.inlineDetails ? isSelected : undefined}
+                        aria-controls={market?.inlineDetails && isSelected ? market.inspectorId : undefined}
                         onClick={() => select(position)}>
                         {position.asset.symbol}
                       </button>

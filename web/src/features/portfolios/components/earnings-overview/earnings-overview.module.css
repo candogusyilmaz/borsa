@@ -1,3 +1,7 @@
+.loadingState {
+  display: block;
+}
+
 .view {
   display: grid;
   gap: 0.9rem;
@@ -20,7 +24,7 @@
 }
 
 .currency {
-  width: 6rem;
+  width: 5.75rem;
 }
 
 .summary {
@@ -41,7 +45,7 @@
   padding: clamp(0.65rem, 2vw, 1.2rem);
   border: 1px solid var(--app-border-subtle);
   border-radius: 12px;
-  background: var(--mantine-color-default);
+  background: var(--app-surface);
 }
 
 .chart {
@@ -63,6 +67,15 @@
   color: var(--mantine-color-dimmed);
   font: inherit;
   cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color var(--app-motion-fast) var(--app-ease),
+    color var(--app-motion-fast) var(--app-ease);
+}
+
+.column:hover {
+  background: var(--app-surface-hover);
+  color: var(--mantine-color-text);
 }
 
 .column[aria-pressed='true'] {
@@ -100,6 +113,12 @@
   border-radius: 0 0 3px 3px;
   background: var(--app-finance-loss);
   opacity: 0.65;
+}
+
+.bar[data-unavailable] {
+  border: 1px dashed var(--app-border-strong);
+  border-radius: 3px;
+  background: transparent;
 }
 
 .column[aria-pressed='true'] .bar {

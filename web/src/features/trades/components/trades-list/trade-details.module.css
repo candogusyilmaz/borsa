@@ -32,11 +32,11 @@
 .detailPanel .detailHeader {
   min-height: 0;
   padding: 1rem 1.25rem;
-  border: 0;
+  border-bottom: 1px solid var(--app-border-subtle);
 }
 
 .detailPanel .detailClose {
-  border-radius: 50%;
+  border-radius: 8px;
 }
 
 .detailOverlay.detailOverlay {
@@ -44,7 +44,7 @@
 }
 
 .detailPanel .detailBody {
-  padding: 0 1.25rem calc(1.5rem + env(safe-area-inset-bottom));
+  padding: 1rem 1.25rem calc(1.5rem + env(safe-area-inset-bottom));
 }
 
 .details {
@@ -70,6 +70,7 @@
 }
 
 .details dt {
+  flex: none;
   color: var(--mantine-color-dimmed);
 }
 
@@ -78,35 +79,46 @@
   margin: 0;
   font-weight: 500;
   text-align: end;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
 }
 
 .details .detailUndo {
-  border-radius: 12px;
-  background: var(--app-surface-secondary);
+  border-color: color-mix(in srgb, var(--app-finance-loss) 28%, var(--app-border-subtle));
+  border-radius: 10px;
+  background: transparent;
   color: var(--app-finance-loss);
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
+  transition:
+    background-color var(--app-motion-fast) var(--app-ease),
+    border-color var(--app-motion-fast) var(--app-ease);
 }
 
 .details .detailUndo:hover {
-  background: var(--mantine-color-default-hover);
+  border-color: color-mix(in srgb, var(--app-finance-loss) 48%, transparent);
+  background: var(--app-finance-loss-bg);
 }
 
-@media (max-width: $mantine-breakpoint-sm) {
-  .detailPanel.detailPanel {
-    height: auto;
-    max-height: min(85dvh, calc(100dvh - env(safe-area-inset-top)));
-    border-top: 1px solid var(--app-border-strong);
-    border-radius: 24px 24px 0 0;
-  }
+.detailSheetPanel.detailSheetPanel {
+  height: auto;
+  max-height: min(85dvh, calc(100dvh - env(safe-area-inset-top)));
+  border-top: 1px solid var(--app-border-strong);
+  border-radius: 1.25rem 1.25rem 0 0;
+}
 
-  .detailPanel .detailHeader {
-    padding-top: 1.625rem;
-    padding-bottom: 0.75rem;
-  }
+.detailSheetHeader.detailSheetHeader {
+  padding-top: 1.625rem;
+  padding-bottom: 0.875rem;
+}
 
-  .detailHeader::before {
-    inset-block-start: 0.625rem;
-    width: 2.25rem;
+.detailSheetHeader::before {
+  inset-block-start: 0.625rem;
+  width: 2.25rem;
+}
+
+@media (pointer: coarse) {
+  .detailPanel .detailClose {
+    min-width: 44px;
+    min-height: 44px;
+    margin-inline-end: -0.5rem;
   }
 }

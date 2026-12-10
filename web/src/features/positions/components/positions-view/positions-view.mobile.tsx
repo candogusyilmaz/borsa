@@ -21,14 +21,16 @@ export function PositionsViewMobile({ model, showPortfolio, allocations, highlig
     <div className={styles.view}>
       <Button
         variant="default"
-        leftSection={<IconSearch size={16} />}
+        leftSection={<IconSearch size={16} aria-hidden="true" />}
         className={styles.mobileSearch}
+        classNames={{ label: styles.mobileSearchLabel }}
         onClick={filter.open}
-        aria-haspopup="dialog">
+        aria-haspopup="dialog"
+        aria-expanded={opened}>
         {model.search ? t`Search · ${model.search}` : t`Search positions`}
       </Button>
       <ResponsiveOverlay opened={opened} onClose={filter.close} title={t`Search positions`}>
-        <PositionsViewSearch model={model} autoFocus className={styles.search} />
+        <PositionsViewSearch model={model} autoFocus className={styles.sheetSearch} />
         <Button fullWidth mt="md" onClick={filter.close}>
           <Plural value={model.filteredCount} one="Show # position" other="Show # positions" />
         </Button>

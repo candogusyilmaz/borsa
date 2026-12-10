@@ -1,5 +1,4 @@
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
-import { VisuallyHidden } from '@mantine/core';
 import clsx from 'clsx';
 import { FinanceBadge } from '~/shared/components/finance-badge/finance-badge';
 import mobileStyles from './dashboard-summary.mobile.module.css';
@@ -23,34 +22,31 @@ export function DashboardSummaryMobile({ model }: { model: DashboardSummaryModel
           <span className={mobileStyles.balanceCurrency}>{model.reportingCurrency}</span>
         </dt>
         <dd className={clsx(styles.balanceValue, mobileStyles.balanceValue)}>{model.formattedBalance ?? unavailable}</dd>
-        {(showInlineDaily || model.hasOpenReturn) && (
+        {model.hasOpenReturn && (
           <dd className={clsx(styles.balanceChange, mobileStyles.balanceChange)}>
-            {model.hasOpenReturn && model.formattedOpenReturnPercent != null && (
+            {model.formattedOpenReturnPercent != null && (
               <FinanceBadge className={styles.balanceBadge} tone={model.openReturnTone}>
                 {model.formattedOpenReturnPercent}
               </FinanceBadge>
             )}
-            {showInlineDaily ? (
-              <>
-                <VisuallyHidden>
-                  <Trans>Daily change</Trans>
-                </VisuallyHidden>
-                {model.dailyChanges.map(({ currencyCode, tone, formattedChange, formattedPercent, sessionDate, formattedDate }) => (
-                  <span key={currencyCode} className={mobileStyles.inlineDaily}>
-                    <strong data-tone={tone}>
-                      {formattedChange}
-                      {formattedPercent != null && ` (${formattedPercent})`}
-                    </strong>
-                    {sessionDate && formattedDate && <time dateTime={sessionDate}>{formattedDate}</time>}
-                  </span>
-                ))}
-              </>
-            ) : (
-              <>
-                <strong data-tone={model.openReturnTone}>{model.formattedOpenReturn ?? unavailable}</strong>
-                <Trans comment="The gain or loss on investments the user still holds">On open positions</Trans>
-              </>
-            )}
+            <strong data-tone={model.openReturnTone}>{model.formattedOpenReturn ?? unavailable}</strong>
+            <Trans comment="The gain or loss on investments the user still holds">On open positions</Trans>
+          </dd>
+        )}
+        {showInlineDaily && (
+          <dd className={clsx(styles.balanceChange, mobileStyles.balanceChange)}>
+            <span>
+              <Trans comment="Change in the user's own investments during a verified market session">Daily change</Trans>
+            </span>
+            {model.dailyChanges.map(({ currencyCode, tone, formattedChange, formattedPercent, sessionDate, formattedDate }) => (
+              <span key={currencyCode} className={mobileStyles.inlineDaily}>
+                <strong data-tone={tone}>
+                  {formattedChange}
+                  {formattedPercent != null && ` (${formattedPercent})`}
+                </strong>
+                {sessionDate && formattedDate && <time dateTime={sessionDate}>{formattedDate}</time>}
+              </span>
+            ))}
           </dd>
         )}
         {model.partial && (
@@ -65,7 +61,12 @@ export function DashboardSummaryMobile({ model }: { model: DashboardSummaryModel
 
       <div className={mobileStyles.realized}>
         <dt>
-          <button className={mobileStyles.realizedToggle} type="button" title={model.periodAction} onClick={model.togglePeriod}>
+          <button
+            className={mobileStyles.realizedToggle}
+            type="button"
+            aria-pressed={model.thisMonth}
+            title={model.periodAction}
+            onClick={model.togglePeriod}>
             {model.thisMonth ? (
               <Trans comment="Mobile metric for gains or losses on investments sold this month">Realized (This month)</Trans>
             ) : (

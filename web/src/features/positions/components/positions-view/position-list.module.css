@@ -19,27 +19,40 @@
   color: inherit;
   font: inherit;
   font-size: 0.875rem;
+  line-height: 1.25rem;
   text-align: start;
-  overflow-wrap: anywhere;
+  overflow-wrap: break-word;
   cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color var(--app-motion-fast) var(--app-ease);
 }
 
 .row:hover {
-  background: var(--mantine-color-default-hover);
+  background: var(--app-surface-hover);
 }
 
+.row:active,
 .row[data-highlighted] {
   background: var(--app-surface-selected);
+}
+
+.row:focus-visible {
+  outline-offset: -2px;
 }
 
 .identity {
   gap: clamp(0.5rem, 2.5vw, 0.75rem);
 }
 
-.row small {
+.symbolLabel strong {
+  flex: none;
+  white-space: nowrap;
+}
+
+.row small:not([class]) {
   display: block;
   margin-top: 0.125rem;
-  color: var(--mantine-color-dimmed);
+  color: var(--app-text-muted);
   font-size: 0.75rem;
   line-height: 1rem;
 }
@@ -52,11 +65,12 @@
 }
 
 .values svg {
-  color: var(--mantine-color-dimmed);
+  color: var(--app-text-muted);
   opacity: 0.65;
 }
 
 .end {
+  min-inline-size: 0;
   text-align: end;
 }
 
@@ -66,35 +80,11 @@
 }
 
 .marketList .row {
-  min-height: 4rem;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
   gap: 0.5rem;
   padding-block: 0.875rem;
   padding-inline: var(--member-inset-start) var(--member-inset-end);
-  border-color: var(--app-border-subtle);
-  line-height: 1.25rem;
-}
-
-.marketList .row:hover {
-  background: var(--app-surface-hover);
-}
-
-.marketList .row:focus-visible {
-  outline-offset: -2px;
-}
-
-.marketList small {
-  color: var(--app-text-muted);
-}
-
-.marketList .symbolLabel strong {
-  flex: none;
 }
 
 .marketList .values {
   gap: clamp(0.125rem, 1vw, 0.5rem);
-}
-
-.marketList .values svg {
-  color: var(--app-text-muted);
 }

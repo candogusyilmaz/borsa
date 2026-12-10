@@ -1,9 +1,10 @@
 import { msg } from '@lingui/core/macro';
 import { Trans, useLingui } from '@lingui/react/macro';
-import { Button, Group, Stack, Text, TextInput, Title } from '@mantine/core';
+import { Button, Stack, Text, TextInput, Title } from '@mantine/core';
 import { IconCheck, IconFolder } from '@tabler/icons-react';
 import type React from 'react';
-import { useState } from 'react';
+import { useId, useState } from 'react';
+import classes from '../pages/onboarding.module.css';
 import type { OnboardingRequest } from '../types';
 
 interface PortfolioStepProps {
@@ -21,18 +22,25 @@ const COLORS = [
   { name: msg`Slate`, hex: '#475569' }
 ] as const;
 
+export const DEFAULT_PORTFOLIO_COLOR = COLORS[0].hex;
+
 export function PortfolioStep({ onboardingRequest, setOnboardingRequest, onNext }: PortfolioStepProps) {
   const { t } = useLingui();
+  const colorLabelId = useId();
   const [name, setName] = useState<string>(onboardingRequest.portfolio.name);
-  const [color, setColor] = useState<string>(onboardingRequest.portfolio.color);
+  const [color, setColor] = useState<string>(onboardingRequest.portfolio.color || DEFAULT_PORTFOLIO_COLOR);
+
+  const trimmedName = name.trim();
+  const isValid = trimmedName.length > 0 && color.trim().length > 0;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isValid) return;
 
     setOnboardingRequest((prev) => ({
       ...prev,
       portfolio: {
-        name: name.trim(),
+        name: trimmedName,
         color,
         currency: prev.portfolio.currency ?? onboardingRequest.portfolio.currency ?? 'TRY'
       }
@@ -42,9 +50,9 @@ export function PortfolioStep({ onboardingRequest, setOnboardingRequest, onNext 
   };
 
   return (
-    <Stack>
-      <Stack gap={2} ta="center">
-        <Title order={2}>
+    <Stack gap="lg">
+      <Stack gap={4} ta="center">
+        <Title order={1} className={classes.stepTitle}>
           <Trans>Portfolio Settings</Trans>
         </Title>
         <Text c="dimmed" fz="sm">
@@ -52,43 +60,29 @@ export function PortfolioStep({ onboardingRequest, setOnboardingRequest, onNext 
         </Text>
       </Stack>
 
-      <form onSubmit={handleSubmit} className="space-y-6">
-        <Stack gap={35}>
+      <form onSubmit={handleSubmit}>
+        <Stack gap="lg">
           <TextInput
             name="name"
+            size="md"
             label={t`Portfolio name`}
             placeholder={t`e.g. Tech Fund`}
-            leftSection={<IconFolder size={18} />}
-            leftSectionWidth={50}
+            leftSection={<IconFolder size={18} stroke={1.75} aria-hidden="true" />}
             value={name}
             onChange={(e) => setName(e.currentTarget.value)}
-            styles={{
-              label: {
-                fontSize: 12,
-                fontWeight: 600,
-                color: 'var(--mantine-color-dimmed)',
-                textTransform: 'uppercase',
-                marginBottom: 4,
-                marginLeft: 2
-              },
-              input: {
-                height: 50,
-                fontSize: 16,
-                fontWeight: 300
-              }
-            }}
+            required
           />
 
-          <Stack gap={10}>
-            <Group justify="space-between">
-              <Text fz={12} lts={-0.08} ml={2} fw={600} c="var(--mantine-color-dimmed)" tt="uppercase">
+          <Stack gap={8}>
+            <div className={classes.fieldHeader}>
+              <span id={colorLabelId} className={classes.fieldLabel}>
                 <Trans>Theme color</Trans>
-              </Text>
-              <Text fz={10} c="var(--mantine-primary-color-filled)" fw={700}>
+              </span>
+              <span className={classes.fieldMeta}>
                 <Trans>Visual Identity</Trans>
-              </Text>
-            </Group>
-            <Group grow>
+              </span>
+            </div>
+            <fieldset className={classes.swatchGrid} aria-labelledby={colorLabelId}>
               {COLORS.map((s) => {
                 const isSelected = color === s.hex;
 
@@ -96,54 +90,24 @@ export function PortfolioStep({ onboardingRequest, setOnboardingRequest, onNext 
                   <button
                     type="button"
                     key={s.hex}
+                    className={classes.swatch}
                     onClick={() => setColor(s.hex)}
                     aria-label={t(s.name)}
                     aria-pressed={isSelected}
-                    data-active={isSelected}
-                    style={{
-                      backgroundColor: s.hex,
-                      height: '40px',
-                      width: '40px',
-                      borderRadius: '12px',
-                      transition: 'all 0.2s ease-in-out',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      border: 'none',
-                      cursor: 'pointer',
-                      boxShadow: '0 1px 2px 0 rgba(0, 0, 0, 0.05)',
-                      position: 'relative',
-                      overflow: 'hidden',
-                      padding: 0
-                    }}>
+                    data-selected={isSelected || undefined}
+                    style={{ backgroundColor: s.hex }}>
                     {isSelected && (
-                      <div
-                        style={{
-                          backgroundColor: 'rgba(255, 255, 255, 0.2)',
-                          position: 'absolute',
-                          inset: 0,
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                          animation: 'zoomIn 0.2s ease-out'
-                        }}>
-                        <IconCheck size={18} color="white" strokeWidth={3} />
-                      </div>
+                      <span className={classes.swatchCheck} aria-hidden="true">
+                        <IconCheck size={16} stroke={2.5} />
+                      </span>
                     )}
                   </button>
                 );
               })}
-            </Group>
+            </fieldset>
           </Stack>
 
-          <Button
-            type="submit"
-            tt="uppercase"
-            lts={1}
-            loading={false}
-            h={40}
-            color="var(--mantine-primary-color-filled)"
-            disabled={name.trim().length === 0 || color.trim().length === 0}>
+          <Button type="submit" size="md" radius="sm" fullWidth disabled={!isValid}>
             <Trans>Define Portfolio</Trans>
           </Button>
         </Stack>

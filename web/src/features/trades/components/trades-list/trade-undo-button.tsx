@@ -32,7 +32,7 @@ export function TradeUndoButton({
           onUndo?.();
           openUndo(trade);
         }}>
-        <IconArrowBackUp size={iconSize} />
+        <IconArrowBackUp size={iconSize} aria-hidden="true" />
       </ActionIcon>
     </Tooltip>
   );

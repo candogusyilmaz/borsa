@@ -2,6 +2,7 @@ import { msg } from '@lingui/core/macro';
 import { Plural, Trans, useLingui } from '@lingui/react/macro';
 import { Button, SegmentedControl, Select, Skeleton } from '@mantine/core';
 import clsx from 'clsx';
+import { InlineState } from '~/shared/components/inline-state/inline-state';
 import type { ChartRange } from '../../hooks/use-dashboard-view';
 import { PerformancePlot, type PerformancePlotConfig } from './performance-plot';
 import mobileStyles from './trade-performance-chart.mobile.module.css';
@@ -9,7 +10,7 @@ import styles from './trade-performance-chart.module.css';
 import type { PerformanceChartModel } from './use-performance-chart';
 
 const MOBILE_PLOT_CONFIG: PerformancePlotConfig = {
-  colorScheme: 'accent',
+  colorScheme: 'semantic',
   overlayBarsOnCumulative: true,
   tooltipTrigger: 'click',
   dismissTooltipOnOutsideClick: true,
@@ -57,7 +58,11 @@ export function TradePerformanceChartMobile({ chart }: { chart: PerformanceChart
           {chart.trades.isSuccess && count > 0 && (
             <output className={styles.chartSummary}>
               <strong className={clsx(styles.chartTotal, mobileStyles.chartTotal)} data-tone={chart.totalTone}>
-                {chart.cumulativeFormatted}
+                {chart.cumulativeFormatted ?? (
+                  <span role="img" aria-label={t`Unavailable`}>
+                    —
+                  </span>
+                )}
               </strong>
               {chart.rangeLabel}
               {chart.hasPartialCoverage && (
@@ -85,7 +90,7 @@ export function TradePerformanceChartMobile({ chart }: { chart: PerformanceChart
           {chart.currencies.length > 1 && (
             <Select
               size="xs"
-              className={mobileStyles.chartCurrency}
+              className={styles.chartCurrency}
               aria-label={t`Realized P&L currency`}
               value={chart.currency}
               data={chart.currencies}
@@ -97,17 +102,21 @@ export function TradePerformanceChartMobile({ chart }: { chart: PerformanceChart
       </div>
       <div className={clsx(styles.chartSurface, mobileStyles.chartSurface)}>
         {chart.trades.isPending && (
-          <Skeleton className={clsx(styles.chart, mobileStyles.chart)} aria-label={t`Loading performance chart`} />
+          <output className={styles.loadingState} aria-label={t`Loading performance chart`}>
+            <Skeleton className={clsx(styles.chart, mobileStyles.chart)} />
+          </output>
         )}
         {chart.trades.isError && (
-          <div className={styles.state}>
-            <p role="alert">
-              <Trans>Could not load realized performance.</Trans>
-            </p>
-            <Button variant="default" onClick={() => void chart.trades.refetch()}>
-              <Trans>Try again</Trans>
-            </Button>
-          </div>
+          <InlineState
+            className={styles.state}
+            error
+            action={
+              <Button variant="default" loading={chart.trades.isFetching} onClick={() => void chart.trades.refetch()}>
+                <Trans>Try again</Trans>
+              </Button>
+            }>
+            <Trans>Could not load realized performance.</Trans>
+          </InlineState>
         )}
         {chart.trades.isSuccess &&
           (chart.count > 0 ? (

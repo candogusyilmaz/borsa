@@ -1,15 +1,17 @@
-import { Trans } from '@lingui/react/macro';
+import { Trans, useLingui } from '@lingui/react/macro';
 import clsx from 'clsx';
 import { useState } from 'react';
 import { BrandLogo } from '~/shared/components/brand-logo';
+import { ThemeToggle } from '~/shared/components/theme-toggle';
 import { useFormat } from '~/shared/format/use-format';
-import { PublicLanguageSelect } from '~/shared/i18n/language-select';
+import { LanguageSelect } from '~/shared/i18n/language-select';
 import { DashboardStep } from '../components/dashboard-step';
-import { PortfolioStep } from '../components/portfolio-step';
+import { DEFAULT_PORTFOLIO_COLOR, PortfolioStep } from '../components/portfolio-step';
 import type { OnboardingRequest } from '../types';
 import styles from './onboarding.module.css';
 
 export function OnboardingPage() {
+  const { t } = useLingui();
   const format = useFormat();
   const [step, setStep] = useState(1);
   const totalSteps = 2;
@@ -19,7 +21,7 @@ export function OnboardingPage() {
     portfolio: {
       name: '',
       currency: 'USD',
-      color: ''
+      color: DEFAULT_PORTFOLIO_COLOR
     },
     dashboard: {
       name: '',
@@ -42,31 +44,49 @@ export function OnboardingPage() {
   };
 
   return (
-    <div className={styles.container}>
-      <PublicLanguageSelect />
-      <div className={clsx(styles.card, 'app-page-enter')}>
-        <div className={styles.header}>
-          <div className={styles.headerMain}>
-            <BrandLogo />
-            <div style={{ textAlign: 'right' }}>
-              <span className={styles.stepLabel}>
-                <Trans>
-                  Step {step} of {totalSteps}
-                </Trans>
-              </span>
-              <div className={styles.stepPercentage}>
-                <Trans>{completion} complete</Trans>
+    <div className={styles.page}>
+      <a href="#main-content" className={styles.skipLink}>
+        <Trans>Skip to main content</Trans>
+      </a>
+
+      <header className={styles.topBar}>
+        <div className={styles.preferences}>
+          <LanguageSelect />
+          <ThemeToggle />
+        </div>
+      </header>
+
+      <main id="main-content" tabIndex={-1} className={styles.container}>
+        <div className={clsx(styles.card, 'app-page-enter')}>
+          <div className={styles.header}>
+            <div className={styles.headerMain}>
+              <BrandLogo />
+              <div className={styles.stepMeta}>
+                <span className={styles.stepLabel}>
+                  <Trans>
+                    Step {step} of {totalSteps}
+                  </Trans>
+                </span>
+                <div className={styles.stepPercentage}>
+                  <Trans>{completion} complete</Trans>
+                </div>
               </div>
+            </div>
+
+            <div
+              className={styles.progressContainer}
+              role="progressbar"
+              aria-label={t`Setup progress`}
+              aria-valuemin={1}
+              aria-valuemax={totalSteps}
+              aria-valuenow={step}>
+              <div className={styles.progressFill} style={{ width: `${(step / totalSteps) * 100}%` }} />
             </div>
           </div>
 
-          <div className={styles.progressContainer}>
-            <div className={styles.progressFill} style={{ width: `${(step / totalSteps) * 100}%` }} />
-          </div>
+          <div className={styles.content}>{renderStep()}</div>
         </div>
-
-        <div className={styles.content}>{renderStep()}</div>
-      </div>
+      </main>
     </div>
   );
 }

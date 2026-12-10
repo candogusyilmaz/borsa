@@ -8,17 +8,19 @@ import { DashboardSelectorDesktop } from './dashboard-selector';
 
 interface DashboardHeaderDesktopProps {
   model: DashboardModel;
+  pickerOpened: boolean;
+  picker: { open: () => void; close: () => void; set: (value: boolean) => void };
   canDelete: boolean;
   onRequestDelete: () => void;
 }
 
-export function DashboardHeaderDesktop({ model, canDelete, onRequestDelete }: DashboardHeaderDesktopProps) {
+export function DashboardHeaderDesktop({ model, pickerOpened, picker, canDelete, onRequestDelete }: DashboardHeaderDesktopProps) {
   const oldestQuoteAt = model.dashboard.data?.valuation.oldestQuoteAt;
 
   return (
     <header className={styles.header}>
       <div className={styles.context}>
-        <DashboardSelectorDesktop model={model} />
+        <DashboardSelectorDesktop model={model} opened={pickerOpened} picker={picker} />
         {canDelete && <DashboardOptions onRequestDelete={onRequestDelete} />}
       </div>
       {oldestQuoteAt && <MarketStatus quoteAt={oldestQuoteAt} />}

@@ -48,6 +48,10 @@ export function TradeDetails({ trade, opened, onClose }: { trade?: TradeRow; ope
         close: styles.detailClose,
         body: styles.detailBody,
         overlay: styles.detailOverlay
+      }}
+      sheetClassNames={{
+        content: styles.detailSheetPanel,
+        header: styles.detailSheetHeader
       }}>
       {trade && <TradeMetrics trade={trade} onClose={onClose} />}
     </ResponsiveOverlay>
@@ -63,10 +67,12 @@ function TradeMetrics({ trade, onClose }: { trade: TradeRow; onClose: () => void
   const money = (amount: number) => format.toCurrency(amount, false, currencyCode);
   const quantity = format.number(units, { maximumFractionDigits: 20 });
   const rows = [
+    { label: t`Portfolio`, value: position.portfolio.name },
     { label: t`Date`, value: <time dateTime={executedAt}>{format.toFullDateTime(new Date(executedAt))}</time> },
     { label: t`Quantity`, value: t`${quantity} units` },
     { label: t`Unit price`, value: money(price) },
-    { label: t`Total amount`, value: <strong>{money(grossAmount)}</strong> }
+    { label: t`Total amount`, value: <strong>{money(grossAmount)}</strong> },
+    ...(trade.notes?.trim() ? [{ label: t`Note`, value: trade.notes.trim() }] : [])
   ];
   const realized = type === 'SELL' ? realizedProfit : undefined;
   const returnRate = type === 'SELL' ? realizedReturnPercentage : undefined;
@@ -100,7 +106,7 @@ function TradeMetrics({ trade, onClose }: { trade: TradeRow; onClose: () => void
         <Button
           variant="default"
           className={styles.detailUndo}
-          leftSection={<IconArrowBackUp size={15} />}
+          leftSection={<IconArrowBackUp size={15} aria-hidden="true" />}
           onClick={() => {
             onClose();
             openUndo(trade);
